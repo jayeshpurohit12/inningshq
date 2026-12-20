@@ -6,6 +6,7 @@ export const CreatorMatchesApi = {
     apiRequest<MatchSnapshot>(`/v1/matches/${matchId}/events`, {
       method: 'POST',
       body: { revision, event },
+      timeoutMs: 20_000,
     }),
 
   updateMetadata: (
@@ -20,6 +21,7 @@ export const CreatorMatchesApi = {
     apiRequest<MatchSnapshot>(`/v1/matches/${matchId}`, {
       method: 'PATCH',
       body: payload,
+      timeoutMs: 20_000,
     }),
 
   deleteMatch: (matchId: number) =>

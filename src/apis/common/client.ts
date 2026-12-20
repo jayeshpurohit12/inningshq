@@ -11,6 +11,7 @@ interface RequestOptions {
   auth?: boolean;
   signal?: AbortSignal;
   retries?: number;
+  timeoutMs?: number;
   _retry?: boolean;
 }
 
@@ -122,6 +123,7 @@ export async function apiRequest<T>(
     auth = true,
     signal,
     retries = method === 'GET' ? 1 : 0,
+    timeoutMs = Config.requestTimeoutMs,
   } = options;
 
   const isFormData =
@@ -159,10 +161,7 @@ export async function apiRequest<T>(
 
   while (true) {
     const controller = new AbortController();
-    const timeout = setTimeout(
-      () => controller.abort(),
-      Config.requestTimeoutMs,
-    );
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     const onExternalAbort = () => controller.abort();
     if (signal) {
       if (signal.aborted) controller.abort();

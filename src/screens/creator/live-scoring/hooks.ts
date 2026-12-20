@@ -17,7 +17,7 @@ import {
 } from '../../../hooks/useTournamentQueries';
 import type { MatchSnapshot, ScoreEvent } from '../../../types/api';
 import { formatOvers } from '../../../utils/cricket';
-import { getErrorMessage } from '../../../utils/error';
+import { ApiError, getErrorMessage } from '../../../utils/error';
 import { transitionMatchToFinished } from '../../../utils/queryCache';
 import { applyOptimisticEvent } from '../../../utils/scoring';
 import type { ExtraModalKind, Props } from './interfaces';
@@ -233,7 +233,13 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
           queryClient.invalidateQueries({ queryKey: QueryKeys.match(matchId) });
           if (mountedRef.current) {
             setPendingCount(0);
-            Alert.alert('Scoring error', getErrorMessage(err));
+            const isTimeout = err instanceof ApiError && err.status === 408;
+            Alert.alert(
+              isTimeout ? 'Sync delayed' : 'Scoring error',
+              isTimeout
+                ? 'Connection is slow — syncing latest match state. Check the score before tapping again.'
+                : getErrorMessage(err),
+            );
           }
           break;
         }
