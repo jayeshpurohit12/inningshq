@@ -1,0 +1,378 @@
+import { StyleSheet } from 'react-native';
+import Colors from '../../../constants/Colors';
+import {
+  moderateScale,
+  scale,
+  Shadows,
+  verticalScale,
+} from '../../../constants/Layout';
+
+export const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  topBar: {
+    backgroundColor: Colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    paddingHorizontal: scale(16),
+    paddingBottom: verticalScale(12),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: scale(12),
+  },
+  topText: {
+    flex: 1,
+  },
+  topTitle: {
+    fontSize: scale(20),
+    fontWeight: '900',
+    color: Colors.textPrimary,
+    letterSpacing: -0.3,
+  },
+  topSub: {
+    fontSize: scale(12),
+    fontWeight: '500',
+    color: Colors.textMuted,
+    marginTop: 1,
+  },
+  addBtn: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(18),
+    backgroundColor: Colors.indigo,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addBtnPressed: {
+    opacity: 0.82,
+  },
+  switcherWrap: {
+    backgroundColor: Colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.divider,
+  },
+  switcherContent: {
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(10),
+    gap: scale(8),
+  },
+  cupPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+    paddingHorizontal: scale(12),
+    height: moderateScale(34),
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceMuted,
+  },
+  cupPillActive: {
+    backgroundColor: Colors.indigo,
+    borderColor: Colors.indigo,
+  },
+  cupDot: {
+    width: scale(6),
+    height: scale(6),
+    borderRadius: scale(3),
+    backgroundColor: Colors.warning,
+  },
+  cupDotPublished: {
+    backgroundColor: Colors.lime,
+  },
+  cupPillText: {
+    fontSize: scale(12),
+    fontWeight: '700',
+    color: Colors.textSecondary,
+    maxWidth: scale(140),
+  },
+  cupPillTextActive: {
+    color: Colors.textInverse,
+  },
+  content: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(14),
+    paddingBottom: verticalScale(70),
+    gap: verticalScale(12),
+  },
+  heroCard: {
+    backgroundColor: Colors.indigo,
+    borderRadius: scale(20),
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(15),
+    paddingBottom: verticalScale(14),
+    ...Shadows.strong,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(12),
+  },
+  heroInfo: {
+    flex: 1,
+    gap: verticalScale(3),
+  },
+  heroBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(4),
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2),
+    borderRadius: 999,
+    backgroundColor: Colors.whiteAlpha08,
+  },
+  statusBadgeLive: {
+    backgroundColor: Colors.live,
+  },
+  statusBadgeChamp: {
+    backgroundColor: Colors.lime,
+  },
+  statusDot: {
+    width: scale(5),
+    height: scale(5),
+    borderRadius: scale(3),
+    backgroundColor: Colors.textInverse,
+  },
+  statusText: {
+    fontSize: scale(9.5),
+    fontWeight: '900',
+    color: Colors.lime,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+  },
+  statusTextLive: {
+    color: Colors.textInverse,
+  },
+  statusTextChamp: {
+    color: Colors.indigo,
+  },
+  heroTitle: {
+    fontSize: scale(18),
+    fontWeight: '900',
+    color: Colors.textInverse,
+    letterSpacing: -0.2,
+  },
+  heroVenueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(4),
+  },
+  heroVenue: {
+    fontSize: scale(11.5),
+    fontWeight: '600',
+    color: Colors.whiteAlpha75,
+    flexShrink: 1,
+  },
+  rulesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: scale(6),
+    marginTop: verticalScale(12),
+  },
+  ruleChip: {
+    paddingHorizontal: scale(9),
+    paddingVertical: verticalScale(4),
+    borderRadius: 999,
+    backgroundColor: Colors.whiteAlpha08,
+  },
+  ruleChipText: {
+    fontSize: scale(11),
+    fontWeight: '700',
+    color: Colors.whiteAlpha82,
+  },
+  heroStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.whiteAlpha08,
+    borderRadius: scale(13),
+    paddingVertical: verticalScale(9),
+    marginTop: verticalScale(12),
+  },
+  statItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: scale(16),
+    fontWeight: '900',
+    color: Colors.textInverse,
+    fontVariant: ['tabular-nums'],
+  },
+  statValueLime: {
+    color: Colors.lime,
+  },
+  statLabel: {
+    fontSize: scale(10),
+    fontWeight: '700',
+    color: Colors.whiteAlpha60,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginTop: 1,
+  },
+  statDivider: {
+    width: 1,
+    height: verticalScale(24),
+    backgroundColor: Colors.whiteAlpha08,
+  },
+  heroCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(6),
+    height: moderateScale(40),
+    borderRadius: scale(12),
+    backgroundColor: Colors.lime,
+    marginTop: verticalScale(12),
+  },
+  heroCtaPressed: {
+    opacity: 0.85,
+  },
+  heroCtaText: {
+    fontSize: scale(13),
+    fontWeight: '900',
+    color: Colors.indigo,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: scale(8),
+  },
+  actionTile: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+    borderRadius: scale(14),
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingVertical: verticalScale(11),
+    paddingHorizontal: scale(4),
+    alignItems: 'center',
+    gap: verticalScale(6),
+    ...Shadows.card,
+  },
+  actionTileHighlight: {
+    borderColor: Colors.limeDark,
+    backgroundColor: Colors.limeQualRow,
+  },
+  actionTilePressed: {
+    opacity: 0.8,
+  },
+  actionIconWrap: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: scale(11),
+    backgroundColor: Colors.indigoTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionIconHighlight: {
+    backgroundColor: Colors.indigo,
+  },
+  actionLabel: {
+    fontSize: scale(11),
+    fontWeight: '800',
+    color: Colors.textPrimary,
+  },
+  segmentBar: {
+    flexDirection: 'row',
+    backgroundColor: Colors.surface,
+    borderRadius: scale(13),
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: scale(4),
+    gap: scale(4),
+    ...Shadows.card,
+  },
+  segmentTab: {
+    flex: 1,
+    height: moderateScale(34),
+    borderRadius: scale(9),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentTabActive: {
+    backgroundColor: Colors.indigo,
+  },
+  segmentText: {
+    fontSize: scale(11.5),
+    fontWeight: '800',
+    color: Colors.textSecondary,
+  },
+  segmentTextActive: {
+    color: Colors.lime,
+  },
+  card: {
+    backgroundColor: Colors.surface,
+    borderRadius: scale(18),
+    borderWidth: 1,
+    borderColor: Colors.border,
+    overflow: 'hidden',
+    ...Shadows.card,
+  },
+  emptySection: {
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(24),
+    alignItems: 'center',
+    gap: verticalScale(8),
+  },
+  emptySectionTitle: {
+    fontSize: scale(14),
+    fontWeight: '800',
+    color: Colors.textPrimary,
+    textAlign: 'center',
+  },
+  emptySectionText: {
+    fontSize: scale(12),
+    fontWeight: '500',
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: verticalScale(17),
+  },
+  inlineBtn: {
+    marginTop: verticalScale(4),
+    paddingHorizontal: scale(14),
+    height: moderateScale(36),
+    borderRadius: scale(10),
+    backgroundColor: Colors.indigo,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inlineBtnText: {
+    fontSize: scale(12),
+    fontWeight: '800',
+    color: Colors.textInverse,
+  },
+  bracketActions: {
+    marginTop: verticalScale(10),
+  },
+  outlineBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(6),
+    height: moderateScale(42),
+    borderRadius: scale(12),
+    borderWidth: 1.5,
+    borderColor: Colors.indigo,
+    backgroundColor: Colors.surface,
+  },
+  outlineBtnPressed: {
+    backgroundColor: Colors.indigoTint,
+  },
+  outlineBtnText: {
+    fontSize: scale(13),
+    fontWeight: '800',
+    color: Colors.indigo,
+  },
+  listGap: {
+    gap: verticalScale(10),
+  },
+});
+
+export default styles;

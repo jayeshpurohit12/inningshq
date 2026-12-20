@@ -1,0 +1,244 @@
+import { fetch as nitroFetch } from 'react-native-nitro-fetch';
+import Config from '../../constants/Config';
+import { AppStorage, type StoredSession } from '../../storage';
+import { ApiError } from '../../utils/error';
+
+type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
+interface RequestOptions {
+  method?: HttpMethod;
+  body?: unknown;
+  auth?: boolean;
+  signal?: AbortSignal;
+  retries?: number;
+  _retry?: boolean;
+}
+
+const EXPIRY_BUFFER_MS = 30_000;
+
+let onUnauthorized: (() => void) | null = null;
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
+let refreshPromise: Promise<string | null> | null = null;
+
+export async function refreshAuthToken(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    const refreshToken = AppStorage.getRefreshToken();
+    if (!refreshToken || !Config.apiBaseUrl) {
+      onUnauthorized?.();
+      return null;
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      Config.requestTimeoutMs,
+    );
+    try {
+      const res = await nitroFetch(`${Config.apiBaseUrl}/v1/auth/refresh`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refreshToken }),
+        signal: controller.signal as any,
+      });
+
+      if (!res.ok) {
+        throw new ApiError('Session expired', res.status);
+      }
+
+      const json = (await res.json()) as Partial<StoredSession>;
+      if (!json.token || !json.refreshToken || !json.expiresIn) {
+        throw new ApiError('Invalid refresh response', 401);
+      }
+
+      AppStorage.setSession({
+        token: json.token,
+        refreshToken: json.refreshToken,
+        expiresIn: json.expiresIn,
+      });
+      return json.token;
+    } catch {
+      onUnauthorized?.();
+      return null;
+    } finally {
+      clearTimeout(timeout);
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
+export async function getValidAccessToken(): Promise<string | null> {
+  const token = AppStorage.getToken();
+  const expiresAt = AppStorage.getExpiresAt();
+  const isFresh = expiresAt > Date.now() + EXPIRY_BUFFER_MS;
+  if (token && isFresh) return token;
+  if (!AppStorage.getRefreshToken()) {
+    if (token && expiresAt > 0) {
+      onUnauthorized?.();
+      return null;
+    }
+    return token;
+  }
+  return refreshAuthToken();
+}
+
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>(resolve => {
+    if (signal?.aborted) {
+      resolve();
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  if (!Config.apiBaseUrl) {
+    throw new ApiError('API_BASE_URL is not configured.', 0);
+  }
+
+  const {
+    method = 'GET',
+    body,
+    auth = true,
+    signal,
+    retries = method === 'GET' ? 1 : 0,
+  } = options;
+
+  const isFormData =
+    typeof FormData !== 'undefined' && body instanceof FormData;
+
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+  if (body !== undefined && !isFormData) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (auth) {
+    const hadToken = Boolean(AppStorage.getToken());
+    const token = options._retry
+      ? AppStorage.getToken()
+      : await getValidAccessToken();
+    if (signal?.aborted) {
+      throw new ApiError('Request cancelled', 0);
+    }
+    if (!token && hadToken && !options._retry) {
+      throw new ApiError('Session expired', 401);
+    }
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Serialize JSON payload once before entering the retry loop.
+  const serializedBody =
+    body === undefined
+      ? undefined
+      : isFormData
+      ? (body as any)
+      : JSON.stringify(body);
+
+  let attempt = 0;
+
+  while (true) {
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      Config.requestTimeoutMs,
+    );
+    const onExternalAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    try {
+      const res = await nitroFetch(`${Config.apiBaseUrl}${path}`, {
+        method,
+        headers,
+        body: serializedBody,
+        signal: controller.signal as any,
+      });
+
+      // Reactive single-retry refresh on 401 (like Slate)
+      if (res.status === 401 && auth && !options._retry) {
+        clearTimeout(timeout);
+        signal?.removeEventListener('abort', onExternalAbort);
+        const freshToken = await refreshAuthToken();
+        if (signal?.aborted) {
+          throw new ApiError('Request cancelled', 0);
+        }
+        if (freshToken) {
+          return apiRequest<T>(path, { ...options, _retry: true });
+        }
+      }
+
+      if (res.status === 204 || res.status === 205) return undefined as T;
+
+      const text = await res.text();
+      let payload: any = null;
+      if (text) {
+        try {
+          payload = JSON.parse(text);
+        } catch {
+          payload = { error: text };
+        }
+      }
+
+      if (!res.ok) {
+        if (res.status >= 500 && attempt < retries) {
+          attempt++;
+          clearTimeout(timeout);
+          signal?.removeEventListener('abort', onExternalAbort);
+          await sleep(500 * attempt, signal);
+          if (signal?.aborted) throw new ApiError('Request cancelled', 0);
+          continue;
+        }
+        throw new ApiError(
+          payload?.error ?? `Request failed (${res.status})`,
+          res.status,
+          payload?.issues,
+        );
+      }
+
+      return payload as T;
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      if (signal?.aborted) {
+        throw new ApiError('Request cancelled', 0);
+      }
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new ApiError('Request timed out. Check your connection.', 408);
+      }
+      if (attempt < retries) {
+        attempt++;
+        clearTimeout(timeout);
+        signal?.removeEventListener('abort', onExternalAbort);
+        await sleep(500 * attempt, signal);
+        if (signal?.aborted) throw new ApiError('Request cancelled', 0);
+        continue;
+      }
+      throw new ApiError('Unable to reach server. Check your network.', 0);
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort', onExternalAbort);
+    }
+  }
+}

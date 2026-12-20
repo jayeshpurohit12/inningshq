@@ -1,0 +1,247 @@
+import { StyleSheet } from 'react-native';
+import Colors from '../../../constants/Colors';
+import {
+  moderateScale,
+  scale,
+  Shadows,
+  verticalScale,
+} from '../../../constants/Layout';
+
+export const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  topBar: {
+    backgroundColor: Colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    paddingHorizontal: scale(16),
+    paddingBottom: verticalScale(12),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(12),
+  },
+  backBtn: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(18),
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backBtnPressed: {
+    backgroundColor: Colors.surfaceMuted,
+  },
+  headerText: {
+    flex: 1,
+  },
+  headerTitle: {
+    fontSize: scale(17),
+    fontWeight: '900',
+    color: Colors.textPrimary,
+    letterSpacing: -0.2,
+  },
+  headerSub: {
+    fontSize: scale(12),
+    fontWeight: '500',
+    color: Colors.textMuted,
+    marginTop: verticalScale(1),
+  },
+  content: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(16),
+  },
+  formCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: scale(18),
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: scale(16),
+    ...Shadows.card,
+  },
+  logoSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(14),
+    paddingBottom: verticalScale(14),
+    marginBottom: verticalScale(14),
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.divider,
+  },
+  logoPreviewWrap: {
+    position: 'relative',
+  },
+  logoBadge: {
+    position: 'absolute',
+    right: -scale(2),
+    bottom: -scale(2),
+    width: scale(22),
+    height: scale(22),
+    borderRadius: scale(11),
+    backgroundColor: Colors.indigo,
+    borderWidth: 2,
+    borderColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoBadgeDone: {
+    backgroundColor: Colors.success,
+  },
+  logoInfo: {
+    flex: 1,
+  },
+  logoTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(8),
+  },
+  logoTitle: {
+    fontSize: scale(14),
+    fontWeight: '800',
+    color: Colors.textPrimary,
+  },
+  uploadedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(3),
+    paddingHorizontal: scale(7),
+    paddingVertical: verticalScale(2),
+    borderRadius: 999,
+    backgroundColor: Colors.successSoft,
+  },
+  uploadedText: {
+    fontSize: scale(10),
+    fontWeight: '800',
+    color: Colors.success,
+  },
+  logoSub: {
+    fontSize: scale(12),
+    color: Colors.textMuted,
+    marginTop: verticalScale(2),
+    marginBottom: verticalScale(8),
+  },
+  logoActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(8),
+  },
+  logoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(5),
+    height: moderateScale(32),
+    paddingHorizontal: scale(11),
+    borderRadius: scale(8),
+    borderWidth: 1,
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.surfaceMuted,
+  },
+  logoBtnPressed: {
+    opacity: 0.8,
+  },
+  logoBtnText: {
+    fontSize: scale(12),
+    fontWeight: '700',
+    color: Colors.indigo,
+  },
+  removeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(4),
+    height: moderateScale(32),
+    paddingHorizontal: scale(10),
+    borderRadius: scale(8),
+    backgroundColor: Colors.wicketSoft,
+  },
+  removeBtnText: {
+    fontSize: scale(12),
+    fontWeight: '700',
+    color: Colors.wicket,
+  },
+  fieldBlock: {
+    marginBottom: verticalScale(12),
+  },
+  label: {
+    fontSize: scale(11),
+    fontWeight: '800',
+    color: Colors.textSecondary,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+    marginBottom: verticalScale(6),
+  },
+  input: {
+    height: moderateScale(46),
+    borderRadius: scale(12),
+    borderWidth: 1,
+    borderColor: Colors.borderStrong,
+    paddingHorizontal: scale(12),
+    paddingVertical: 0,
+    fontSize: scale(14),
+    fontWeight: '700',
+    color: Colors.textPrimary,
+    backgroundColor: Colors.surface,
+  },
+  inputFocused: {
+    borderColor: Colors.indigo,
+    borderWidth: 1.5,
+  },
+  inputError: {
+    borderColor: Colors.wicket,
+    backgroundColor: Colors.wicketSoft,
+  },
+  twoCol: {
+    flexDirection: 'row',
+    gap: scale(10),
+  },
+  half: {
+    flex: 1,
+  },
+  tieBox: {
+    backgroundColor: Colors.surfaceMuted,
+    borderRadius: scale(12),
+    borderWidth: 1,
+    borderColor: Colors.border,
+    height: moderateScale(44),
+    paddingHorizontal: scale(12),
+    marginTop: verticalScale(2),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  tieLbl: {
+    fontSize: scale(12),
+    fontWeight: '700',
+    color: Colors.textSecondary,
+  },
+  tieRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+  },
+  tieVal: {
+    fontSize: scale(13),
+    fontWeight: '800',
+    color: Colors.indigo,
+  },
+  err: {
+    color: Colors.wicket,
+    fontSize: scale(12),
+    fontWeight: '600',
+    marginTop: verticalScale(5),
+  },
+  serverErr: {
+    color: Colors.wicket,
+    fontSize: scale(12),
+    fontWeight: '600',
+    marginTop: verticalScale(10),
+    textAlign: 'center',
+  },
+  cta: {
+    marginTop: verticalScale(18),
+  },
+});
+
+export default styles;

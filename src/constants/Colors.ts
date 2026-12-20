@@ -1,0 +1,78 @@
+export const Colors = {
+  // Brand core from CREASE mockups
+  indigo: '#1B1142',
+  indigoDeep: '#120A2F',
+  indigoMid: '#281B5E',
+  indigoSoft: '#352673',
+  indigoTint: '#ECE9F8',
+  indigoGrad1: '#2E1F6B',
+  indigoGrad2: '#2F216E',
+  indigoGrad3: '#342278',
+  indigoGrad4: '#3B2880',
+  indigoGrad5: '#4C339E',
+  indigoGrad6: '#51379E',
+  indigoOverlay92: 'rgba(18, 10, 47, 0.92)',
+
+  lime: '#D4FF3F',
+  limeDark: '#B8E61E',
+  limeSoft: '#F0FFD1',
+  limeBorder: '#C3F233',
+  limeQualRow: '#F3FCEB',
+  limeAlpha14: 'rgba(212,255,63,0.14)',
+  limeAlpha18: 'rgba(212,255,63,0.18)',
+  limeAlpha40: 'rgba(212,255,63,0.4)',
+  limeAlpha45: 'rgba(212,255,63,0.45)',
+
+  // Surfaces & neutrals
+  background: '#F5F6FA',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F1F2F7',
+  border: '#E5E7F0',
+  borderStrong: '#D0D4E4',
+  divider: '#ECEEF5',
+
+  // Translucent white & black
+  whiteAlpha08: 'rgba(255,255,255,0.08)',
+  whiteAlpha60: 'rgba(255,255,255,0.6)',
+  whiteAlpha70: 'rgba(255,255,255,0.7)',
+  whiteAlpha72: 'rgba(255,255,255,0.72)',
+  whiteAlpha75: 'rgba(255,255,255,0.75)',
+  whiteAlpha80: 'rgba(255,255,255,0.8)',
+  whiteAlpha82: 'rgba(255,255,255,0.82)',
+  blackAlpha40: 'rgba(0,0,0,0.4)',
+
+  // Text
+  textPrimary: '#141126',
+  textSecondary: '#5A5E75',
+  textMuted: '#8B90A6',
+  textInverse: '#FFFFFF',
+  textOnLime: '#141126',
+
+  // Semantic
+  live: '#E53935',
+  liveSoft: '#FFEBEB',
+  youtube: '#FF0000',
+  wicket: '#E11D48',
+  wicketSoft: '#FFE4EA',
+  wicketBorder: '#FDA4AF',
+  success: '#16A34A',
+  successSoft: '#DCFCE7',
+  warning: '#D97706',
+  warningSoft: '#FEF3C7',
+  info: '#2563EB',
+  infoSoft: '#DBEAFE',
+
+  overlay: 'rgba(18, 10, 47, 0.58)',
+  transparent: 'transparent',
+} as const;
+
+export const TeamPalettes = [
+  { bg: '#1B1142', accent: '#FF8A2B' },
+  { bg: '#0E3A66', accent: '#45B7FF' },
+  { bg: '#4B1D7A', accent: '#D4FF3F' },
+  { bg: '#0F4C4C', accent: '#38E8C6' },
+  { bg: '#7A1D2C', accent: '#FFD15C' },
+  { bg: '#2B3A67', accent: '#9BF6FF' },
+] as const;
+
+export default Colors;
