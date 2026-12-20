@@ -11,25 +11,33 @@ const TournamentCompleteSkeleton = memo(() => (
   >
     <SkeletonPlaceholder.Item
       paddingHorizontal={scale(16)}
-      paddingTop={verticalScale(14)}
+      paddingTop={verticalScale(16)}
       paddingBottom={verticalScale(24)}
     >
       {/* Champions Hero */}
       <SkeletonPlaceholder.Item
         width="100%"
-        height={verticalScale(196)}
+        height={verticalScale(204)}
         borderRadius={scale(22)}
         marginBottom={verticalScale(14)}
       />
 
+      {/* MVP Card */}
+      <SkeletonPlaceholder.Item
+        width="100%"
+        height={verticalScale(180)}
+        borderRadius={scale(20)}
+        marginBottom={verticalScale(14)}
+      />
+
       {/* Award Cards */}
-      {[0, 1, 2, 3].map(i => (
+      {[0, 1, 2].map(i => (
         <SkeletonPlaceholder.Item
           key={i}
           width="100%"
-          height={verticalScale(82)}
+          height={verticalScale(78)}
           borderRadius={scale(16)}
-          marginBottom={verticalScale(12)}
+          marginBottom={verticalScale(10)}
         />
       ))}
     </SkeletonPlaceholder.Item>

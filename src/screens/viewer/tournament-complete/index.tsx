@@ -1,106 +1,135 @@
-import React from 'react';
-import { ScrollView, Share, Text, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { Award, CircleDot, Hand, Trophy } from 'lucide-react-native';
-import { scale } from '../../../constants/Layout';
-import Header from '../../../components/common/header';
+import React, { useMemo } from 'react';
+import {
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  Text,
+  View,
+} from 'react-native';
+import { Share2, Trophy } from 'lucide-react-native';
+import ErrorState from '../../../components/common/error-state';
+import GradientSurface from '../../../components/common/gradient-surface';
 import PrimaryButton from '../../../components/common/primary-button';
+import ScreenTopBar from '../../../components/common/screen-top-bar';
 import TeamCrest from '../../../components/common/team-crest';
-import AwardCard from '../../../components/viewer/award-card';
+import AwardsList from '../../../components/viewer/awards-list';
+import MvpCard from '../../../components/viewer/mvp-card';
 import Colors from '../../../constants/Colors';
-import { useCupDetailsQuery } from '../../../hooks/useTournamentQueries';
-import styles from './styles';
+import { scale } from '../../../constants/Layout';
+
+import { useTournamentCompleteScreen } from './hooks';
 import TournamentCompleteSkeleton from './skeleton/TournamentCompleteSkeleton';
+import styles from './styles';
 import type { Props } from './interfaces';
+
+const HERO_COLORS = [Colors.indigoDeep, Colors.indigo, Colors.indigoGrad5];
+
 export const TournamentCompleteScreen: React.FC<Props> = ({
   route,
   navigation,
 }) => {
-  const { cupId } = route.params;
-  const { data: cup, isLoading } = useCupDetailsQuery(cupId);
-  const champion = cup?.teams.find(t => t.id === cup.champion);
+  const {
+    cup,
+    champion,
+    playerTeamMap,
+    mvp,
+    mvpTeam,
+    isLoading,
+    isError,
+    errorMessage,
+    isRefetching,
+    handleRefresh,
+    handleOpenPlayer,
+    handleShare,
+  } = useTournamentCompleteScreen({ route, navigation });
 
-  const shareResults = async () => {
-    if (!cup) return;
-    await Share.share({
-      message: `🏆 ${champion?.name ?? 'Champions'} won ${cup.name}!${
-        cup.awards?.mvp
-          ? `\nPlayer of the Tournament: ${cup.awards.mvp.name ?? ''} (${
-              cup.awards.mvp.reason
-            })`
-          : ''
-      }`,
-    }).catch(() => {});
-  };
+  const rightAction = useMemo(
+    () =>
+      cup
+        ? {
+            icon: (
+              <Share2
+                size={scale(16)}
+                color={Colors.indigo}
+                strokeWidth={2.2}
+              />
+            ),
+            accessibilityLabel: 'Share tournament results',
+            onPress: handleShare,
+          }
+        : undefined,
+    [cup, handleShare],
+  );
 
   return (
     <View style={styles.root}>
-      <Header
+      <StatusBar barStyle="dark-content" />
+
+      <ScreenTopBar
+        eyebrow="Tournament Complete"
         title={cup?.name ?? 'Tournament'}
-        subtitle="Tournament Complete"
         onBack={() => navigation.goBack()}
+        rightAction={rightAction}
       />
-      {isLoading && !cup ? (
+
+      {isLoading ? (
         <TournamentCompleteSkeleton />
+      ) : isError ? (
+        <ErrorState
+          title="Could not load tournament results"
+          message={errorMessage}
+          onRetry={handleRefresh}
+        />
       ) : (
-        <ScrollView contentContainerStyle={styles.content}>
-          <LinearGradient
-            colors={[Colors.indigoDeep, Colors.indigo, Colors.indigoGrad5]}
-            style={styles.hero}
-          >
-            <Trophy size={scale(36)} color={Colors.lime} strokeWidth={2} />
-            <TeamCrest
-              name={champion?.name ?? 'CH'}
-              size={64}
-              seed={champion?.id}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.content}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={handleRefresh}
+              tintColor={Colors.indigo}
             />
+          }
+        >
+          <GradientSurface
+            colors={HERO_COLORS}
+            style={styles.heroOuter}
+            contentStyle={styles.heroInner}
+          >
+            <Trophy size={scale(34)} color={Colors.lime} strokeWidth={2.2} />
+            <View style={styles.crestRing}>
+              <TeamCrest
+                name={champion?.name ?? 'CH'}
+                size={scale(64)}
+                seed={champion?.id}
+                imageUri={champion?.icon}
+              />
+            </View>
             <Text style={styles.champName}>
               {champion?.name ?? 'Champions'}
             </Text>
             <Text style={styles.champTag}>CHAMPIONS</Text>
-          </LinearGradient>
+          </GradientSurface>
 
-          <AwardCard
-            title="Player of the Tournament"
-            icon={
-              <Trophy
-                size={scale(20)}
-                color={Colors.indigo}
-                strokeWidth={2.2}
-              />
-            }
-            award={cup?.awards?.mvp}
-            highlight
+          <MvpCard
+            badge="Player of the Tournament"
+            award={mvp}
+            teamName={mvpTeam?.name}
+            onPress={handleOpenPlayer}
           />
-          <AwardCard
-            title="Best Batter"
-            icon={
-              <Award size={scale(20)} color={Colors.indigo} strokeWidth={2.2} />
-            }
-            award={cup?.awards?.batter}
-          />
-          <AwardCard
-            title="Best Bowler"
-            icon={
-              <CircleDot
-                size={scale(20)}
-                color={Colors.indigo}
-                strokeWidth={2.2}
-              />
-            }
-            award={cup?.awards?.bowler}
-          />
-          <AwardCard
-            title="Best Fielder"
-            icon={
-              <Hand size={scale(20)} color={Colors.indigo} strokeWidth={2.2} />
-            }
-            award={cup?.awards?.fielder}
+
+          <AwardsList
+            title="Tournament Awards"
+            awards={cup?.awards}
+            playerTeamMap={playerTeamMap}
+            onOpenPlayer={handleOpenPlayer}
           />
 
           <PrimaryButton
             title="Share Results"
-            onPress={shareResults}
+            variant="lime"
+            onPress={handleShare}
             style={styles.cta}
           />
         </ScrollView>

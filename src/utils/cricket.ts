@@ -1,4 +1,11 @@
-import type { RecentDelivery } from '../types/api';
+import type {
+  AwardEntry,
+  InningsState,
+  MatchStage,
+  Player,
+  RecentDelivery,
+  Team,
+} from '../types/api';
 
 export function formatOvers(balls: number): string {
   return `${Math.floor(balls / 6)}.${balls % 6}`;
@@ -99,4 +106,54 @@ export function formatRoleShort(role: 'captain' | 'vice' | 'player'): string {
   if (role === 'captain') return 'C';
   if (role === 'vice') return 'VC';
   return 'P';
+}
+
+export function formatStageLabel(stage?: MatchStage | null): string {
+  if (stage === 'final') return 'Final';
+  if (stage === 'semi') return 'Semi-final';
+  return 'League';
+}
+
+export function calcMvpPoints(
+  award: Pick<AwardEntry, 'runs' | 'wickets' | 'fielding'>,
+): number {
+  return award.runs + 20 * award.wickets + 8 * award.fielding;
+}
+
+export function buildPlayerTeamMap(
+  teams: readonly Team[] = [],
+  players: readonly Player[] = [],
+): Map<number, Team> {
+  const teamMap = new Map(teams.map(t => [t.id, t]));
+  const map = new Map<number, Team>();
+  for (const player of players) {
+    const team = teamMap.get(player.team);
+    if (team) map.set(player.id, team);
+  }
+  return map;
+}
+
+export function computeResultSummary(
+  innings: readonly InningsState[],
+  winner: Team | undefined,
+  teamSize: number,
+  hasSuperOver: boolean,
+): string {
+  if (!winner) return 'Match Completed';
+  if (hasSuperOver) return `${winner.name} won the Super Over`;
+  const [first, second] = innings;
+  if (!first || !second) return `${winner.name} won`;
+  if (second.team === winner.id && second.runs >= second.target) {
+    const wktsLeft = Math.max(teamSize - 1 - second.wickets, 1);
+    return `${winner.name} won by ${wktsLeft} ${
+      wktsLeft === 1 ? 'wicket' : 'wickets'
+    }`;
+  }
+  const runMargin = first.runs - second.runs;
+  if (runMargin > 0) {
+    return `${winner.name} won by ${runMargin} ${
+      runMargin === 1 ? 'run' : 'runs'
+    }`;
+  }
+  return `${winner.name} won`;
 }

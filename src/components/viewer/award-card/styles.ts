@@ -1,48 +1,66 @@
 import { StyleSheet } from 'react-native';
 import Colors from '../../../constants/Colors';
-import { scale, verticalScale } from '../../../constants/Layout';
+import { scale, Shadows, verticalScale } from '../../../constants/Layout';
 
 export const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: scale(12),
+    gap: scale(11),
     backgroundColor: Colors.surface,
-    borderRadius: scale(14),
-    padding: scale(12),
+    borderRadius: scale(16),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(11),
     borderWidth: 1,
     borderColor: Colors.border,
     marginBottom: verticalScale(10),
+    ...Shadows.card,
+  },
+  cardPressed: {
+    backgroundColor: Colors.surfaceMuted,
   },
   highlight: {
-    backgroundColor: Colors.limeSoft,
+    backgroundColor: Colors.limeQualRow,
     borderColor: Colors.limeBorder,
     borderWidth: 1.5,
   },
-  icon: {
-    width: scale(28),
+  iconBox: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(11),
+    backgroundColor: Colors.indigoTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconBoxHighlight: {
+    backgroundColor: Colors.lime,
+  },
   info: {
     flex: 1,
+    gap: verticalScale(1.5),
   },
   title: {
-    fontSize: scale(11),
+    fontSize: scale(10.5),
     fontWeight: '800',
-    color: Colors.textSecondary,
+    color: Colors.textMuted,
     textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
   name: {
-    fontSize: scale(15),
-    fontWeight: '800',
+    fontSize: scale(14.5),
+    fontWeight: '900',
     color: Colors.textPrimary,
-    marginTop: verticalScale(1),
+  },
+  subtitle: {
+    fontSize: scale(11.5),
+    fontWeight: '700',
+    color: Colors.indigo,
   },
   reason: {
-    fontSize: scale(12),
+    fontSize: scale(11.5),
+    fontWeight: '500',
     color: Colors.textSecondary,
-    marginTop: verticalScale(2),
+    lineHeight: verticalScale(16),
   },
 });
 

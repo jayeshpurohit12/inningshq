@@ -1,141 +1,333 @@
-import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { Award, CircleDot, Hand } from 'lucide-react-native';
-import { scale } from '../../../constants/Layout';
-import Card from '../../../components/common/card';
-import Header from '../../../components/common/header';
+import React, { useCallback, useMemo } from 'react';
+import {
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { TabBar, TabView } from 'react-native-tab-view';
+import { Calendar, MapPin, Share2, Trophy } from 'lucide-react-native';
+import ErrorState from '../../../components/common/error-state';
+import GradientSurface from '../../../components/common/gradient-surface';
 import PrimaryButton from '../../../components/common/primary-button';
 import ScorecardView from '../../../components/common/scorecard-view';
-import StatusPill from '../../../components/common/status-pill';
+import ScreenTopBar from '../../../components/common/screen-top-bar';
 import TeamCrest from '../../../components/common/team-crest';
-import AwardCard from '../../../components/viewer/award-card';
+import AwardsList from '../../../components/viewer/awards-list';
+import MvpCard from '../../../components/viewer/mvp-card';
 import Colors from '../../../constants/Colors';
-import {
-  useCupDetailsQuery,
-  useMatchSnapshotQuery,
-} from '../../../hooks/useTournamentQueries';
-import { formatOvers } from '../../../utils/cricket';
+import { scale } from '../../../constants/Layout';
+import { formatMatchDate, formatOvers } from '../../../utils/cricket';
 
-import styles from './styles';
+import { useMatchResultScreen } from './hooks';
 import MatchResultSkeleton from './skeleton/MatchResultSkeleton';
-import type { Props } from './interfaces';
-import routes from '../../../routes';
+import styles from './styles';
+import type { Props, ResultRoute } from './interfaces';
+
+const ROUTES: ResultRoute[] = [
+  { key: 'summary', title: 'Summary' },
+  { key: 'scorecard', title: 'Scorecard' },
+];
+
+const HERO_COLORS = [Colors.indigoDeep, Colors.indigo, Colors.indigoMid];
+
 export const MatchResultScreen: React.FC<Props> = ({ route, navigation }) => {
-  const { matchId, cupId } = route.params;
-  const { data: cup, isLoading: loadingCup } = useCupDetailsQuery(cupId);
-  const { data: match, isLoading: loadingMatch } =
-    useMatchSnapshotQuery(matchId);
+  const layout = useWindowDimensions();
+  const {
+    index,
+    setIndex,
+    cup,
+    match,
+    allInnings,
+    teamA,
+    teamB,
+    winner,
+    teamAInnings,
+    teamBInnings,
+    superOverLine,
+    resultSummary,
+    stageLabel,
+    mvp,
+    mvpTeam,
+    playerTeamMap,
+    isLoading,
+    isError,
+    errorMessage,
+    isRefetching,
+    handleRefresh,
+    handleOpenPlayer,
+    handleWatchReplay,
+    handleShare,
+  } = useMatchResultScreen({ route, navigation });
 
-  const teamA = cup?.teams.find(t => t.id === match?.a);
-  const teamB = cup?.teams.find(t => t.id === match?.b);
-  const winner = cup?.teams.find(t => t.id === match?.state.winner);
-  const mvp = match?.awards?.mvp;
-  const hasSuperOver = (match?.state.innings?.length ?? 0) > 2;
-
-  return (
-    <View style={styles.root}>
-      <Header
-        title={cup?.name ?? 'Match Result'}
-        subtitle={match?.stage.toUpperCase()}
-        onBack={() => navigation.goBack()}
-      />
-      {(loadingCup && !cup) || (loadingMatch && !match) ? (
-        <MatchResultSkeleton />
-      ) : (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Card style={styles.resultHeader}>
-            <View style={styles.teamsRow}>
-              <View style={styles.teamCol}>
-                <TeamCrest
-                  name={teamA?.name ?? 'A'}
-                  size={48}
-                  seed={teamA?.id}
-                />
-                <Text style={styles.teamName}>{teamA?.name ?? 'Team A'}</Text>
-              </View>
-              <StatusPill
-                label={
-                  winner
-                    ? `${winner.name} won${hasSuperOver ? ' (SO)' : ''}`
-                    : 'Completed'
-                }
-                tone="lime"
-              />
-              <View style={styles.teamCol}>
-                <TeamCrest
-                  name={teamB?.name ?? 'B'}
-                  size={48}
-                  seed={teamB?.id}
-                />
-                <Text style={styles.teamName}>{teamB?.name ?? 'Team B'}</Text>
-              </View>
-            </View>
-            {match?.state.innings?.slice(0, 2).map((inn, i) => (
-              <Text key={i} style={styles.lineScore}>
-                {cup?.teams.find(t => t.id === inn.team)?.name}: {inn.runs}/
-                {inn.wickets} ({formatOvers(inn.balls)} ov)
-              </Text>
-            ))}
-          </Card>
-
-          {mvp ? (
-            <LinearGradient
-              colors={[Colors.indigoDeep, Colors.indigo, Colors.indigoGrad4]}
-              style={styles.mvpBanner}
-            >
-              <StatusPill label="Player of the Match" tone="lime" />
-              <Text style={styles.mvpName}>
-                {mvp.name ?? `Player #${mvp.id}`}
-              </Text>
-              <Text style={styles.mvpReason}>{mvp.reason}</Text>
-            </LinearGradient>
-          ) : null}
-
-          <AwardCard
-            title="Best Batter"
-            icon={
-              <Award size={scale(20)} color={Colors.indigo} strokeWidth={2.2} />
-            }
-            award={match?.awards?.batter}
-          />
-          <AwardCard
-            title="Best Bowler"
-            icon={
-              <CircleDot
-                size={scale(20)}
+  const rightAction = useMemo(
+    () =>
+      match
+        ? {
+            icon: (
+              <Share2
+                size={scale(16)}
                 color={Colors.indigo}
                 strokeWidth={2.2}
               />
-            }
-            award={match?.awards?.bowler}
-          />
-          <AwardCard
-            title="Best Fielder"
-            icon={
-              <Hand size={scale(20)} color={Colors.indigo} strokeWidth={2.2} />
-            }
-            award={match?.awards?.fielder}
-          />
+            ),
+            accessibilityLabel: 'Share match result',
+            onPress: handleShare,
+          }
+        : undefined,
+    [match, handleShare],
+  );
 
-          {match?.state.innings?.length ? (
+  const renderTabBar = useCallback(
+    (props: React.ComponentProps<typeof TabBar<ResultRoute>>) => (
+      <TabBar
+        {...props}
+        style={styles.tabBar}
+        tabStyle={styles.tabItem}
+        indicatorStyle={styles.tabIndicator}
+        activeColor={Colors.indigo}
+        inactiveColor={Colors.textMuted}
+        pressColor={Colors.indigoTint}
+      />
+    ),
+    [],
+  );
+
+  const renderScene = useCallback(
+    ({ route: tabRoute }: { route: ResultRoute }) => {
+      if (tabRoute.key === 'scorecard') {
+        return (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.tabContent}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching && index === 1}
+                onRefresh={handleRefresh}
+                tintColor={Colors.indigo}
+              />
+            }
+          >
             <ScorecardView
-              innings={match.state.innings}
+              innings={allInnings}
               teams={cup?.teams ?? []}
               players={cup?.players ?? []}
               matchOvers={cup?.overs ?? 0}
               isLive={false}
             />
+          </ScrollView>
+        );
+      }
+
+      return (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.tabContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching && index === 0}
+              onRefresh={handleRefresh}
+              tintColor={Colors.indigo}
+            />
+          }
+        >
+          <MvpCard
+            badge="Player of the Match"
+            award={mvp}
+            teamName={mvpTeam?.name}
+            onPress={handleOpenPlayer}
+          />
+
+          <AwardsList
+            title="Match Awards"
+            awards={match?.awards}
+            playerTeamMap={playerTeamMap}
+            onOpenPlayer={handleOpenPlayer}
+          />
+
+          {match?.venue || match?.time || cup ? (
+            <View>
+              <Text style={styles.sectionTitle}>Match Info</Text>
+              <View style={styles.infoCard}>
+                {match?.venue || cup?.venue ? (
+                  <View style={styles.infoRow}>
+                    <MapPin
+                      size={scale(14)}
+                      color={Colors.indigo}
+                      strokeWidth={2.2}
+                    />
+                    <Text style={styles.infoText} numberOfLines={1}>
+                      {match?.venue || cup?.venue}
+                    </Text>
+                  </View>
+                ) : null}
+                {match?.time ? (
+                  <View style={styles.infoRow}>
+                    <Calendar
+                      size={scale(14)}
+                      color={Colors.indigo}
+                      strokeWidth={2.2}
+                    />
+                    <Text style={styles.infoText}>
+                      {formatMatchDate(match.time)}
+                    </Text>
+                  </View>
+                ) : null}
+                {cup ? (
+                  <View style={styles.infoRow}>
+                    <Trophy
+                      size={scale(14)}
+                      color={Colors.indigo}
+                      strokeWidth={2.2}
+                    />
+                    <Text style={styles.infoText}>
+                      {cup.overs} overs ·{' '}
+                      {cup.ballType === 'leather' ? 'Leather' : 'Tennis'} ball
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            </View>
           ) : null}
 
           <PrimaryButton
-            title="Watch Replay & Commentary ›"
-            onPress={() =>
-              navigation.navigate(routes.WATCH_LIVE, { matchId, cupId })
-            }
+            title="Watch Replay & Commentary"
+            variant="lime"
+            onPress={handleWatchReplay}
             style={styles.cta}
           />
         </ScrollView>
+      );
+    },
+    [
+      allInnings,
+      cup,
+      match,
+      mvp,
+      mvpTeam,
+      playerTeamMap,
+      isRefetching,
+      index,
+      handleRefresh,
+      handleOpenPlayer,
+      handleWatchReplay,
+    ],
+  );
+
+  const aWon = Boolean(winner && teamA && winner.id === teamA.id);
+  const bWon = Boolean(winner && teamB && winner.id === teamB.id);
+
+  return (
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" />
+
+      <ScreenTopBar
+        eyebrow={[cup?.name, stageLabel].filter(Boolean).join(' · ') || 'Match'}
+        title="Match Result"
+        onBack={() => navigation.goBack()}
+        rightAction={rightAction}
+      />
+
+      {isLoading ? (
+        <MatchResultSkeleton />
+      ) : isError ? (
+        <ErrorState
+          title="Could not load match result"
+          message={errorMessage}
+          onRetry={handleRefresh}
+        />
+      ) : (
+        <>
+          <GradientSurface colors={HERO_COLORS} contentStyle={styles.heroInner}>
+            <View style={styles.heroMetaRow}>
+              <View style={styles.stagePill}>
+                <Text style={styles.stagePillText}>{stageLabel}</Text>
+              </View>
+              {match?.venue || cup?.venue ? (
+                <Text style={styles.heroMetaText} numberOfLines={1}>
+                  {match?.venue || cup?.venue}
+                </Text>
+              ) : null}
+            </View>
+
+            <View style={styles.matchupRow}>
+              <View style={styles.teamCol}>
+                <View style={[styles.crestWrap, aWon && styles.crestWinner]}>
+                  <TeamCrest
+                    name={teamA?.name ?? 'A'}
+                    size={scale(48)}
+                    seed={teamA?.id}
+                    imageUri={teamA?.icon}
+                  />
+                </View>
+                <Text style={styles.teamName} numberOfLines={2}>
+                  {teamA?.name ?? 'Team A'}
+                </Text>
+                {teamAInnings ? (
+                  <>
+                    <Text
+                      style={[styles.teamScore, aWon && styles.teamScoreWinner]}
+                    >
+                      {teamAInnings.runs}/{teamAInnings.wickets}
+                    </Text>
+                    <Text style={styles.teamOvers}>
+                      {formatOvers(teamAInnings.balls)} ov
+                    </Text>
+                  </>
+                ) : null}
+              </View>
+
+              <View style={styles.vsBadge}>
+                <Text style={styles.vsText}>VS</Text>
+              </View>
+
+              <View style={styles.teamCol}>
+                <View style={[styles.crestWrap, bWon && styles.crestWinner]}>
+                  <TeamCrest
+                    name={teamB?.name ?? 'B'}
+                    size={scale(48)}
+                    seed={teamB?.id}
+                    imageUri={teamB?.icon}
+                  />
+                </View>
+                <Text style={styles.teamName} numberOfLines={2}>
+                  {teamB?.name ?? 'Team B'}
+                </Text>
+                {teamBInnings ? (
+                  <>
+                    <Text
+                      style={[styles.teamScore, bWon && styles.teamScoreWinner]}
+                    >
+                      {teamBInnings.runs}/{teamBInnings.wickets}
+                    </Text>
+                    <Text style={styles.teamOvers}>
+                      {formatOvers(teamBInnings.balls)} ov
+                    </Text>
+                  </>
+                ) : null}
+              </View>
+            </View>
+
+            <View style={styles.resultStrip}>
+              <Text style={styles.resultText}>{resultSummary}</Text>
+              {superOverLine ? (
+                <Text style={styles.soText}>Super Over: {superOverLine}</Text>
+              ) : null}
+            </View>
+          </GradientSurface>
+
+          <TabView
+            navigationState={{ index, routes: ROUTES }}
+            renderScene={renderScene}
+            onIndexChange={setIndex}
+            initialLayout={{ width: layout.width }}
+            renderTabBar={renderTabBar}
+            commonOptions={{ labelStyle: styles.tabLabel }}
+            lazy
+          />
+        </>
       )}
     </View>
   );

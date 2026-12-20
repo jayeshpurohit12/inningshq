@@ -27,6 +27,7 @@ import {
   formatMatchTime,
   formatOvers,
   formatRoleLabel,
+  formatStageLabel,
 } from '../../../utils/cricket';
 
 import styles from './styles';
@@ -70,12 +71,7 @@ const LiveMatchCard = memo(({ match, onPress }: LiveMatchCardProps) => {
   const nameB = match.teamBName ?? `Team #${match.b}`;
   const scoreA = getScoreForTeam(match, match.a);
   const scoreB = getScoreForTeam(match, match.b);
-  const stageText =
-    match.stage === 'final'
-      ? 'Final'
-      : match.stage === 'semi'
-      ? 'Semi-final'
-      : 'League';
+  const stageText = formatStageLabel(match.stage);
 
   return (
     <Pressable

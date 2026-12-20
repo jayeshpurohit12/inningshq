@@ -28,6 +28,7 @@ import {
   formatMatchDate,
   formatMatchTime,
   formatOvers,
+  formatStageLabel,
 } from '../../../utils/cricket';
 import { getErrorMessage } from '../../../utils/error';
 
@@ -510,12 +511,7 @@ export const WatchLiveScreen: React.FC<Props> = ({ route, navigation }) => {
     ],
   );
 
-  const stageLabel =
-    match?.stage === 'final'
-      ? 'FINAL'
-      : match?.stage === 'semi'
-      ? 'SEMI-FINAL'
-      : 'LEAGUE';
+  const stageLabel = formatStageLabel(match?.stage).toUpperCase();
 
   return (
     <View style={styles.root}>

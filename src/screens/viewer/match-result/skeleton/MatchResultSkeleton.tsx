@@ -9,27 +9,28 @@ const MatchResultSkeleton = memo(() => (
     highlightColor={Colors.surface}
     borderRadius={scale(10)}
   >
+    {/* Full-bleed hero */}
     <SkeletonPlaceholder.Item
-      paddingHorizontal={scale(16)}
-      paddingTop={verticalScale(14)}
-      paddingBottom={verticalScale(24)}
-    >
-      {/* Result Header Card */}
+      width="100%"
+      height={verticalScale(196)}
+      borderRadius={0}
+      marginBottom={verticalScale(2)}
+    />
+    {/* Tab bar */}
+    <SkeletonPlaceholder.Item
+      width="100%"
+      height={verticalScale(42)}
+      borderRadius={0}
+      marginBottom={verticalScale(14)}
+    />
+    <SkeletonPlaceholder.Item paddingHorizontal={scale(16)}>
+      {/* POTM Card */}
       <SkeletonPlaceholder.Item
         width="100%"
-        height={verticalScale(150)}
-        borderRadius={scale(18)}
+        height={verticalScale(180)}
+        borderRadius={scale(20)}
         marginBottom={verticalScale(14)}
       />
-
-      {/* MVP Banner */}
-      <SkeletonPlaceholder.Item
-        width="100%"
-        height={verticalScale(112)}
-        borderRadius={scale(18)}
-        marginBottom={verticalScale(14)}
-      />
-
       {/* Award Cards */}
       {[0, 1, 2].map(i => (
         <SkeletonPlaceholder.Item
