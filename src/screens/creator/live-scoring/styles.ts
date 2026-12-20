@@ -146,7 +146,7 @@ export const styles = StyleSheet.create({
   content: {
     paddingHorizontal: scale(14),
     paddingTop: verticalScale(10),
-    paddingBottom: verticalScale(28),
+    paddingBottom: verticalScale(70),
   },
   modeBar: {
     flexDirection: 'row',

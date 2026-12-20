@@ -133,7 +133,7 @@ export const styles = StyleSheet.create({
   tabContent: {
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(12),
-    paddingBottom: verticalScale(32),
+    paddingBottom: verticalScale(70),
     gap: verticalScale(12),
   },
   freeHitBanner: {
