@@ -4,6 +4,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import SplashOverlay from './src/components/common/splash-overlay';
+import Colors from './src/constants/Colors';
 import { AuthProvider } from './src/context/AuthContext';
 import RootNavigation from './src/navigation';
 
@@ -29,10 +31,11 @@ export default function App() {
           </QueryClientProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
+      <SplashOverlay />
     </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: Colors.splashBg },
 });

@@ -63,6 +63,7 @@ export const Colors = {
   infoSoft: '#DBEAFE',
 
   overlay: 'rgba(18, 10, 47, 0.58)',
+  splashBg: '#012931',
   transparent: 'transparent',
 } as const;
 
