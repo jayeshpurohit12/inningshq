@@ -1,5 +1,6 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  BackHandler,
   FlatList,
   Pressable,
   RefreshControl,
@@ -150,6 +151,20 @@ export const WatchLiveScreen: React.FC<Props> = ({ route, navigation }) => {
   const { matchId, cupId: routeCupId } = route.params;
   const layout = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const [isVideoFullscreen, setIsVideoFullscreen] = useState(false);
+
+  const toggleFullscreen = useCallback(() => {
+    setIsVideoFullscreen(prev => !prev);
+  }, []);
+
+  useEffect(() => {
+    if (!isVideoFullscreen) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setIsVideoFullscreen(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [isVideoFullscreen]);
   const {
     index,
     setIndex,
@@ -515,7 +530,7 @@ export const WatchLiveScreen: React.FC<Props> = ({ route, navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" hidden={isVideoFullscreen} />
 
       {/* Broadcast Header */}
       <View style={[styles.topBar, headerPadding]}>
@@ -568,12 +583,20 @@ export const WatchLiveScreen: React.FC<Props> = ({ route, navigation }) => {
         />
       ) : (
         <>
-          <BroadcastOverlay
-            overlay={match?.overlay}
-            videoUrl={match?.video ?? null}
-            connectionStatus={conn}
-            liveStats={liveStats}
-          />
+          <View
+            style={
+              isVideoFullscreen ? styles.fullscreenVideoWrap : undefined
+            }
+          >
+            <BroadcastOverlay
+              overlay={match?.overlay}
+              videoUrl={match?.video ?? null}
+              connectionStatus={conn}
+              liveStats={liveStats}
+              isFullscreen={isVideoFullscreen}
+              onToggleFullscreen={toggleFullscreen}
+            />
+          </View>
 
           {/* Compact Run-Rate / Target Strip */}
           {innings?.started ? (

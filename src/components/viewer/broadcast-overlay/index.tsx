@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -8,11 +8,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import LinearGradient from 'react-native-linear-gradient';
-import { ExternalLink, Play } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Maximize2, Minimize2, RotateCcw } from 'lucide-react-native';
 import Colors from '../../../constants/Colors';
 import { scale } from '../../../constants/Layout';
 import type { BroadcastTrigger } from '../../../types/api';
-import { extractYouTubeId, teamInitials } from '../../../utils/cricket';
+import { extractYouTubeId } from '../../../utils/cricket';
 import TeamCrest from '../../common/team-crest';
 
 import YouTubePlayer from './YouTubePlayer';
@@ -74,11 +75,16 @@ export const BroadcastOverlay = memo(
     overlay,
     videoUrl,
     connectionStatus,
-    liveStats,
+    isFullscreen = false,
+    onToggleFullscreen,
   }: BroadcastOverlayProps) => {
-    const [embedFailed, setEmbedFailed] = useState(false);
+    const insets = useSafeAreaInsets();
+    const [embedError, setEmbedError] = useState<{
+      failed: boolean;
+      code?: number;
+    }>({ failed: false });
+    const [retryKey, setRetryKey] = useState(0);
 
-    // GPU-composited UI-thread shared values (transform + opacity only — zero frame drops).
     const bannerProgress = useSharedValue(0);
     const bannerOpacity = useSharedValue(0);
 
@@ -91,14 +97,10 @@ export const BroadcastOverlay = memo(
       () => (videoUrl ? extractYouTubeId(videoUrl) : null),
       [videoUrl],
     );
-    const safeYouTubeUrl = useMemo(
-      () => (youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : null),
-      [youtubeId],
-    );
 
-    // Reset embed failure flag when creator updates the stream link.
     useEffect(() => {
-      setEmbedFailed(false);
+      setEmbedError({ failed: false });
+      setRetryKey(0);
     }, [youtubeId]);
 
     useEffect(() => {
@@ -124,22 +126,33 @@ export const BroadcastOverlay = memo(
       ],
     }));
 
-    const handleEmbedError = useCallback(() => {
-      setEmbedFailed(true);
+    const handleEmbedError = useCallback((code?: number) => {
+      setEmbedError({ failed: true, code });
     }, []);
 
-    const handleOpenYouTube = useCallback(() => {
-      if (!safeYouTubeUrl) return;
-      Linking.openURL(safeYouTubeUrl).catch(() => {});
-    }, [safeYouTubeUrl]);
+    const handleRetry = useCallback(() => {
+      setEmbedError({ failed: false });
+      setRetryKey(k => k + 1);
+    }, []);
 
     const syncLabel =
       connectionStatus === 'live'
         ? 'LIVE SYNC'
         : connectionStatus.toUpperCase();
 
+    const fullscreenBtnPos = useMemo(
+      () =>
+        isFullscreen
+          ? {
+              top: Math.max(insets.top + 12, 24),
+              right: Math.max(insets.right + 16, 20),
+            }
+          : undefined,
+      [isFullscreen, insets.top, insets.right],
+    );
+
     // No valid YouTube link: compact broadcast scoreboard card.
-    if (!youtubeId || !safeYouTubeUrl) {
+    if (!youtubeId) {
       if (!overlay) return null;
 
       const isOver = banner?.tone === 'over';
@@ -275,27 +288,8 @@ export const BroadcastOverlay = memo(
       );
     }
 
-    const isVideoOver = banner?.tone === 'over';
-    const isVideoWicket = banner?.tone === 'wicket';
-
-    const strikerText =
-      liveStats?.strikerLabel ??
-      (overlay?.strikerName ? `${overlay.strikerName}*` : '');
-    const partnerText = liveStats?.partnerLabel ?? overlay?.partnerName ?? '';
-    const bowlerText = liveStats?.bowlerLabel ?? overlay?.bowlerName ?? '';
-    const rightStatus =
-      banner && !isVideoOver
-        ? banner.label
-        : overlay?.freeHit
-        ? 'FREE HIT'
-        : liveStats?.chaseLabel
-        ? liveStats.chaseLabel
-        : overlay
-        ? `CRR ${overlay.runRate.toFixed(2)}`
-        : '';
-
-    // Fallback card if YouTube owner disabled embedding or iframe failed to load.
-    if (embedFailed) {
+    // In-app fallback with Retry (no external YouTube redirect).
+    if (embedError.failed) {
       return (
         <View style={styles.stageOuter}>
           <LinearGradient
@@ -317,197 +311,76 @@ export const BroadcastOverlay = memo(
 
             <View style={styles.fallbackCenter}>
               <Text style={styles.fallbackText}>
-                Inline playback is unavailable for this YouTube stream.
+                {embedError.code
+                  ? `Video could not play inline (Error ${embedError.code}). Make sure "Allow embedding" is enabled in YouTube Studio.`
+                  : 'Video could not load right now. Please try again.'}
               </Text>
               <Pressable
-                accessibilityRole="link"
-                accessibilityLabel="Open YouTube Live"
-                onPress={handleOpenYouTube}
+                accessibilityRole="button"
+                accessibilityLabel="Retry stream"
+                onPress={handleRetry}
                 style={({ pressed }) => [
-                  styles.fallbackBtn,
+                  styles.retryBtn,
                   pressed && styles.ytBtnPressed,
                 ]}
               >
-                <Play
-                  size={scale(12)}
-                  color={Colors.textInverse}
-                  fill={Colors.textInverse}
+                <RotateCcw
+                  size={scale(13)}
+                  color={Colors.indigo}
+                  strokeWidth={2.5}
                 />
-                <Text style={styles.fallbackBtnText}>Open in YouTube</Text>
+                <Text style={styles.retryBtnText}>Retry</Text>
               </Pressable>
             </View>
-
-            {overlay ? (
-              <View style={styles.tvBar}>
-                <View style={styles.tvLeft}>
-                  <TeamCrest
-                    name={overlay.teamName ?? 'BAT'}
-                    size={scale(26)}
-                    seed={overlay.team}
-                  />
-                  <View style={styles.tvScoreBlock}>
-                    <View style={styles.tvScoreLine}>
-                      <Text style={styles.tvTeam}>
-                        {teamInitials(overlay.teamName ?? 'BAT')}
-                      </Text>
-                      <Text style={styles.tvScore}>
-                        {overlay.runs}/{overlay.wickets}
-                      </Text>
-                    </View>
-                    <Text style={styles.tvOvers}>{overlay.overs} ov</Text>
-                  </View>
-                </View>
-                <View style={styles.tvRight}>
-                  <View style={styles.tvMetaLine}>
-                    <Text style={styles.tvBatterPrimary} numberOfLines={1}>
-                      {strikerText || 'Live match'}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tvRate,
-                        isVideoWicket && styles.tvRateWicket,
-                      ]}
-                    >
-                      {rightStatus}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            ) : null}
           </View>
         </View>
       );
     }
 
-    // Live TV Mode: 16:9 isolated YouTube WebView + non-blocking bottom broadcast overlay.
+    // Clean in-app YouTube Live player (no overlay template, no external redirect).
     return (
-      <View style={styles.playerFrame}>
-        <YouTubePlayer videoId={youtubeId} onEmbedError={handleEmbedError} />
+      <View
+        style={isFullscreen ? styles.playerFrameFullscreen : styles.playerFrame}
+      >
+        <YouTubePlayer
+          key={`${youtubeId}-${retryKey}`}
+          videoId={youtubeId}
+          onEmbedError={handleEmbedError}
+        />
 
-        {/* Top overlay: only YouTube button accepts touches; video underneath stays interactive. */}
-        <View style={styles.topOverlay} pointerEvents="box-none">
-          <View style={styles.syncBadge} pointerEvents="none">
-            <View
-              style={[
-                styles.liveDot,
-                connectionStatus === 'live' && styles.liveDotOn,
-              ]}
-            />
-            <Text style={styles.syncBadgeText}>
-              {connectionStatus === 'live' ? 'SYNC' : syncLabel}
-            </Text>
-          </View>
-
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Open YouTube Live"
-            onPress={handleOpenYouTube}
-            style={({ pressed }) => [
-              styles.ytBtn,
-              pressed && styles.ytBtnPressed,
-            ]}
+        {onToggleFullscreen ? (
+          <View
+            testID="fullscreen-btn-container"
+            style={[styles.topOverlayRight, fullscreenBtnPos]}
+            pointerEvents="box-none"
           >
-            <ExternalLink
-              size={scale(11)}
-              color={Colors.textInverse}
-              strokeWidth={2.5}
-            />
-            <Text style={styles.ytText}>YouTube</Text>
-          </Pressable>
-        </View>
-
-        {/* Bottom TV Broadcast Template: pointerEvents="none" so player controls always work. */}
-        {overlay ? (
-          <View style={styles.bottomOverlay} pointerEvents="none">
-            {banner ? (
-              <View style={styles.popupRow}>
-                <Animated.View
-                  style={[
-                    styles.tvPopup,
-                    isVideoWicket && styles.tvPopupWicket,
-                    isVideoOver && styles.tvPopupOver,
-                    bannerAnimatedStyle,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.tvPopupLabel,
-                      isVideoWicket && styles.tvPopupTextLight,
-                      isVideoOver && styles.tvPopupTextLime,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {banner.label}
-                  </Text>
-                  {banner.detail ? (
-                    <Text
-                      style={[
-                        styles.tvPopupDetail,
-                        (isVideoWicket || isVideoOver) &&
-                          styles.tvPopupTextLight,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {banner.detail}
-                    </Text>
-                  ) : null}
-                </Animated.View>
-              </View>
-            ) : null}
-
-            <View style={styles.tvBar}>
-              <View style={styles.tvLeft}>
-                <TeamCrest
-                  name={overlay.teamName ?? 'BAT'}
-                  size={scale(26)}
-                  seed={overlay.team}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+              }
+              hitSlop={12}
+              onPress={onToggleFullscreen}
+              style={({ pressed }) => [
+                styles.fsBtn,
+                isFullscreen && styles.fsBtnFullscreen,
+                pressed && styles.ytBtnPressed,
+              ]}
+            >
+              {isFullscreen ? (
+                <Minimize2
+                  size={scale(16)}
+                  color={Colors.textInverse}
+                  strokeWidth={2.4}
                 />
-                <View style={styles.tvScoreBlock}>
-                  <View style={styles.tvScoreLine}>
-                    <Text style={styles.tvTeam}>
-                      {teamInitials(overlay.teamName ?? 'BAT')}
-                    </Text>
-                    <Text style={styles.tvScore}>
-                      {overlay.runs}/{overlay.wickets}
-                    </Text>
-                  </View>
-                  <Text style={styles.tvOvers}>{overlay.overs} ov</Text>
-                </View>
-              </View>
-
-              <View style={styles.tvRight}>
-                {strikerText || partnerText ? (
-                  <View style={styles.tvMetaLine}>
-                    <Text style={styles.tvBatterPrimary} numberOfLines={1}>
-                      {strikerText}
-                    </Text>
-                    {partnerText ? (
-                      <Text style={styles.tvBatterSecondary} numberOfLines={1}>
-                        {partnerText}
-                      </Text>
-                    ) : null}
-                  </View>
-                ) : null}
-                <View style={styles.tvMetaLine}>
-                  <Text style={styles.tvBowler} numberOfLines={1}>
-                    {bowlerText ||
-                      (overlay.bowlingTeamName
-                        ? `vs ${overlay.bowlingTeamName}`
-                        : 'In progress')}
-                  </Text>
-                  {rightStatus ? (
-                    <Text
-                      style={[
-                        styles.tvRate,
-                        isVideoWicket && styles.tvRateWicket,
-                      ]}
-                    >
-                      {rightStatus}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-            </View>
+              ) : (
+                <Maximize2
+                  size={scale(15)}
+                  color={Colors.textInverse}
+                  strokeWidth={2.4}
+                />
+              )}
+            </Pressable>
           </View>
         ) : null}
       </View>

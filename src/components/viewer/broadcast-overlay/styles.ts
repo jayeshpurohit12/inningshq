@@ -182,13 +182,44 @@ export const styles = StyleSheet.create({
   playerFrame: {
     width: '100%',
     aspectRatio: 16 / 9,
-    backgroundColor: Colors.indigoDeep,
+    backgroundColor: Colors.black,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  playerFrameFullscreen: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    backgroundColor: Colors.black,
     position: 'relative',
     overflow: 'hidden',
   },
   webView: {
     flex: 1,
-    backgroundColor: Colors.indigoDeep,
+    backgroundColor: Colors.black,
+  },
+  topOverlayRight: {
+    position: 'absolute',
+    top: verticalScale(10),
+    right: scale(10),
+    zIndex: 20,
+    elevation: 20,
+  },
+  fsBtn: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: scale(10),
+    backgroundColor: Colors.blackAlpha58,
+    borderWidth: 1,
+    borderColor: Colors.whiteAlpha60,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fsBtnFullscreen: {
+    width: scale(40),
+    height: scale(40),
+    borderRadius: scale(12),
+    backgroundColor: Colors.blackAlpha72,
   },
   topOverlay: {
     position: 'absolute',
@@ -385,18 +416,18 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  fallbackBtn: {
-    backgroundColor: Colors.youtube,
+  retryBtn: {
+    backgroundColor: Colors.lime,
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(6),
-    paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(7),
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(8),
     borderRadius: scale(9),
   },
-  fallbackBtnText: {
-    color: Colors.textInverse,
-    fontSize: scale(12),
+  retryBtnText: {
+    color: Colors.indigo,
+    fontSize: scale(12.5),
     fontWeight: '800',
   },
 });

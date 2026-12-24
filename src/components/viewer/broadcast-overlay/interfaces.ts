@@ -12,9 +12,11 @@ export interface BroadcastOverlayProps {
   videoUrl: string | null;
   connectionStatus: 'connecting' | 'live' | 'reconnecting' | 'offline';
   liveStats?: LiveBroadcastStats;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export interface YouTubePlayerProps {
   videoId: string;
-  onEmbedError: () => void;
+  onEmbedError: (code?: number) => void;
 }

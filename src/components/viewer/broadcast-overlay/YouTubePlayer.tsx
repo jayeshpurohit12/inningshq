@@ -1,34 +1,41 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
+import Config from '../../../constants/Config';
+import Colors from '../../../constants/Colors';
 import styles from './styles';
 import type { YouTubePlayerProps } from './interfaces';
 
-const ALLOWED_ORIGINS = [
-  'https://www.youtube-nocookie.com',
-  'https://www.youtube.com',
-  'about:blank',
-];
-
 const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+const DEFAULT_EMBED_ORIGIN = 'https://www.inningshq.app';
 
-function buildEmbedHtml(videoId: string): string {
+function resolveEmbedOrigin(): string {
+  const configured = Config.overlayBaseUrl?.trim() ?? '';
+  if (/^https:\/\/[^/]+$/i.test(configured)) return configured;
+  if (/^https:\/\/[^/]+/i.test(configured)) {
+    const match = /^(https:\/\/[^/]+)/i.exec(configured);
+    if (match?.[1]) return match[1];
+  }
+  return DEFAULT_EMBED_ORIGIN;
+}
+
+function buildEmbedHtml(videoId: string, embedOrigin: string): string {
   const safeId = YOUTUBE_ID_PATTERN.test(videoId) ? videoId : '';
+  const encodedOrigin = encodeURIComponent(embedOrigin);
   return `<!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <style>
-    html,body{margin:0;padding:0;width:100%;height:100%;background:#120A2F;overflow:hidden;}
+    html,body{margin:0;padding:0;width:100%;height:100%;background:${Colors.black};overflow:hidden;}
     iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
   </style>
 </head>
 <body>
   <iframe
     id="yt"
-    src="https://www.youtube-nocookie.com/embed/${safeId}?playsinline=1&amp;rel=0&amp;modestbranding=1&amp;fs=1&amp;enablejsapi=1&amp;autoplay=1&amp;mute=1"
-    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-    allowfullscreen
+    src="https://www.youtube.com/embed/${safeId}?playsinline=1&amp;rel=0&amp;modestbranding=1&amp;fs=0&amp;enablejsapi=1&amp;autoplay=1&amp;mute=1&amp;origin=${encodedOrigin}"
+    allow="autoplay; encrypted-media; picture-in-picture"
     referrerpolicy="strict-origin-when-cross-origin"
   ></iframe>
   <script>
@@ -44,7 +51,7 @@ function buildEmbedHtml(videoId: string): string {
         try {
           var data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
           if (data && data.event === 'onError') {
-            postErr(data.info);
+            postErr(typeof data.info === 'number' ? data.info : -1);
           }
         } catch (_err) {}
       });
@@ -61,31 +68,51 @@ function buildEmbedHtml(videoId: string): string {
 }
 
 const ALLOWED_SUBFRAME_HOSTS =
-  /^https:\/\/([a-z0-9-]+\.)?(youtube-nocookie\.com|youtube\.com|ytimg\.com|googlevideo\.com|gstatic\.com)(\/|$)/i;
-
-function isAllowedNavigation(req: ShouldStartLoadRequest): boolean {
-  const url = req.url ?? '';
-  if (url === 'about:blank') return true;
-  if (/^https:\/\/(www\.)?youtube-nocookie\.com(\/|$)/i.test(url)) return true;
-  if (/^https:\/\/(www\.)?youtube\.com\/embed(\/|$)/i.test(url)) return true;
-  // Restrict subframe loads to known YouTube/Google static & media hosts only.
-  if (req.isTopFrame === false && ALLOWED_SUBFRAME_HOSTS.test(url)) {
-    return true;
-  }
-  return false;
-}
+  /^https:\/\/([a-z0-9-]+\.)?(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|gstatic\.com|google\.com|doubleclick\.net)(\/|$)/i;
 
 /**
  * Isolated memoized WebView: live ball-by-ball score updates NEVER re-render or reload the stream.
+ * Uses a valid third-party HTTPS baseUrl + matching origin query param to prevent YouTube Error 153.
  */
 export const YouTubePlayer = memo(
   ({ videoId, onEmbedError }: YouTubePlayerProps) => {
+    const embedOrigin = useMemo(() => resolveEmbedOrigin(), []);
+    const originWhitelist = useMemo(
+      () => [
+        embedOrigin,
+        'https://www.youtube.com',
+        'https://m.youtube.com',
+        'https://www.youtube-nocookie.com',
+        'about:blank',
+      ],
+      [embedOrigin],
+    );
+
+    const isAllowedNavigation = useCallback(
+      (req: ShouldStartLoadRequest): boolean => {
+        const url = req.url ?? '';
+        if (url === 'about:blank') return true;
+        if (url.startsWith(embedOrigin)) return true;
+        if (
+          /^https:\/\/(www\.)?youtube(-nocookie)?\.com\/embed(\/|$)/i.test(url)
+        ) {
+          return true;
+        }
+        // Keep YouTube media/player subframes working while blocking external redirects.
+        if (req.isTopFrame === false && ALLOWED_SUBFRAME_HOSTS.test(url)) {
+          return true;
+        }
+        return false;
+      },
+      [embedOrigin],
+    );
+
     const source = useMemo(
       () => ({
-        html: buildEmbedHtml(videoId),
-        baseUrl: 'https://www.youtube-nocookie.com',
+        html: buildEmbedHtml(videoId, embedOrigin),
+        baseUrl: embedOrigin,
       }),
-      [videoId],
+      [videoId, embedOrigin],
     );
 
     const handleMessage = useCallback(
@@ -93,7 +120,7 @@ export const YouTubePlayer = memo(
         try {
           const msg = JSON.parse(event.nativeEvent.data);
           if (msg?.type === 'YT_ERROR') {
-            onEmbedError();
+            onEmbedError(typeof msg.code === 'number' ? msg.code : undefined);
           }
         } catch {
           // Ignore non-JSON messages from embedded frame.
@@ -102,19 +129,23 @@ export const YouTubePlayer = memo(
       [onEmbedError],
     );
 
+    const handleLoadError = useCallback(() => {
+      onEmbedError();
+    }, [onEmbedError]);
+
     return (
       <WebView
+        testID="youtube-webview"
         source={source}
         style={styles.webView}
-        originWhitelist={ALLOWED_ORIGINS}
+        originWhitelist={originWhitelist}
         onShouldStartLoadWithRequest={isAllowedNavigation}
         onMessage={handleMessage}
-        onError={onEmbedError}
-        onHttpError={onEmbedError}
+        onError={handleLoadError}
         javaScriptEnabled
         domStorageEnabled
         allowsInlineMediaPlayback
-        allowsFullscreenVideo
+        allowsFullscreenVideo={false}
         mediaPlaybackRequiresUserAction={false}
         scrollEnabled={false}
         bounces={false}

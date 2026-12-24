@@ -236,7 +236,7 @@ describe('WatchLiveScreen', () => {
     });
   });
 
-  it('embeds valid YouTube Live stream with bottom TV overlay and falls back on embed error', async () => {
+  it('embeds valid YouTube Live stream cleanly (no template, no redirect), toggles in-app fullscreen, and shows in-app retry on error', async () => {
     mockedMatch.mockReturnValue({
       data: {
         id: 56,
@@ -314,18 +314,63 @@ describe('WatchLiveScreen', () => {
       );
     });
 
+    const countWebViews = () =>
+      renderer.root.findAll(
+        n =>
+          typeof n.type === 'string' &&
+          n.props.testID === 'youtube-webview' &&
+          typeof n.props.onMessage === 'function',
+      ).length;
+
     const webView = renderer.root.find(
-      n => n.props.testID === 'youtube-webview',
+      n =>
+        typeof n.type === 'string' &&
+        n.props.testID === 'youtube-webview' &&
+        typeof n.props.onMessage === 'function',
     );
     expect(webView.props.source.html).toContain(
-      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+      'https://www.youtube.com/embed/dQw4w9WgXcQ',
     );
-    let texts = getAllText(renderer);
-    expect(texts).toContain('Aarav* 36(15)');
-    expect(texts).toContain('Kabir 3.0-28-1');
-    expect(texts).toContain('SIX!');
+    expect(webView.props.source.html).toContain('origin=');
+    expect(webView.props.source.baseUrl).not.toContain('youtube-nocookie.com');
+    expect(webView.props.onHttpError).toBeUndefined();
 
-    // Simulate YouTube blocking inline embedding (error 150)
+    // No in-app TV broadcast template or external YouTube redirect button over video
+    let texts = getAllText(renderer);
+    expect(texts).not.toContain('Aarav* 36(15)');
+    expect(texts).not.toContain('Kabir 3.0-28-1');
+    expect(texts).not.toContain('SIX!');
+    expect(texts).not.toContain('YouTube');
+
+    // Toggle in-app fullscreen without unmounting/reloading WebView
+    const enterFs = renderer.root.find(
+      n =>
+        n.props.accessibilityLabel === 'Enter fullscreen' &&
+        typeof n.props.onPress === 'function',
+    );
+    await ReactTestRenderer.act(async () => {
+      enterFs.props.onPress();
+    });
+    expect(countWebViews()).toBe(1);
+    const fsContainer = renderer.root.find(
+      n => typeof n.type === 'string' && n.props.testID === 'fullscreen-btn-container',
+    );
+    const fsStyle = Array.isArray(fsContainer.props.style)
+      ? Object.assign({}, ...fsContainer.props.style.filter(Boolean))
+      : fsContainer.props.style;
+    expect(fsStyle.top).toBeGreaterThanOrEqual(24);
+    expect(fsStyle.right).toBeGreaterThanOrEqual(20);
+    expect(fsStyle.elevation).toBeGreaterThanOrEqual(20);
+    const exitFs = renderer.root.find(
+      n =>
+        n.props.accessibilityLabel === 'Exit fullscreen' &&
+        typeof n.props.onPress === 'function',
+    );
+    await ReactTestRenderer.act(async () => {
+      exitFs.props.onPress();
+    });
+
+    // Simulate YouTube blocking inline embedding (error 150) -> in-app retry, NO redirect
     await ReactTestRenderer.act(async () => {
       webView.props.onMessage({
         nativeEvent: { data: JSON.stringify({ type: 'YT_ERROR', code: 150 }) },
@@ -333,10 +378,17 @@ describe('WatchLiveScreen', () => {
     });
 
     texts = getAllText(renderer);
-    expect(texts).toContain('Open in YouTube');
-    expect(
-      renderer.root.findAll(n => n.props.testID === 'youtube-webview').length,
-    ).toBe(0);
+    expect(texts).not.toContain('Open in YouTube');
+    expect(texts.some(t => t.includes('150'))).toBe(true);
+    const retryBtn = renderer.root.find(
+      n =>
+        n.props.accessibilityLabel === 'Retry stream' &&
+        typeof n.props.onPress === 'function',
+    );
+    await ReactTestRenderer.act(async () => {
+      retryBtn.props.onPress();
+    });
+    expect(countWebViews()).toBe(1);
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

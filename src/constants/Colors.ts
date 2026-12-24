@@ -39,7 +39,10 @@ export const Colors = {
   whiteAlpha75: 'rgba(255,255,255,0.75)',
   whiteAlpha80: 'rgba(255,255,255,0.8)',
   whiteAlpha82: 'rgba(255,255,255,0.82)',
+  black: '#000000',
   blackAlpha40: 'rgba(0,0,0,0.4)',
+  blackAlpha58: 'rgba(0,0,0,0.58)',
+  blackAlpha72: 'rgba(0,0,0,0.72)',
 
   // Text
   textPrimary: '#141126',

@@ -12,6 +12,16 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
+  fullscreenVideoWrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 50,
+    elevation: 50,
+    backgroundColor: Colors.black,
+  },
   topBar: {
     backgroundColor: Colors.indigoDeep,
     paddingHorizontal: scale(14),
