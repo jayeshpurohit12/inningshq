@@ -539,6 +539,10 @@ export const styles = StyleSheet.create({
   cta: {
     height: moderateScale(48),
   },
+  overlayShareRow: {
+    alignSelf: 'flex-end',
+    marginTop: verticalScale(8),
+  },
 });
 
 export default styles;

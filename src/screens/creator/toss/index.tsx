@@ -18,6 +18,7 @@ import ErrorState from '../../../components/common/error-state';
 import PrimaryButton from '../../../components/common/primary-button';
 import StatusPill from '../../../components/common/status-pill';
 import TeamCrest from '../../../components/common/team-crest';
+import OverlayShareButton from '../../../components/creator/overlay-share-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 
@@ -378,6 +379,16 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
               teamBCount={teamBCount}
               cupLoaded={cupLoaded}
             />
+
+            <View style={styles.overlayShareRow}>
+              <OverlayShareButton
+                matchId={route.params.matchId}
+                label={
+                  teamA && teamB ? `${teamA.name} vs ${teamB.name}` : cup?.name
+                }
+                variant="light"
+              />
+            </View>
 
             {/* Already Tossed Lock Banner */}
             {alreadyTossed && winnerTeam ? (

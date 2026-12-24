@@ -29,6 +29,7 @@ import StatusPill from '../../../components/common/status-pill';
 import TeamCrest from '../../../components/common/team-crest';
 import RetireSheet from '../../../components/creator/retire-sheet';
 import RetiredReturnModal from '../../../components/creator/retired-return-modal';
+import OverlayShareButton from '../../../components/creator/overlay-share-button';
 import ScoringPad from '../../../components/creator/scoring-pad';
 import WicketSheet from '../../../components/creator/wicket-sheet';
 import RecentBallsStrip from '../../../components/viewer/recent-balls-strip';
@@ -290,6 +291,15 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
                 </Pressable>
               );
             })}
+            <OverlayShareButton
+              matchId={route.params.matchId}
+              label={
+                batTeam && bowlTeam
+                  ? `${batTeam.name} vs ${bowlTeam.name}`
+                  : cup?.name
+              }
+              variant="tab"
+            />
           </View>
 
           <ScrollView

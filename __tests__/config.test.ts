@@ -1,7 +1,4 @@
-function loadConfig(
-  env: Record<string, string | undefined>,
-  dev = true,
-) {
+function loadConfig(env: Record<string, string | undefined>, dev = true) {
   const prevDev = (globalThis as any).__DEV__;
   (globalThis as any).__DEV__ = dev;
   let loaded: typeof import('../src/constants/Config').Config;
@@ -48,12 +45,24 @@ describe('Config env loading', () => {
     expect(cfg.requestTimeoutMs).toBe(12_000);
   });
 
+  it('trims trailing slashes on OVERLAY_BASE_URL', () => {
+    const cfg = loadConfig({
+      API_BASE_URL: 'https://inningshq-backend-production.up.railway.app',
+      OVERLAY_BASE_URL: 'https://inningshq-overlay-fawn.vercel.app///',
+    });
+    expect(cfg.overlayBaseUrl).toBe(
+      'https://inningshq-overlay-fawn.vercel.app',
+    );
+  });
+
   it('returns empty URLs when API_BASE_URL is missing in any env', () => {
     const devCfg = loadConfig({}, true);
     const prodCfg = loadConfig({}, false);
     expect(devCfg.apiBaseUrl).toBe('');
     expect(devCfg.wsBaseUrl).toBe('');
+    expect(devCfg.overlayBaseUrl).toBe('');
     expect(prodCfg.apiBaseUrl).toBe('');
     expect(prodCfg.wsBaseUrl).toBe('');
+    expect(prodCfg.overlayBaseUrl).toBe('');
   });
 });
