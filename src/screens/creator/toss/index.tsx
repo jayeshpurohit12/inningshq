@@ -72,6 +72,7 @@ const StepProgress = memo(({ tossDone }: StepProgressProps) => (
 
 const MatchupHero = memo(
   ({
+    matchId,
     stage,
     overs,
     ballType,
@@ -192,6 +193,23 @@ const MatchupHero = memo(
                   </Text>
                 </View>
               ) : null}
+            </View>
+          </>
+        ) : null}
+
+        {matchId ? (
+          <>
+            <View style={styles.heroDivider} />
+            <View style={styles.heroOverlayRow}>
+              <Text style={styles.heroOverlayLabel} numberOfLines={1}>
+                Live stream overlay link
+              </Text>
+              <OverlayShareButton
+                matchId={matchId}
+                label={
+                  teamA && teamB ? `${teamA.name} vs ${teamB.name}` : undefined
+                }
+              />
             </View>
           </>
         ) : null}
@@ -366,6 +384,7 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
 
             {/* Dark Broadcast Matchup Hero */}
             <MatchupHero
+              matchId={route.params.matchId}
               stage={match?.stage}
               overs={cup?.overs}
               ballType={cup?.ballType}
@@ -379,16 +398,6 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
               teamBCount={teamBCount}
               cupLoaded={cupLoaded}
             />
-
-            <View style={styles.overlayShareRow}>
-              <OverlayShareButton
-                matchId={route.params.matchId}
-                label={
-                  teamA && teamB ? `${teamA.name} vs ${teamB.name}` : cup?.name
-                }
-                variant="light"
-              />
-            </View>
 
             {/* Already Tossed Lock Banner */}
             {alreadyTossed && winnerTeam ? (

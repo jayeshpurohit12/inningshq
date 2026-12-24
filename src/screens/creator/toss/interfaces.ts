@@ -11,6 +11,7 @@ export interface StepProgressProps {
 }
 
 export interface MatchupHeroProps {
+  matchId?: number;
   stage?: MatchStage;
   overs?: number;
   ballType?: 'tennis' | 'leather';

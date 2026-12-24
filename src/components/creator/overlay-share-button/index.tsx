@@ -8,82 +8,60 @@ import { shareMatchOverlay } from '../../../utils/overlay';
 interface OverlayShareButtonProps {
   matchId: number;
   label?: string;
-  variant?: 'dark' | 'light' | 'tab';
+  compact?: boolean;
 }
 
 export const OverlayShareButton: React.FC<OverlayShareButtonProps> = ({
   matchId,
   label,
-  variant = 'light',
-}) => {
-  const isDark = variant === 'dark';
-  const isTab = variant === 'tab';
-  const iconColor = isDark ? Colors.lime : Colors.indigo;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Share overlay URL for Match #${matchId}`}
-      hitSlop={6}
-      onPress={() => {
-        shareMatchOverlay(matchId, label);
-      }}
-      style={({ pressed }) => [
-        styles.base,
-        isDark ? styles.dark : isTab ? styles.tab : styles.light,
-        pressed && styles.pressed,
-      ]}
-    >
-      <Radio size={scale(13)} color={iconColor} strokeWidth={2.3} />
-      <Text
-        style={[styles.text, isDark ? styles.textDark : styles.textLight]}
-        numberOfLines={1}
-      >
-        #{matchId} · Overlay
-      </Text>
-    </Pressable>
-  );
-};
+  compact = false,
+}) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={`Share overlay URL for Match #${matchId}`}
+    hitSlop={8}
+    onPress={() => {
+      shareMatchOverlay(matchId, label);
+    }}
+    style={({ pressed }) => [
+      styles.base,
+      compact && styles.compact,
+      pressed && styles.pressed,
+    ]}
+  >
+    <Radio size={scale(12)} color={Colors.lime} strokeWidth={2.4} />
+    <Text style={styles.text} numberOfLines={1}>
+      {compact ? `#${matchId}` : `#${matchId} · Overlay`}
+    </Text>
+  </Pressable>
+);
 
 const styles = StyleSheet.create({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
     gap: scale(5),
     paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(7),
-    borderRadius: scale(10),
-  },
-  dark: {
-    backgroundColor: Colors.whiteAlpha08,
+    paddingVertical: verticalScale(5),
+    borderRadius: 999,
+    backgroundColor: Colors.limeAlpha14,
     borderWidth: 1,
     borderColor: Colors.limeAlpha40,
   },
-  light: {
-    backgroundColor: Colors.indigoTint,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  tab: {
-    backgroundColor: Colors.indigoTint,
-    borderWidth: 1,
-    borderColor: Colors.borderStrong,
-    paddingVertical: verticalScale(8),
+  compact: {
+    paddingHorizontal: scale(9),
+    paddingVertical: verticalScale(4),
   },
   pressed: {
     opacity: 0.72,
   },
   text: {
-    fontSize: scale(11.5),
+    fontSize: scale(11),
     fontWeight: '800',
-    fontVariant: ['tabular-nums'],
-  },
-  textDark: {
     color: Colors.lime,
-  },
-  textLight: {
-    color: Colors.indigo,
+    fontVariant: ['tabular-nums'],
   },
 });
 

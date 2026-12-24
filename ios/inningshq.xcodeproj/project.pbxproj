@@ -8,24 +8,24 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		7469A5E81AFC371B2A3F14DD /* libPods-inningshq.a in Frameworks */ = {isa = PBXBuildFile; fileRef = E540428D6A397761B6833FE4 /* libPods-inningshq.a */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		93D3631C1DD9094C0F017023 /* libPods-inningshq.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 70B789B78C138AAE0FBB706C /* libPods-inningshq.a */; };
 		B16E699C887D2FB28E9EBCCF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		10B94089EFCE963724B1E00A /* Pods-inningshq.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.release.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.release.xcconfig"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* inningshq.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = inningshq.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = inningshq/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = inningshq/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = inningshq/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		4F7D6F446808517EE92945E5 /* Pods-inningshq.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.debug.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.debug.xcconfig"; sourceTree = "<group>"; };
+		70B789B78C138AAE0FBB706C /* libPods-inningshq.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-inningshq.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = inningshq/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = inningshq/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = inningshq/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		9E8E472F48AD5E0F6381AEB6 /* Pods-inningshq.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.debug.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.debug.xcconfig"; sourceTree = "<group>"; };
-		E540428D6A397761B6833FE4 /* libPods-inningshq.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-inningshq.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E971D48ABBA9FFDD06C27C7B /* Pods-inningshq.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.release.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -34,7 +34,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7469A5E81AFC371B2A3F14DD /* libPods-inningshq.a in Frameworks */,
+				93D3631C1DD9094C0F017023 /* libPods-inningshq.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -58,7 +58,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				E540428D6A397761B6833FE4 /* libPods-inningshq.a */,
+				70B789B78C138AAE0FBB706C /* libPods-inningshq.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -95,8 +95,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				9E8E472F48AD5E0F6381AEB6 /* Pods-inningshq.debug.xcconfig */,
-				10B94089EFCE963724B1E00A /* Pods-inningshq.release.xcconfig */,
+				4F7D6F446808517EE92945E5 /* Pods-inningshq.debug.xcconfig */,
+				E971D48ABBA9FFDD06C27C7B /* Pods-inningshq.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -108,13 +108,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "inningshq" */;
 			buildPhases = (
-				7E64565354A1ADC4F7BEA1AA /* [CP] Check Pods Manifest.lock */,
+				48B35657AEED96361CE04D14 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				CF8A07FB078C2561B162303E /* [CP] Embed Pods Frameworks */,
-				3309487D0718D2B5A201D53E /* [CP] Copy Pods Resources */,
+				A87815EA1A05F20E5C47EAE9 /* [CP] Embed Pods Frameworks */,
+				948BBF21E46E645952C4EC4E /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -186,24 +186,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"\\\"$WITH_ENVIRONMENT\\\" \\\"$REACT_NATIVE_XCODE\\\"\"\n";
 		};
-		3309487D0718D2B5A201D53E /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-inningshq/Pods-inningshq-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-inningshq/Pods-inningshq-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-inningshq/Pods-inningshq-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7E64565354A1ADC4F7BEA1AA /* [CP] Check Pods Manifest.lock */ = {
+		48B35657AEED96361CE04D14 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -225,7 +208,24 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		CF8A07FB078C2561B162303E /* [CP] Embed Pods Frameworks */ = {
+		948BBF21E46E645952C4EC4E /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-inningshq/Pods-inningshq-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-inningshq/Pods-inningshq-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-inningshq/Pods-inningshq-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		A87815EA1A05F20E5C47EAE9 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -259,7 +259,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9E8E472F48AD5E0F6381AEB6 /* Pods-inningshq.debug.xcconfig */;
+			baseConfigurationReference = 4F7D6F446808517EE92945E5 /* Pods-inningshq.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -289,7 +289,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 10B94089EFCE963724B1E00A /* Pods-inningshq.release.xcconfig */;
+			baseConfigurationReference = E971D48ABBA9FFDD06C27C7B /* Pods-inningshq.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;

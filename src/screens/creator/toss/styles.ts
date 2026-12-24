@@ -238,6 +238,17 @@ export const styles = StyleSheet.create({
     gap: scale(5),
     flexShrink: 1,
   },
+  heroOverlayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: scale(10),
+  },
+  heroOverlayLabel: {
+    fontSize: scale(11),
+    fontWeight: '700',
+    color: Colors.whiteAlpha70,
+  },
   heroMetaText: {
     fontSize: scale(11),
     fontWeight: '600',
@@ -538,10 +549,6 @@ export const styles = StyleSheet.create({
   },
   cta: {
     height: moderateScale(48),
-  },
-  overlayShareRow: {
-    alignSelf: 'flex-end',
-    marginTop: verticalScale(8),
   },
 });
 

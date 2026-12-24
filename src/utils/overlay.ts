@@ -18,8 +18,8 @@ export async function shareMatchOverlay(
   const url = buildMatchOverlayUrl(matchId);
   const heading = label ? `${label} — Match #${matchId}` : `Match #${matchId}`;
   const message = url
-    ? `${heading}\nLive Broadcast Overlay (OBS / PRISM Live):\n${url}`
-    : `${heading}\n(Set OVERLAY_BASE_URL in app .env to generate the full streaming overlay URL.)`;
+    ? url
+    : `${heading}\n(Set OVERLAY_BASE_URL in app .env to generate the streaming overlay URL.)`;
 
   try {
     await Share.share({

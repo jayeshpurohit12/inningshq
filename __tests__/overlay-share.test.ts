@@ -34,8 +34,7 @@ describe('overlay share helper', () => {
     expect(ok).toBe(true);
     expect(shareSpy).toHaveBeenCalledWith({
       title: 'Lions vs Tigers — Match #42',
-      message:
-        'Lions vs Tigers — Match #42\nLive Broadcast Overlay (OBS / PRISM Live):\nhttps://inningshq-overlay-fawn.vercel.app/overlay/42',
+      message: 'https://inningshq-overlay-fawn.vercel.app/overlay/42',
       url: 'https://inningshq-overlay-fawn.vercel.app/overlay/42',
     });
   });

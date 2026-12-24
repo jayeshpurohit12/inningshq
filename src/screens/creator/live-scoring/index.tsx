@@ -209,6 +209,15 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
               {target > 0 ? ` · Target ${target}` : ''}
             </Text>
           </View>
+          <OverlayShareButton
+            matchId={route.params.matchId}
+            label={
+              batTeam && bowlTeam
+                ? `${batTeam.name} vs ${bowlTeam.name}`
+                : cup?.name
+            }
+            compact
+          />
         </View>
 
         {/* Compact Run-Rate / Equation Strip */}
@@ -291,15 +300,6 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
                 </Pressable>
               );
             })}
-            <OverlayShareButton
-              matchId={route.params.matchId}
-              label={
-                batTeam && bowlTeam
-                  ? `${batTeam.name} vs ${bowlTeam.name}`
-                  : cup?.name
-              }
-              variant="tab"
-            />
           </View>
 
           <ScrollView
