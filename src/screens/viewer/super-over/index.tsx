@@ -1,85 +1,49 @@
-import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
-import { useQueryClient } from '@tanstack/react-query';
-import { CreatorMatchesApi } from '../../../apis/creator/matches';
+import React from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { Info, Zap } from 'lucide-react-native';
 import Card from '../../../components/common/card';
+import ErrorState from '../../../components/common/error-state';
 import Header from '../../../components/common/header';
 import PrimaryButton from '../../../components/common/primary-button';
-import SelectModal, {
-  type SelectOption,
-} from '../../../components/common/select-modal';
+import SelectModal from '../../../components/common/select-modal';
 import StatusPill from '../../../components/common/status-pill';
 import TeamCrest from '../../../components/common/team-crest';
 import PlayerPickerRow from '../../../components/creator/player-picker-row';
-import {
-  QueryKeys,
-  useCupDetailsQuery,
-  useMatchSnapshotQuery,
-} from '../../../hooks/useTournamentQueries';
-import { getErrorMessage } from '../../../utils/error';
+import Colors from '../../../constants/Colors';
+import { scale } from '../../../constants/Layout';
 
+import { useSuperOverScreen } from './hooks';
+import SuperOverSkeleton from './skeleton/SuperOverSkeleton';
 import styles from './styles';
 import type { Props } from './interfaces';
-import routes from '../../../routes';
+
 export const SuperOverScreen: React.FC<Props> = ({ route, navigation }) => {
-  const { matchId, cupId } = route.params;
-  const queryClient = useQueryClient();
-  const { data: cup } = useCupDetailsQuery(cupId);
-  const { data: match } = useMatchSnapshotQuery(matchId);
-
-  const innings = match?.state.innings?.at(-1);
-  const prevFirst = match?.state.innings?.[0];
-  const prevSecond = match?.state.innings?.[1];
-  const teamA = cup?.teams.find(t => t.id === innings?.team);
-  const teamB = cup?.teams.find(t => t.id === innings?.field);
-
-  const batPlayers = useMemo(
-    () => (cup?.players ?? []).filter(p => p.team === innings?.team),
-    [cup?.players, innings?.team],
-  );
-  const bowlPlayers = useMemo(
-    () => (cup?.players ?? []).filter(p => p.team === innings?.field),
-    [cup?.players, innings?.field],
-  );
-
-  const [striker, setStriker] = useState<number | null>(null);
-  const [partner, setPartner] = useState<number | null>(null);
-  const [bowler, setBowler] = useState<number | null>(null);
-  const [picker, setPicker] = useState<null | 'striker' | 'partner' | 'bowler'>(
-    null,
-  );
-  const [saving, setSaving] = useState(false);
-
-  const sId = striker ?? batPlayers[0]?.id ?? null;
-  const pId = partner ?? batPlayers.find(p => p.id !== sId)?.id ?? null;
-  const bId = bowler ?? bowlPlayers[0]?.id ?? null;
-
-  const batOpts = useMemo<SelectOption<number>[]>(
-    () => batPlayers.map(p => ({ label: p.name, value: p.id })),
-    [batPlayers],
-  );
-  const bowlOpts = useMemo<SelectOption<number>[]>(
-    () => bowlPlayers.map(p => ({ label: p.name, value: p.id })),
-    [bowlPlayers],
-  );
-
-  const start = async () => {
-    if (!match || !sId || !pId || !bId || sId === pId) return;
-    setSaving(true);
-    try {
-      const updated = await CreatorMatchesApi.recordEvent(
-        matchId,
-        match.revision,
-        { type: 'open', striker: sId, partner: pId, bowler: bId },
-      );
-      queryClient.setQueryData(QueryKeys.match(matchId), updated);
-      navigation.replace(routes.LIVE_SCORING, { matchId, cupId });
-    } catch (err) {
-      Alert.alert('Super Over error', getErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
+  const {
+    cup,
+    prevFirst,
+    prevSecond,
+    teamA,
+    teamB,
+    batPlayers,
+    bowlPlayers,
+    maxWickets,
+    sId,
+    pId,
+    bId,
+    setStriker,
+    setPartner,
+    setBowler,
+    batOpts,
+    bowlOpts,
+    picker,
+    setPicker,
+    saving,
+    isLoading,
+    isError,
+    errorMessage,
+    start,
+    handleRetry,
+  } = useSuperOverScreen({ route, navigation });
 
   return (
     <View style={styles.root}>
@@ -88,59 +52,93 @@ export const SuperOverScreen: React.FC<Props> = ({ route, navigation }) => {
         subtitle={cup?.name}
         onBack={() => navigation.goBack()}
       />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Card style={styles.tiedCard}>
-          <View style={styles.scoreRow}>
-            <View style={styles.teamCol}>
-              <TeamCrest name={teamA?.name ?? 'A'} size={48} seed={teamA?.id} />
-              <Text style={styles.teamName}>{teamA?.name ?? 'Team A'}</Text>
-            </View>
-            <View style={styles.midCol}>
-              <Text style={styles.tiedScore}>
-                {prevFirst?.runs ?? 0} – {prevSecond?.runs ?? 0}
-              </Text>
-              <StatusPill label="Match Tied" tone="muted" />
-            </View>
-            <View style={styles.teamCol}>
-              <TeamCrest name={teamB?.name ?? 'B'} size={48} seed={teamB?.id} />
-              <Text style={styles.teamName}>{teamB?.name ?? 'Team B'}</Text>
-            </View>
-          </View>
-          <Text style={styles.superTitle}>⚡ Super Over</Text>
-          <Text style={styles.superSub}>
-            Set up the Super Over to decide the winner.
-          </Text>
-        </Card>
-
-        <Card style={styles.mb}>
-          <PlayerPickerRow
-            label="Opening Batter 1 (Striker)"
-            value={batPlayers.find(p => p.id === sId)?.name}
-            onPress={() => setPicker('striker')}
-          />
-          <PlayerPickerRow
-            label="Opening Batter 2 (Non-striker)"
-            value={batPlayers.find(p => p.id === pId)?.name}
-            onPress={() => setPicker('partner')}
-          />
-          <PlayerPickerRow
-            label="Bowler"
-            value={bowlPlayers.find(p => p.id === bId)?.name}
-            onPress={() => setPicker('bowler')}
-          />
-          <View style={styles.ruleNote}>
-            <Text style={styles.ruleText}>
-              ℹ️ Super Over: 6 balls or 2 wickets (whichever comes first)
-            </Text>
-          </View>
-        </Card>
-
-        <PrimaryButton
-          title="Start Super Over"
-          loading={saving}
-          onPress={start}
+      {isLoading ? (
+        <SuperOverSkeleton />
+      ) : isError ? (
+        <ErrorState
+          title="Could not load Super Over"
+          message={errorMessage}
+          onRetry={handleRetry}
         />
-      </ScrollView>
+      ) : (
+        <ScrollView contentContainerStyle={styles.content}>
+          <Card style={styles.tiedCard}>
+            <View style={styles.scoreRow}>
+              <View style={styles.teamCol}>
+                <TeamCrest
+                  name={teamA?.name ?? 'A'}
+                  size={scale(48)}
+                  seed={teamA?.id}
+                  imageUri={teamA?.icon}
+                />
+                <Text style={styles.teamName}>{teamA?.name ?? 'Team A'}</Text>
+              </View>
+              <View style={styles.midCol}>
+                <Text style={styles.tiedScore}>
+                  {prevFirst?.runs ?? 0} – {prevSecond?.runs ?? 0}
+                </Text>
+                <StatusPill label="Match Tied" tone="muted" />
+              </View>
+              <View style={styles.teamCol}>
+                <TeamCrest
+                  name={teamB?.name ?? 'B'}
+                  size={scale(48)}
+                  seed={teamB?.id}
+                  imageUri={teamB?.icon}
+                />
+                <Text style={styles.teamName}>{teamB?.name ?? 'Team B'}</Text>
+              </View>
+            </View>
+            <View style={styles.superTitleRow}>
+              <Zap size={scale(18)} color={Colors.indigo} strokeWidth={2.5} />
+              <Text style={styles.superTitle}>Super Over</Text>
+            </View>
+            <Text style={styles.superSub}>
+              Set up the Super Over to decide the winner.
+            </Text>
+          </Card>
+
+          <Card style={styles.mb}>
+            <PlayerPickerRow
+              label="Opening Batter 1 (Striker)"
+              value={batPlayers.find(p => p.id === sId)?.name}
+              avatarName={batPlayers.find(p => p.id === sId)?.name}
+              onPress={() => setPicker('striker')}
+            />
+            <PlayerPickerRow
+              label="Opening Batter 2 (Non-striker)"
+              value={batPlayers.find(p => p.id === pId)?.name}
+              avatarName={batPlayers.find(p => p.id === pId)?.name}
+              onPress={() => setPicker('partner')}
+            />
+            <PlayerPickerRow
+              label="Bowler"
+              value={bowlPlayers.find(p => p.id === bId)?.name}
+              avatarName={bowlPlayers.find(p => p.id === bId)?.name}
+              onPress={() => setPicker('bowler')}
+            />
+            <View style={styles.ruleNote}>
+              <Info
+                size={scale(15)}
+                color={Colors.textSecondary}
+                strokeWidth={2.2}
+              />
+              <Text style={styles.ruleText}>
+                Super Over: 6 balls or {maxWickets}{' '}
+                {maxWickets === 1 ? 'wicket' : 'wickets'} (whichever comes
+                first)
+              </Text>
+            </View>
+          </Card>
+
+          <PrimaryButton
+            title="Start Super Over"
+            loading={saving}
+            disabled={!sId || !pId || !bId || sId === pId}
+            onPress={start}
+          />
+        </ScrollView>
+      )}
 
       <SelectModal
         visible={picker === 'striker'}

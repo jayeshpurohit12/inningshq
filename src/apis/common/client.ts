@@ -39,6 +39,7 @@ export async function refreshAuthToken(): Promise<string | null> {
       () => controller.abort(),
       Config.requestTimeoutMs,
     );
+    let shouldLogout = false;
     try {
       const res = await nitroFetch(`${Config.apiBaseUrl}/v1/auth/refresh`, {
         method: 'POST',
@@ -51,11 +52,14 @@ export async function refreshAuthToken(): Promise<string | null> {
       });
 
       if (!res.ok) {
+        shouldLogout =
+          res.status === 400 || res.status === 401 || res.status === 403;
         throw new ApiError('Session expired', res.status);
       }
 
       const json = (await res.json()) as Partial<StoredSession>;
       if (!json.token || !json.refreshToken || !json.expiresIn) {
+        shouldLogout = true;
         throw new ApiError('Invalid refresh response', 401);
       }
 
@@ -66,7 +70,9 @@ export async function refreshAuthToken(): Promise<string | null> {
       });
       return json.token;
     } catch {
-      onUnauthorized?.();
+      // Only clear session when the server explicitly rejects the refresh token.
+      // Transient network errors, timeouts, and 5xx outages preserve the session.
+      if (shouldLogout) onUnauthorized?.();
       return null;
     } finally {
       clearTimeout(timeout);
@@ -180,7 +186,12 @@ export async function apiRequest<T>(
       if (res.status === 401 && auth && !options._retry) {
         clearTimeout(timeout);
         signal?.removeEventListener('abort', onExternalAbort);
-        const freshToken = await refreshAuthToken();
+        const sentAuth = headers.Authorization;
+        const storedToken = AppStorage.getToken();
+        const freshToken =
+          storedToken && sentAuth !== `Bearer ${storedToken}`
+            ? storedToken
+            : await refreshAuthToken();
         if (signal?.aborted) {
           throw new ApiError('Request cancelled', 0);
         }

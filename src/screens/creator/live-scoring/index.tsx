@@ -17,6 +17,7 @@ import {
   CircleDot,
   ClipboardList,
   LayoutGrid,
+  UserMinus,
   X,
   Zap,
 } from 'lucide-react-native';
@@ -26,6 +27,8 @@ import ScorecardView from '../../../components/common/scorecard-view';
 import SelectModal from '../../../components/common/select-modal';
 import StatusPill from '../../../components/common/status-pill';
 import TeamCrest from '../../../components/common/team-crest';
+import RetireSheet from '../../../components/creator/retire-sheet';
+import RetiredReturnModal from '../../../components/creator/retired-return-modal';
 import ScoringPad from '../../../components/creator/scoring-pad';
 import WicketSheet from '../../../components/creator/wicket-sheet';
 import RecentBallsStrip from '../../../components/viewer/recent-balls-strip';
@@ -60,6 +63,13 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
     partnerLine,
     bowlerLine,
     availableBatters,
+    unusedBatters,
+    retiredHurtBatters,
+    retiredBatterIds,
+    awaitingRetiredReturn,
+    retiredReturnVisible,
+    setRetiredPromptDismissed,
+    canRetire,
     fieldingTeam,
     eligibleBowlers,
     batterOptions,
@@ -83,6 +93,8 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
     setActiveView,
     wicketOpen,
     setWicketOpen,
+    retireOpen,
+    setRetireOpen,
     extraModal,
     setExtraModal,
     extraRunsText,
@@ -102,6 +114,9 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
     handleExtraPress,
     confirmExtraModal,
     handleWicketConfirm,
+    handleRetireConfirm,
+    handleRetiredReturn,
+    handleEndInnings,
     handleRetry,
   } = useLiveScoringScreen({ route, navigation });
 
@@ -448,6 +463,27 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
                       />
                     )}
                   </Pressable>
+
+                  {canRetire ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Retire batter"
+                      onPress={() => setRetireOpen(true)}
+                      style={({ pressed }) => [
+                        styles.retireBar,
+                        pressed && styles.retireBarPressed,
+                      ]}
+                    >
+                      <UserMinus
+                        size={scale(13)}
+                        color={Colors.warning}
+                        strokeWidth={2.3}
+                      />
+                      <Text style={styles.retireBarText}>
+                        Retire Batter (Hurt / Out)
+                      </Text>
+                    </Pressable>
+                  ) : null}
                 </View>
 
                 {/* Replacement Prompt */}
@@ -460,7 +496,9 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
                         strokeWidth={2.3}
                       />
                       <Text style={styles.alertText}>
-                        {needsBatterChange && needsBowlerChange
+                        {awaitingRetiredReturn
+                          ? 'Decide if the retired-hurt batter will return to bat or end the innings.'
+                          : needsBatterChange && needsBowlerChange
                           ? 'Select incoming batter and next bowler to resume.'
                           : needsBatterChange
                           ? 'Select incoming batter to continue.'
@@ -468,7 +506,13 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
                       </Text>
                     </View>
                     <View style={styles.alertBtns}>
-                      {needsBatterChange ? (
+                      {awaitingRetiredReturn ? (
+                        <PrimaryButton
+                          title="Decide Return"
+                          onPress={() => setRetiredPromptDismissed(false)}
+                          style={styles.flex}
+                        />
+                      ) : needsBatterChange ? (
                         <PrimaryButton
                           title="Pick Batter"
                           onPress={() => setReplacePicker('batter')}
@@ -528,11 +572,35 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
         partner={partner}
         currentBowler={bowler}
         availableBatters={availableBatters}
+        retiredBatterIds={retiredBatterIds}
+        requireIncoming={unusedBatters.length > 0}
         fieldingTeam={fieldingTeam}
         eligibleBowlers={eligibleBowlers}
         loading={false}
         onClose={() => setWicketOpen(false)}
         onConfirm={handleWicketConfirm}
+      />
+
+      <RetireSheet
+        visible={retireOpen}
+        striker={striker}
+        partner={partner}
+        currentWickets={currentWickets}
+        maxWickets={maxWickets}
+        unusedBatters={unusedBatters}
+        retiredHurtBatters={retiredHurtBatters}
+        onClose={() => setRetireOpen(false)}
+        onConfirm={handleRetireConfirm}
+      />
+
+      <RetiredReturnModal
+        visible={retiredReturnVisible}
+        wickets={currentWickets}
+        retiredBatters={retiredHurtBatters}
+        batStats={innings?.bat ?? {}}
+        onReturn={handleRetiredReturn}
+        onEndInnings={handleEndInnings}
+        onDismiss={() => setRetiredPromptDismissed(true)}
       />
 
       {/* Extras / 7+ Bottom Sheet */}

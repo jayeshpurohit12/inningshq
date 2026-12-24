@@ -26,6 +26,11 @@ export function applyGlobalMatchUpdate(
   queryClient: QueryClient,
   game: MatchSnapshot,
 ) {
+  const prevSnap = queryClient.getQueryData<MatchSnapshot>(
+    QueryKeys.match(game.id),
+  );
+  const wasAlreadyFinished = prevSnap?.status === 'finished';
+
   if (!optimisticMatches.has(game.id)) {
     queryClient.setQueryData<MatchSnapshot>(QueryKeys.match(game.id), prev => {
       if (prev && prev.revision >= game.revision) return prev;
@@ -44,9 +49,11 @@ export function applyGlobalMatchUpdate(
     }
   } else if (game.status === 'finished') {
     transitionMatchToFinished(queryClient, game);
-    // Standings, awards, and player stats are server-computed.
-    queryClient.invalidateQueries({ queryKey: QueryKeys.cup(game.cup) });
-    queryClient.invalidateQueries({ queryKey: QueryKeys.cupStats(game.cup) });
+    if (!wasAlreadyFinished) {
+      // Standings, awards, and player stats are server-computed.
+      queryClient.invalidateQueries({ queryKey: QueryKeys.cup(game.cup) });
+      queryClient.invalidateQueries({ queryKey: QueryKeys.cupStats(game.cup) });
+    }
   }
 }
 

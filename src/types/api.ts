@@ -129,12 +129,18 @@ export interface RecentDelivery {
   overCompleted?: number;
 }
 
+export type DismissalKind = WicketType | 'retiredOut';
+
+export type RetireKind = 'retiredHurt' | 'retiredOut';
+
 export interface BattingLine {
   runs: number;
   balls: number;
   fours: number;
   sixes: number;
-  out?: { kind: WicketType; bowler: number; fielder?: number };
+  retiredHurt?: boolean;
+  retiredAbsent?: boolean;
+  out?: { kind: DismissalKind; bowler?: number; fielder?: number };
 }
 
 export interface BowlingLine {
@@ -150,6 +156,7 @@ export interface InningsState {
   superOver: boolean;
   started?: boolean;
   closed?: boolean;
+  allOut?: boolean;
   runs: number;
   balls: number;
   wickets: number;
@@ -379,4 +386,6 @@ export type ScoreEvent =
       out?: number;
     }
   | { type: 'change'; batter?: number; bowler?: number }
+  | { type: 'retire'; batter: number; kind: RetireKind }
+  | { type: 'endInnings' }
   | { type: 'undo' };

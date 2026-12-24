@@ -114,5 +114,11 @@ describe('applyGlobalMatchUpdate', () => {
       [],
     );
     expect(invalidate).toHaveBeenCalledWith({ queryKey: QueryKeys.cup(10) });
+    expect(invalidate).toHaveBeenCalledTimes(2);
+
+    // Repeated finished frame should NOT re-invalidate cup / cupStats
+    invalidate.mockClear();
+    applyGlobalMatchUpdate(client, makeSnap(6, 80, 'finished'));
+    expect(invalidate).not.toHaveBeenCalled();
   });
 });

@@ -22,7 +22,17 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
   midCol: { alignItems: 'center', gap: scale(6) },
-  tiedScore: { fontSize: scale(22), fontWeight: '900', color: Colors.indigo },
+  tiedScore: {
+    fontSize: scale(22),
+    fontWeight: '900',
+    color: Colors.indigo,
+    fontVariant: ['tabular-nums'],
+  },
+  superTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+  },
   superTitle: { fontSize: scale(20), fontWeight: '900', color: Colors.indigo },
   superSub: {
     fontSize: scale(13),
@@ -31,12 +41,16 @@ export const styles = StyleSheet.create({
   },
   mb: { marginBottom: verticalScale(18) },
   ruleNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(7),
     backgroundColor: Colors.surfaceMuted,
     padding: scale(12),
     borderRadius: scale(12),
     marginTop: verticalScale(4),
   },
   ruleText: {
+    flex: 1,
     fontSize: scale(12),
     fontWeight: '700',
     color: Colors.textSecondary,

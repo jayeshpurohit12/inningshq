@@ -223,6 +223,25 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 0,
     backgroundColor: Colors.surfaceMuted,
   },
+  retireBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(6),
+    paddingVertical: verticalScale(8.5),
+    borderTopWidth: 1,
+    borderTopColor: Colors.divider,
+    backgroundColor: Colors.surface,
+  },
+  retireBarPressed: {
+    backgroundColor: Colors.warningSoft,
+  },
+  retireBarText: {
+    fontSize: scale(11.5),
+    fontWeight: '800',
+    color: Colors.warning,
+    letterSpacing: 0.2,
+  },
   playerRowMissing: {
     backgroundColor: Colors.warningSoft,
   },

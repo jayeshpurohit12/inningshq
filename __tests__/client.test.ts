@@ -167,4 +167,79 @@ describe('nitro-fetch client & rotating refresh token flow', () => {
     expect(mockFetch).toHaveBeenCalledTimes(2);
     stringifySpy.mockRestore();
   });
+
+  it('preserves session and does not log out on transient network error or 5xx during refresh', async () => {
+    const onLogout = jest.fn();
+    setUnauthorizedHandler(onLogout);
+    AppStorage.setSession({
+      token: 'expired',
+      refreshToken: 'valid_refresh',
+      expiresIn: -10,
+    });
+
+    mockFetch.mockRejectedValueOnce(new Error('Network request failed'));
+    await expect(apiRequest('/v1/me')).rejects.toThrow();
+    expect(onLogout).not.toHaveBeenCalled();
+    expect(AppStorage.getRefreshToken()).toBe('valid_refresh');
+
+    mockFetch.mockResolvedValueOnce(mockRes(503, { error: 'Server busy' }));
+    await expect(apiRequest('/v1/me')).rejects.toThrow();
+    expect(onLogout).not.toHaveBeenCalled();
+    expect(AppStorage.getRefreshToken()).toBe('valid_refresh');
+  });
+
+  it('triggers sign-out when refresh returns 403 or invalid payload', async () => {
+    const onLogout = jest.fn();
+    setUnauthorizedHandler(onLogout);
+    AppStorage.setSession({
+      token: 'expired',
+      refreshToken: 'revoked_refresh',
+      expiresIn: -10,
+    });
+
+    mockFetch.mockResolvedValueOnce(mockRes(403, { error: 'Forbidden' }));
+    await expect(apiRequest('/v1/me')).rejects.toThrow();
+    expect(onLogout).toHaveBeenCalledTimes(1);
+
+    mockFetch.mockResolvedValueOnce(mockRes(200, { token: 'incomplete' }));
+    await expect(apiRequest('/v1/me')).rejects.toThrow();
+    expect(onLogout).toHaveBeenCalledTimes(2);
+  });
+
+  it('reuses a newly refreshed token across staggered parallel 401s without double rotating', async () => {
+    AppStorage.setSession({
+      token: 'old_access',
+      refreshToken: 'old_refresh',
+      expiresIn: 900,
+    });
+
+    mockFetch.mockImplementation(async (url: any, opts: any) => {
+      if (String(url).endsWith('/v1/auth/refresh')) {
+        return mockRes(200, {
+          token: 'fresh_access',
+          refreshToken: 'fresh_refresh',
+          expiresIn: 900,
+        });
+      }
+      if (opts?.headers?.Authorization === 'Bearer old_access') {
+        if (String(url).endsWith('/v1/slow')) {
+          await new Promise<void>(r => setTimeout(() => r(), 30));
+        }
+        return mockRes(401, { error: 'Expired' });
+      }
+      return mockRes(200, { ok: true });
+    });
+
+    const [fast, slow] = await Promise.all([
+      apiRequest('/v1/fast'),
+      apiRequest('/v1/slow'),
+    ]);
+
+    expect(fast).toEqual({ ok: true });
+    expect(slow).toEqual({ ok: true });
+    const refreshCalls = mockFetch.mock.calls.filter(([url]) =>
+      String(url).endsWith('/v1/auth/refresh'),
+    );
+    expect(refreshCalls).toHaveLength(1);
+  });
 });

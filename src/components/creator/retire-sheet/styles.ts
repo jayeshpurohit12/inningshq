@@ -1,0 +1,236 @@
+import { StyleSheet } from 'react-native';
+import Colors from '../../../constants/Colors';
+import { scale, verticalScale } from '../../../constants/Layout';
+
+export const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: Colors.overlay,
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: Colors.surface,
+    borderTopLeftRadius: scale(24),
+    borderTopRightRadius: scale(24),
+    paddingHorizontal: scale(18),
+    paddingTop: verticalScale(10),
+    maxHeight: '88%',
+  },
+  handle: {
+    alignSelf: 'center',
+    width: scale(40),
+    height: verticalScale(4),
+    borderRadius: 999,
+    backgroundColor: Colors.borderStrong,
+    marginBottom: verticalScale(12),
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: verticalScale(14),
+    gap: scale(10),
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(10),
+    flex: 1,
+  },
+  headerIcon: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(11),
+    backgroundColor: Colors.warningSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: {
+    flex: 1,
+  },
+  title: {
+    fontSize: scale(16.5),
+    fontWeight: '900',
+    color: Colors.textPrimary,
+  },
+  subtitle: {
+    fontSize: scale(11.5),
+    fontWeight: '600',
+    color: Colors.textMuted,
+    marginTop: 1,
+  },
+  closeBtn: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    backgroundColor: Colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollContent: {
+    gap: verticalScale(14),
+    paddingBottom: verticalScale(10),
+  },
+  section: {
+    gap: verticalScale(7),
+  },
+  sectionLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionLabel: {
+    fontSize: scale(11),
+    fontWeight: '800',
+    color: Colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.7,
+  },
+  optionalTag: {
+    fontSize: scale(9.5),
+    fontWeight: '800',
+    color: Colors.textMuted,
+    letterSpacing: 0.5,
+  },
+  twoCol: {
+    flexDirection: 'row',
+    gap: scale(8),
+  },
+  batterCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(8),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(10),
+    borderRadius: scale(13),
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceMuted,
+  },
+  batterCardActive: {
+    borderColor: Colors.indigo,
+    backgroundColor: Colors.indigoTint,
+  },
+  batterBody: {
+    flex: 1,
+  },
+  batterName: {
+    fontSize: scale(12.5),
+    fontWeight: '800',
+    color: Colors.textPrimary,
+  },
+  batterRole: {
+    fontSize: scale(10.5),
+    fontWeight: '600',
+    color: Colors.textMuted,
+    marginTop: 1,
+  },
+  radioDot: {
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    borderWidth: 1.5,
+    borderColor: Colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioDotActive: {
+    borderColor: Colors.indigo,
+    backgroundColor: Colors.indigo,
+  },
+  kindCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: scale(10),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(11),
+    borderRadius: scale(14),
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+  },
+  kindCardHurtActive: {
+    borderColor: Colors.warning,
+    backgroundColor: Colors.warningSoft,
+  },
+  kindCardOutActive: {
+    borderColor: Colors.wicket,
+    backgroundColor: Colors.wicketSoft,
+  },
+  kindIconBox: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(10),
+    backgroundColor: Colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  kindBody: {
+    flex: 1,
+    gap: 2,
+  },
+  kindTitle: {
+    fontSize: scale(13.5),
+    fontWeight: '800',
+    color: Colors.textPrimary,
+  },
+  kindDesc: {
+    fontSize: scale(11.5),
+    fontWeight: '600',
+    color: Colors.textSecondary,
+    lineHeight: verticalScale(16),
+  },
+  pickerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: scale(8),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(11),
+    borderRadius: scale(13),
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceMuted,
+  },
+  pickerCardSelected: {
+    borderColor: Colors.indigo,
+    backgroundColor: Colors.indigoTint,
+  },
+  pickerValue: {
+    flex: 1,
+    fontSize: scale(13),
+    fontWeight: '700',
+    color: Colors.textPrimary,
+  },
+  pickerPlaceholder: {
+    color: Colors.textMuted,
+    fontWeight: '600',
+  },
+  closingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(9),
+    backgroundColor: Colors.warningSoft,
+    borderRadius: scale(12),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(10),
+  },
+  closingText: {
+    flex: 1,
+    fontSize: scale(12),
+    fontWeight: '700',
+    color: Colors.textPrimary,
+  },
+  footer: {
+    flexDirection: 'row',
+    gap: scale(8),
+    paddingTop: verticalScale(8),
+  },
+  flex: {
+    flex: 1,
+  },
+});
+
+export default styles;

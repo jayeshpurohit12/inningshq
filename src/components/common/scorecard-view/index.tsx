@@ -15,7 +15,10 @@ function formatDismissal(
   out: NonNullable<BattingLine['out']>,
   playerMap: Map<number, string>,
 ): string {
-  const bowler = playerMap.get(out.bowler) ?? `#${out.bowler}`;
+  if (out.kind === 'retiredOut') return 'retired out';
+  const bowler = out.bowler
+    ? playerMap.get(out.bowler) ?? `#${out.bowler}`
+    : '';
   const fielder = out.fielder
     ? playerMap.get(out.fielder) ?? `#${out.fielder}`
     : undefined;
@@ -110,6 +113,8 @@ export const ScorecardView = memo(
         const isPartner = isCurrentInnings && active.partner === id;
         const dismissal = line.out
           ? formatDismissal(line.out, playerMap)
+          : line.retiredHurt || line.retiredAbsent
+          ? 'retired hurt'
           : isStriker
           ? 'batting *'
           : isPartner

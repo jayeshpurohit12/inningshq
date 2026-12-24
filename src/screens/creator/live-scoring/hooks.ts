@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CreatorMatchesApi } from '../../../apis/creator/matches';
 import type { SelectOption } from '../../../components/common/select-modal';
 import type { ExtraKey } from '../../../components/creator/scoring-pad/interfaces';
+import type { RetireConfirmPayload } from '../../../components/creator/retire-sheet/interfaces';
 import type {
   BowlerEligibility,
   WicketConfirmPayload,
@@ -16,10 +17,18 @@ import {
   useMatchSnapshotQuery,
 } from '../../../hooks/useTournamentQueries';
 import type { MatchSnapshot, ScoreEvent } from '../../../types/api';
-import { formatOvers } from '../../../utils/cricket';
+import {
+  formatOvers,
+  formatRoleLabel,
+  formatStageLabel,
+} from '../../../utils/cricket';
 import { ApiError, getErrorMessage } from '../../../utils/error';
 import { transitionMatchToFinished } from '../../../utils/queryCache';
-import { applyOptimisticEvent } from '../../../utils/scoring';
+import {
+  applyOptimisticEvent,
+  getRetiredHurtBatters,
+  getUnusedBatters,
+} from '../../../utils/scoring';
 import type { ExtraModalKind, Props } from './interfaces';
 import routes from '../../../routes';
 
@@ -75,6 +84,8 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
   const [pendingCount, setPendingCount] = useState(0);
   const [activeView, setActiveView] = useState<'pad' | 'scorecard'>('pad');
   const [wicketOpen, setWicketOpen] = useState(false);
+  const [retireOpen, setRetireOpen] = useState(false);
+  const [retiredPromptDismissed, setRetiredPromptDismissed] = useState(false);
   const [extraModal, setExtraModal] = useState<ExtraModalKind | null>(null);
   const [extraRunsText, setExtraRunsText] = useState('0');
   const [extraOffBat, setExtraOffBat] = useState(true);
@@ -109,13 +120,41 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
     [players, innings?.bowler],
   );
 
-  const availableBatters = useMemo(
-    () =>
-      players.filter(
-        p => p.team === innings?.team && !innings?.bat[String(p.id)],
-      ),
-    [players, innings?.team, innings?.bat],
+  const unusedBatters = useMemo(
+    () => getUnusedBatters(innings, players, cup?.size ?? 11, inningsList),
+    [innings, players, cup?.size, inningsList],
   );
+
+  const retiredHurtBatters = useMemo(
+    () => getRetiredHurtBatters(innings, players),
+    [innings, players],
+  );
+
+  const retiredBatterIds = useMemo(
+    () => new Set(retiredHurtBatters.map(p => p.id)),
+    [retiredHurtBatters],
+  );
+
+  const availableBatters = useMemo(
+    () => [...unusedBatters, ...retiredHurtBatters],
+    [unusedBatters, retiredHurtBatters],
+  );
+
+  const awaitingRetiredReturn = Boolean(
+    innings?.started &&
+      !innings.closed &&
+      (!innings.striker || !innings.partner) &&
+      unusedBatters.length === 0 &&
+      retiredHurtBatters.length > 0,
+  );
+
+  const wasAwaitingReturnRef = useRef(false);
+  useEffect(() => {
+    if (awaitingRetiredReturn && !wasAwaitingReturnRef.current) {
+      setRetiredPromptDismissed(false);
+    }
+    wasAwaitingReturnRef.current = awaitingRetiredReturn;
+  }, [awaitingRetiredReturn]);
 
   const fieldingTeam = useMemo(
     () => players.filter(p => p.team === innings?.field),
@@ -125,7 +164,7 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
   const totalOvers = innings?.superOver ? 1 : cup?.overs ?? 0;
   const totalBalls = totalOvers * 6;
   const maxWickets = innings?.superOver
-    ? 2
+    ? Math.min(2, Math.max((cup?.size ?? 11) - 1, 1))
     : Math.max((cup?.size ?? 11) - 1, 1);
 
   // Mirror backend bowler eligibility & quota rules so invalid picks never appear.
@@ -273,10 +312,15 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
           queryClient.setQueryData(QueryKeys.match(matchId), previous);
         }
       } else if (cup) {
-        optimistic = applyOptimisticEvent(current, event, {
-          overs: cup.overs,
-          size: cup.size,
-        });
+        optimistic = applyOptimisticEvent(
+          current,
+          event,
+          {
+            overs: cup.overs,
+            size: cup.size,
+          },
+          players,
+        );
         if (optimistic) {
           undoStackRef.current.push(current);
           if (undoStackRef.current.length > 20) undoStackRef.current.shift();
@@ -291,7 +335,7 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
       flushQueue();
       return optimistic;
     },
-    [match, matchId, cup, queryClient, flushQueue],
+    [match, matchId, cup, players, queryClient, flushQueue],
   );
 
   const handleRun = useCallback(
@@ -397,9 +441,55 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
   );
   const needsBowlerChange = Boolean(innings?.started && !innings.bowler);
 
+  const handleRetireConfirm = useCallback(
+    (payload: RetireConfirmPayload) => {
+      setRetireOpen(false);
+      const afterRetire = sendEvent({
+        type: 'retire',
+        batter: payload.batter,
+        kind: payload.kind,
+      });
+      if (!afterRetire || afterRetire.status === 'finished') return;
+      const latestInn = afterRetire.state.innings?.at(-1);
+      if (!latestInn?.started || !payload.incomingBatter) return;
+      if (!latestInn.striker || !latestInn.partner) {
+        sendEvent({ type: 'change', batter: payload.incomingBatter });
+      }
+    },
+    [sendEvent],
+  );
+
+  const handleRetiredReturn = useCallback(
+    (playerId: number) => {
+      setRetiredPromptDismissed(true);
+      sendEvent({ type: 'change', batter: playerId });
+    },
+    [sendEvent],
+  );
+
+  const handleEndInnings = useCallback(() => {
+    setRetiredPromptDismissed(true);
+    sendEvent({ type: 'endInnings' });
+  }, [sendEvent]);
+
+  const canRetire = Boolean(
+    innings?.started && !innings.closed && striker && partner,
+  );
+
   const batterOptions = useMemo<SelectOption<number>[]>(
-    () => availableBatters.map(p => ({ label: p.name, value: p.id })),
-    [availableBatters],
+    () => [
+      ...unusedBatters.map(p => ({
+        label: p.name,
+        subtitle: formatRoleLabel(p.role),
+        value: p.id,
+      })),
+      ...retiredHurtBatters.map(p => ({
+        label: `${p.name} (Returning)`,
+        subtitle: 'Retired hurt · can resume',
+        value: p.id,
+      })),
+    ],
+    [unusedBatters, retiredHurtBatters],
   );
   const bowlerOptions = useMemo<SelectOption<number>[]>(
     () =>
@@ -411,12 +501,7 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
     [eligibleBowlers],
   );
 
-  const stageLabel =
-    match?.stage === 'final'
-      ? 'FINAL'
-      : match?.stage === 'semi'
-      ? 'SEMI-FINAL'
-      : 'LEAGUE';
+  const stageLabel = formatStageLabel(match?.stage).toUpperCase();
 
   const isLoading =
     (!cup && cupQuery.isLoading) || (!match && matchQuery.isLoading);
@@ -446,6 +531,13 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
     partnerLine,
     bowlerLine,
     availableBatters,
+    unusedBatters,
+    retiredHurtBatters,
+    retiredBatterIds,
+    awaitingRetiredReturn,
+    retiredReturnVisible: awaitingRetiredReturn && !retiredPromptDismissed,
+    setRetiredPromptDismissed,
+    canRetire,
     fieldingTeam,
     eligibleBowlers,
     batterOptions,
@@ -469,6 +561,8 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
     setActiveView,
     wicketOpen,
     setWicketOpen,
+    retireOpen,
+    setRetireOpen,
     extraModal,
     setExtraModal,
     extraRunsText,
@@ -488,6 +582,9 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
     handleExtraPress,
     confirmExtraModal,
     handleWicketConfirm,
+    handleRetireConfirm,
+    handleRetiredReturn,
+    handleEndInnings,
     handleRetry,
   };
 }

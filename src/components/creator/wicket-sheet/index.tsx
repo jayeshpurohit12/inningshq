@@ -86,6 +86,8 @@ export const WicketSheet = memo(
     partner,
     currentBowler,
     availableBatters,
+    retiredBatterIds,
+    requireIncoming = true,
     fieldingTeam,
     eligibleBowlers,
     loading,
@@ -122,13 +124,22 @@ export const WicketSheet = memo(
       setRuns(0);
       setOffBat(true);
       setIncomingId(
-        availableBatters.length === 1 ? availableBatters[0].id : null,
+        requireIncoming && availableBatters.length === 1
+          ? availableBatters[0].id
+          : null,
       );
       setNextBowlerId(
         eligibleBowlers.length === 1 ? eligibleBowlers[0].id : null,
       );
       setPicker(null);
-    }, [visible, isFreeHit, striker?.id, availableBatters, eligibleBowlers]);
+    }, [
+      visible,
+      isFreeHit,
+      striker?.id,
+      requireIncoming,
+      availableBatters,
+      eligibleBowlers,
+    ]);
 
     const visibleDismissals = useMemo(
       () =>
@@ -193,7 +204,9 @@ export const WicketSheet = memo(
     const needsFielder = needsCatcher || needsKeeper;
     const supportsFielder =
       kind === 'caught' || kind === 'stumped' || kind === 'runOut';
-    const needsIncoming = !closesInnings && availableBatters.length > 0;
+    const needsIncoming =
+      !closesInnings && requireIncoming && availableBatters.length > 0;
+    const showIncomingPicker = !closesInnings && availableBatters.length > 0;
     const needsBowler = isOverEnd && eligibleBowlers.length > 0;
 
     const fielderOptions = useMemo<SelectOption<number>[]>(
@@ -214,12 +227,17 @@ export const WicketSheet = memo(
 
     const batterOptions = useMemo<SelectOption<number>[]>(
       () =>
-        availableBatters.map(p => ({
-          value: p.id,
-          label: p.name,
-          subtitle: formatRoleLabel(p.role),
-        })),
-      [availableBatters],
+        availableBatters.map(p => {
+          const isReturning = Boolean(retiredBatterIds?.has(p.id));
+          return {
+            value: p.id,
+            label: isReturning ? `${p.name} (Returning)` : p.name,
+            subtitle: isReturning
+              ? 'Retired hurt · can resume'
+              : formatRoleLabel(p.role),
+          };
+        }),
+      [availableBatters, retiredBatterIds],
     );
 
     const bowlerOptions = useMemo<SelectOption<number>[]>(
@@ -775,7 +793,7 @@ export const WicketSheet = memo(
                 </View>
               ) : (
                 <>
-                  {needsIncoming ? (
+                  {showIncomingPicker ? (
                     <View style={styles.section}>
                       <View style={styles.sectionLabelRow}>
                         <Text
@@ -786,7 +804,15 @@ export const WicketSheet = memo(
                         >
                           Incoming Batter
                         </Text>
-                        <Text style={styles.requiredTag}>REQUIRED</Text>
+                        <Text
+                          style={
+                            needsIncoming
+                              ? styles.requiredTag
+                              : styles.optionalTag
+                          }
+                        >
+                          {needsIncoming ? 'REQUIRED' : 'ASK NEXT'}
+                        </Text>
                       </View>
                       <Pressable
                         accessibilityRole="button"
@@ -794,7 +820,9 @@ export const WicketSheet = memo(
                         onPress={() => setPicker('incoming')}
                         style={[
                           styles.pickerCard,
-                          !incomingId && styles.pickerCardMissing,
+                          needsIncoming &&
+                            !incomingId &&
+                            styles.pickerCardMissing,
                           Boolean(incomingId) && styles.pickerCardSelected,
                         ]}
                       >
@@ -911,7 +939,7 @@ export const WicketSheet = memo(
                     fielder: supportsFielder
                       ? fielderId ?? undefined
                       : undefined,
-                    incomingBatter: needsIncoming
+                    incomingBatter: showIncomingPicker
                       ? incomingId ?? undefined
                       : undefined,
                     nextBowler: needsBowler

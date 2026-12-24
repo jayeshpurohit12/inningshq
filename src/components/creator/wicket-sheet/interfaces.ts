@@ -32,6 +32,8 @@ export interface WicketSheetProps {
   partner: Player | null;
   currentBowler: Player | null;
   availableBatters: Player[];
+  retiredBatterIds?: ReadonlySet<number>;
+  requireIncoming?: boolean;
   fieldingTeam: Player[];
   eligibleBowlers: BowlerEligibility[];
   loading?: boolean;
