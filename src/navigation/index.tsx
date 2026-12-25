@@ -17,6 +17,7 @@ import ScheduleMatchScreen from '../screens/creator/schedule-match';
 import TossScreen from '../screens/creator/toss';
 import OpeningPlayersScreen from '../screens/creator/opening-players';
 import LiveScoringScreen from '../screens/creator/live-scoring';
+import { GoLiveScreen } from '../features/liveStream';
 
 import WatchLiveScreen from '../screens/viewer/watch-live';
 import TeamsScreen from '../screens/viewer/teams';
@@ -77,6 +78,17 @@ export const RootNavigation: React.FC = () => {
             <Stack.Screen
               name={routes.LIVE_SCORING}
               component={LiveScoringScreen}
+            />
+            <Stack.Screen
+              name={routes.GO_LIVE}
+              component={GoLiveScreen}
+              options={{
+                orientation: 'landscape',
+                gestureEnabled: false,
+                animation: 'fade',
+                statusBarHidden: true,
+                autoHideHomeIndicator: true,
+              }}
             />
             <Stack.Screen
               name={routes.WATCH_LIVE}

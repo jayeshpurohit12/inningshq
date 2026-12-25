@@ -74,6 +74,25 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: scale(12),
   },
+  broadcastActions: {
+    alignItems: 'flex-end',
+    gap: verticalScale(5),
+  },
+  goLiveChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(4),
+    paddingHorizontal: scale(9),
+    paddingVertical: verticalScale(4),
+    borderRadius: 999,
+    backgroundColor: Colors.live,
+  },
+  goLiveChipText: {
+    fontSize: scale(10.5),
+    fontWeight: '900',
+    color: Colors.textInverse,
+    letterSpacing: 0.2,
+  },
   scoreCenter: {
     flex: 1,
   },

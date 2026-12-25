@@ -2,11 +2,107 @@
 jest.mock('react-native-gesture-handler', () => {
   const React = require('react');
   const { View } = require('react-native');
+  const pinchBuilder = () => {
+    const chain = {
+      runOnJS: () => chain,
+      onBegin: () => chain,
+      onUpdate: () => chain,
+      onEnd: () => chain,
+    };
+    return chain;
+  };
   return {
     GestureHandlerRootView: ({ children, style }) =>
       React.createElement(View, { style }, children),
+    GestureDetector: ({ children }) => children,
+    Gesture: {
+      Pinch: pinchBuilder,
+    },
   };
 });
+
+jest.mock('@sayem314/react-native-keep-awake', () => ({
+  __esModule: true,
+  default: () => null,
+  useKeepAwake: jest.fn(),
+  activateKeepAwake: jest.fn(),
+  deactivateKeepAwake: jest.fn(),
+}));
+
+jest.mock('react-native-permissions', () => ({
+  __esModule: true,
+  RESULTS: {
+    UNAVAILABLE: 'unavailable',
+    BLOCKED: 'blocked',
+    DENIED: 'denied',
+    GRANTED: 'granted',
+    LIMITED: 'limited',
+  },
+  PERMISSIONS: {
+    ANDROID: {
+      CAMERA: 'android.permission.CAMERA',
+      RECORD_AUDIO: 'android.permission.RECORD_AUDIO',
+    },
+    IOS: {
+      CAMERA: 'ios.permission.CAMERA',
+      MICROPHONE: 'ios.permission.MICROPHONE',
+    },
+  },
+  check: jest.fn(async () => 'granted'),
+  request: jest.fn(async () => 'granted'),
+  checkMultiple: jest.fn(async perms =>
+    Object.fromEntries(perms.map(p => [p, 'granted'])),
+  ),
+  requestMultiple: jest.fn(async perms =>
+    Object.fromEntries(perms.map(p => [p, 'granted'])),
+  ),
+  requestNotifications: jest.fn(async () => ({
+    status: 'granted',
+    settings: {},
+  })),
+  openSettings: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('react-native-device-info', () => ({
+  __esModule: true,
+  default: {
+    getPowerState: jest.fn(async () => ({
+      batteryLevel: 0.85,
+      batteryState: 'unplugged',
+      lowPowerMode: false,
+    })),
+  },
+}));
+
+jest.mock('@react-native-community/slider', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    __esModule: true,
+    default: props => React.createElement(View, props),
+  };
+});
+
+jest.mock('react-native-orientation-director', () => ({
+  __esModule: true,
+  Orientation: {
+    unknown: 0,
+    portrait: 1,
+    portraitUpsideDown: 2,
+    landscapeLeft: 3,
+    landscapeRight: 4,
+    landscape: 5,
+    faceUp: 6,
+    faceDown: 7,
+  },
+  default: {
+    lockTo: jest.fn(),
+    unlock: jest.fn(),
+    isLocked: jest.fn(() => Promise.resolve(false)),
+    getInterfaceOrientation: jest.fn(() => Promise.resolve(5)),
+    getDeviceOrientation: jest.fn(() => Promise.resolve(5)),
+  },
+}));
 
 jest.mock('react-native-linear-gradient', () => {
   const React = require('react');
@@ -85,6 +181,8 @@ jest.mock('react-native-config', () => ({
   default: {
     APP_ENV: 'dev',
     API_BASE_URL: 'https://api.inningshq.test',
+    WS_BASE_URL: 'wss://api.inningshq.test',
+    OVERLAY_BASE_URL: 'https://overlay.inningshq.test',
     REQUEST_TIMEOUT_MS: '12000',
   },
 }));
@@ -264,6 +362,31 @@ jest.mock('react-native-webview', () => {
       MockReact.createElement(View, { testID: 'youtube-webview', ...props }),
     default: props =>
       MockReact.createElement(View, { testID: 'youtube-webview', ...props }),
+  };
+});
+
+jest.mock('react-native-keychain', () => {
+  const store = new Map();
+  return {
+    ACCESSIBLE: {
+      WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'AccessibleWhenUnlockedThisDeviceOnly',
+    },
+    STORAGE_TYPE: {
+      AES_GCM_NO_AUTH: 'KeystoreAESGCM_NoAuth',
+    },
+    setGenericPassword: jest.fn(async (username, password, opts) => {
+      const key = opts?.service ?? 'default';
+      store.set(key, { username, password, service: key });
+      return { service: key, storage: 'KeystoreAESGCM_NoAuth' };
+    }),
+    getGenericPassword: jest.fn(async opts => {
+      const key = opts?.service ?? 'default';
+      return store.get(key) ?? false;
+    }),
+    resetGenericPassword: jest.fn(async opts => {
+      const key = opts?.service ?? 'default';
+      return store.delete(key);
+    }),
   };
 });
 

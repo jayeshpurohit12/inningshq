@@ -74,18 +74,32 @@ def enableProguardInReleaseBuilds = true
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+// Load optional local.properties for non-committed native build-time config
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.inningshq"
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId "com.inningshq"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0.0"
+
+        // Read optional public endpoints from local.properties / CI env (never commit secrets to strings.xml)
+        def overlayOrigin = System.getenv("OVERLAY_BASE_URL") ?: localProperties.getProperty("OVERLAY_BASE_URL", "")
+        buildConfigField "String", "OVERLAY_BASE_URL", "\"${overlayOrigin.replace("\"", "\\\"")}\""
     }
     signingConfigs {
         debug {
@@ -123,6 +137,8 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("com.facebook.fresco:animated-gif:3.9.0")
+    // Open-source, watermark-free RTMP/RTMPS camera broadcaster (Camera2 + MediaCodec + ViewFilterRender)
+    implementation("com.github.pedroSG94.RootEncoder:library:2.8.2")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

@@ -84,3 +84,7 @@ yarn-error.log
 .env.prod
 .env.local
 .env.*.local
+
+# Native iOS local config (keep *.xcconfig.example committed)
+ios/Config/*.xcconfig
+!ios/Config/*.xcconfig.example

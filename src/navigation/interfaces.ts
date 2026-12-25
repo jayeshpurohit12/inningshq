@@ -30,6 +30,7 @@ export type AppStackParamList = {
   [routes.TOSS]: { matchId: number; cupId: number };
   [routes.OPENING_PLAYERS]: { matchId: number; cupId: number };
   [routes.LIVE_SCORING]: { matchId: number; cupId: number };
+  [routes.GO_LIVE]: { matchId: number; cupId?: number };
   [routes.WATCH_LIVE]: { matchId: number; cupId?: number };
   [routes.TEAMS]: { cupId: number };
   [routes.STANDINGS]: { cupId: number };

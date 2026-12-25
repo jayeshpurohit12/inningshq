@@ -17,10 +17,12 @@ import {
   CircleDot,
   ClipboardList,
   LayoutGrid,
+  Radio,
   UserMinus,
   X,
   Zap,
 } from 'lucide-react-native';
+import routes from '../../../routes';
 import ErrorState from '../../../components/common/error-state';
 import PrimaryButton from '../../../components/common/primary-button';
 import ScorecardView from '../../../components/common/scorecard-view';
@@ -209,15 +211,39 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
               {target > 0 ? ` · Target ${target}` : ''}
             </Text>
           </View>
-          <OverlayShareButton
-            matchId={route.params.matchId}
-            label={
-              batTeam && bowlTeam
-                ? `${batTeam.name} vs ${bowlTeam.name}`
-                : cup?.name
-            }
-            compact
-          />
+          <View style={styles.broadcastActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Go live for Match #${route.params.matchId}`}
+              hitSlop={6}
+              onPress={() =>
+                navigation.navigate(routes.GO_LIVE, {
+                  matchId: route.params.matchId,
+                  cupId: route.params.cupId,
+                })
+              }
+              style={({ pressed }) => [
+                styles.goLiveChip,
+                pressed && styles.backBtnPressed,
+              ]}
+            >
+              <Radio
+                size={scale(11)}
+                color={Colors.textInverse}
+                strokeWidth={2.5}
+              />
+              <Text style={styles.goLiveChipText}>Go Live</Text>
+            </Pressable>
+            <OverlayShareButton
+              matchId={route.params.matchId}
+              label={
+                batTeam && bowlTeam
+                  ? `${batTeam.name} vs ${bowlTeam.name}`
+                  : cup?.name
+              }
+              compact
+            />
+          </View>
         </View>
 
         {/* Compact Run-Rate / Equation Strip */}

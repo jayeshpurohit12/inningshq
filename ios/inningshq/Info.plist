@@ -35,7 +35,13 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>InningsHQ uses the camera to take profile photos, tournament logos, and team crests.</string>
+	<string>InningsHQ uses the camera to broadcast live cricket matches and capture profile photos, tournament logos, and team crests.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>InningsHQ uses the microphone to capture match commentary and ambient audio during live YouTube broadcasts.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -70,6 +76,8 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

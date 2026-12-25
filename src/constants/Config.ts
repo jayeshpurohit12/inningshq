@@ -23,12 +23,14 @@ function resolveAppEnv(raw: string | undefined): AppEnv {
 }
 
 const apiBaseUrl = trimEndSlash(Env.API_BASE_URL?.trim() ?? '');
+const wsBaseUrl =
+  trimEndSlash(Env.WS_BASE_URL?.trim() ?? '') || deriveWsUrl(apiBaseUrl);
 const overlayBaseUrl = trimEndSlash(Env.OVERLAY_BASE_URL?.trim() ?? '');
 
 export const Config = {
   env: resolveAppEnv(Env.APP_ENV?.trim()),
   apiBaseUrl,
-  wsBaseUrl: deriveWsUrl(apiBaseUrl),
+  wsBaseUrl,
   overlayBaseUrl,
   requestTimeoutMs: parseTimeout(Env.REQUEST_TIMEOUT_MS, 12_000),
 } as const;

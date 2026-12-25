@@ -28,4 +28,23 @@ export const CreatorMatchesApi = {
     apiRequest<void>(`/v1/matches/${matchId}`, {
       method: 'DELETE',
     }),
+
+  createStreamSession: (
+    matchId: number,
+    payload: {
+      privacyStatus?: 'public' | 'unlisted' | 'private';
+      title?: string;
+    } = {},
+  ) =>
+    apiRequest<{
+      ingestUrl: string;
+      streamKey: string;
+      watchUrl: string | null;
+      source: 'youtube_oauth' | 'server_key';
+      privacyStatus: 'public' | 'unlisted' | 'private' | null;
+    }>(`/v1/matches/${matchId}/stream-session`, {
+      method: 'POST',
+      body: payload,
+      timeoutMs: 25_000,
+    }),
 };

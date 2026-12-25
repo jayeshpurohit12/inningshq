@@ -8,11 +8,21 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		19F0F5A42FA08ADF26B44D19 /* ScoreboardOverlayEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6A050093E7C163599569CE0 /* ScoreboardOverlayEffect.swift */; };
+		4307F226C7A8846FEB0DF7B0 /* LiveStreamModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = C277E8D0F1222F30BFC9C0B1 /* LiveStreamModule.swift */; };
+		44688FBEF24E69A831C5E9FE /* SandboxedOverlayWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 825E70F406AC6BEC118700D4 /* SandboxedOverlayWebView.swift */; };
+		45BCB02FC69B85A2B1093886 /* AbrController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5DA8B37F4AA2BAB89AC984 /* AbrController.swift */; };
+		6AB2186A382A290C8F31956F /* LiveStreamModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 7B6197F6EBA1D75BE8AC4DD0 /* LiveStreamModule.m */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
+		8138A8CEEDAD5AEE94A9E751 /* Pods_inningshq.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2FED83B361A16667B531074 /* Pods_inningshq.framework */; };
+		81627A0DE64F8A9B826069DF /* LiveStreamPreviewManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4DF01A6E7DE91FADA58CB0A2 /* LiveStreamPreviewManager.m */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		93D3631C1DD9094C0F017023 /* libPods-inningshq.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 70B789B78C138AAE0FBB706C /* libPods-inningshq.a */; };
 		B16E699C887D2FB28E9EBCCF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		B22C8D17E01A3D615B19FCAD /* ThermalMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E9691FC29C36E35BE7820E8 /* ThermalMonitor.swift */; };
+		E1C984F1CCE5CD50AD691468 /* LiveStreamEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8476EEDC278BBFFDDA0D4A0 /* LiveStreamEngine.swift */; };
+		EAC06568FFA665A2923A76D3 /* LogRedactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D06D391A02EAD310850A6A3A /* LogRedactor.swift */; };
+		FC4B787400BC7142338ACDD9 /* LiveStreamPreviewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F7ED6EA34D7250BBE0BF75 /* LiveStreamPreviewManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,11 +30,21 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = inningshq/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = inningshq/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = inningshq/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		34F7ED6EA34D7250BBE0BF75 /* LiveStreamPreviewManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveStreamPreviewManager.swift; sourceTree = "<group>"; };
+		4DF01A6E7DE91FADA58CB0A2 /* LiveStreamPreviewManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = LiveStreamPreviewManager.m; sourceTree = "<group>"; };
 		4F7D6F446808517EE92945E5 /* Pods-inningshq.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.debug.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.debug.xcconfig"; sourceTree = "<group>"; };
-		70B789B78C138AAE0FBB706C /* libPods-inningshq.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-inningshq.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = inningshq/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = inningshq/SceneDelegate.swift; sourceTree = "<group>"; };
+		7B6197F6EBA1D75BE8AC4DD0 /* LiveStreamModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = LiveStreamModule.m; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = inningshq/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		825E70F406AC6BEC118700D4 /* SandboxedOverlayWebView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SandboxedOverlayWebView.swift; sourceTree = "<group>"; };
+		9A5DA8B37F4AA2BAB89AC984 /* AbrController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AbrController.swift; sourceTree = "<group>"; };
+		9E9691FC29C36E35BE7820E8 /* ThermalMonitor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThermalMonitor.swift; sourceTree = "<group>"; };
+		A2FED83B361A16667B531074 /* Pods_inningshq.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_inningshq.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		C277E8D0F1222F30BFC9C0B1 /* LiveStreamModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveStreamModule.swift; sourceTree = "<group>"; };
+		D06D391A02EAD310850A6A3A /* LogRedactor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LogRedactor.swift; sourceTree = "<group>"; };
+		E6A050093E7C163599569CE0 /* ScoreboardOverlayEffect.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScoreboardOverlayEffect.swift; sourceTree = "<group>"; };
+		E8476EEDC278BBFFDDA0D4A0 /* LiveStreamEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveStreamEngine.swift; sourceTree = "<group>"; };
 		E971D48ABBA9FFDD06C27C7B /* Pods-inningshq.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.release.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -34,7 +54,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				93D3631C1DD9094C0F017023 /* libPods-inningshq.a in Frameworks */,
+				8138A8CEEDAD5AEE94A9E751 /* Pods_inningshq.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -50,6 +70,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				ECC22ACD928EFAF651680CE8 /* LiveStream */,
 			);
 			name = inningshq;
 			sourceTree = "<group>";
@@ -58,7 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				70B789B78C138AAE0FBB706C /* libPods-inningshq.a */,
+				A2FED83B361A16667B531074 /* Pods_inningshq.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -99,6 +120,24 @@
 				E971D48ABBA9FFDD06C27C7B /* Pods-inningshq.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		ECC22ACD928EFAF651680CE8 /* LiveStream */ = {
+			isa = PBXGroup;
+			children = (
+				9A5DA8B37F4AA2BAB89AC984 /* AbrController.swift */,
+				E8476EEDC278BBFFDDA0D4A0 /* LiveStreamEngine.swift */,
+				7B6197F6EBA1D75BE8AC4DD0 /* LiveStreamModule.m */,
+				C277E8D0F1222F30BFC9C0B1 /* LiveStreamModule.swift */,
+				4DF01A6E7DE91FADA58CB0A2 /* LiveStreamPreviewManager.m */,
+				34F7ED6EA34D7250BBE0BF75 /* LiveStreamPreviewManager.swift */,
+				D06D391A02EAD310850A6A3A /* LogRedactor.swift */,
+				825E70F406AC6BEC118700D4 /* SandboxedOverlayWebView.swift */,
+				E6A050093E7C163599569CE0 /* ScoreboardOverlayEffect.swift */,
+				9E9691FC29C36E35BE7820E8 /* ThermalMonitor.swift */,
+			);
+			name = LiveStream;
+			path = inningshq/LiveStream;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -251,6 +290,16 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
+				45BCB02FC69B85A2B1093886 /* AbrController.swift in Sources */,
+				E1C984F1CCE5CD50AD691468 /* LiveStreamEngine.swift in Sources */,
+				6AB2186A382A290C8F31956F /* LiveStreamModule.m in Sources */,
+				4307F226C7A8846FEB0DF7B0 /* LiveStreamModule.swift in Sources */,
+				81627A0DE64F8A9B826069DF /* LiveStreamPreviewManager.m in Sources */,
+				FC4B787400BC7142338ACDD9 /* LiveStreamPreviewManager.swift in Sources */,
+				EAC06568FFA665A2923A76D3 /* LogRedactor.swift in Sources */,
+				44688FBEF24E69A831C5E9FE /* SandboxedOverlayWebView.swift in Sources */,
+				19F0F5A42FA08ADF26B44D19 /* ScoreboardOverlayEffect.swift in Sources */,
+				B22C8D17E01A3D615B19FCAD /* ThermalMonitor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -364,6 +413,30 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"${PODS_ROOT}/ReactCommon",
+					"${PODS_ROOT}/ReactCommon/react/nativemodule/core",
+					"${PODS_ROOT}/React-runtimeexecutor",
+					"${PODS_ROOT}/React-runtimeexecutor/platform/ios",
+					"${PODS_ROOT}/ReactCommon-Samples",
+					"${PODS_ROOT}/ReactCommon-Samples/platform/ios",
+					"${PODS_ROOT}/React-Fabric/react/renderer/components/view/platform/cxx",
+					"${PODS_ROOT}/React-Fabric/react/renderer/components/scrollview/platform/cxx",
+					"${PODS_ROOT}/React-Fabric/react/renderer/components/scrollview/platform/ios",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/textlayoutmanager/platform/ios",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/components/text/platform/cxx",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/components/textinput/platform/ios",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/components/switch/iosswitch",
+					"${PODS_ROOT}/React-NativeModulesApple",
+					"${PODS_ROOT}/React-bridging",
+					"${PODS_ROOT}/React-graphics",
+					"${PODS_ROOT}/React-graphics/react/renderer/graphics/platform/ios",
+					"${PODS_ROOT}/React-featureflags",
+					"${PODS_ROOT}/React-renderercss",
+					"${PODS_ROOT}/React-cxxstableapi",
+					"${PODS_ROOT}/React-debug",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,
@@ -439,6 +512,30 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"${PODS_ROOT}/ReactCommon",
+					"${PODS_ROOT}/ReactCommon/react/nativemodule/core",
+					"${PODS_ROOT}/React-runtimeexecutor",
+					"${PODS_ROOT}/React-runtimeexecutor/platform/ios",
+					"${PODS_ROOT}/ReactCommon-Samples",
+					"${PODS_ROOT}/ReactCommon-Samples/platform/ios",
+					"${PODS_ROOT}/React-Fabric/react/renderer/components/view/platform/cxx",
+					"${PODS_ROOT}/React-Fabric/react/renderer/components/scrollview/platform/cxx",
+					"${PODS_ROOT}/React-Fabric/react/renderer/components/scrollview/platform/ios",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/textlayoutmanager/platform/ios",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/components/text/platform/cxx",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/components/textinput/platform/ios",
+					"${PODS_ROOT}/React-FabricComponents/react/renderer/components/switch/iosswitch",
+					"${PODS_ROOT}/React-NativeModulesApple",
+					"${PODS_ROOT}/React-bridging",
+					"${PODS_ROOT}/React-graphics",
+					"${PODS_ROOT}/React-graphics/react/renderer/graphics/platform/ios",
+					"${PODS_ROOT}/React-featureflags",
+					"${PODS_ROOT}/React-renderercss",
+					"${PODS_ROOT}/React-cxxstableapi",
+					"${PODS_ROOT}/React-debug",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,

@@ -28,6 +28,7 @@ export default {
   TOSS: 'Toss',
   OPENING_PLAYERS: 'OpeningPlayers',
   LIVE_SCORING: 'LiveScoring',
+  GO_LIVE: 'GoLive',
 
   // Viewer & shared screens
   WATCH_LIVE: 'WatchLive',
