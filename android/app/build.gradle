@@ -97,9 +97,11 @@ android {
         versionCode 1
         versionName "1.0.0"
 
-        // Read optional public endpoints from local.properties / CI env (never commit secrets to strings.xml)
-        def overlayOrigin = System.getenv("OVERLAY_BASE_URL") ?: localProperties.getProperty("OVERLAY_BASE_URL", "")
-        buildConfigField "String", "OVERLAY_BASE_URL", "\"${overlayOrigin.replace("\"", "\\\"")}\""
+        // Let react-native-config's .env value stand unless overridden by CI env or local.properties.
+        def overlayOriginOverride = System.getenv("OVERLAY_BASE_URL") ?: localProperties.getProperty("OVERLAY_BASE_URL")
+        if (overlayOriginOverride) {
+            buildConfigField "String", "OVERLAY_BASE_URL", "\"${overlayOriginOverride.replace("\"", "\\\"")}\""
+        }
     }
     signingConfigs {
         debug {
