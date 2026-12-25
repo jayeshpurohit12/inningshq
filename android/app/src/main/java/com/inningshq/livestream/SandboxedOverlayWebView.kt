@@ -39,6 +39,10 @@ object SandboxedOverlayWebView {
       isHorizontalScrollBarEnabled = false
       isFocusable = false
       isClickable = false
+      measure(
+        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+      )
       layout(0, 0, width, height)
     }
 

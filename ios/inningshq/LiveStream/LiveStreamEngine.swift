@@ -65,13 +65,28 @@ final class LiveStreamEngine {
     previewContainer = container
     #if canImport(HaishinKit)
     DispatchQueue.main.async { [weak self] in
-      guard let self, let view = self.hkView else { return }
-      view.removeFromSuperview()
-      view.frame = container.bounds
-      view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-      container.addSubview(view)
+      guard let self else { return }
+      if let view = self.hkView {
+        view.removeFromSuperview()
+        view.frame = container.bounds
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(view)
+      }
+      self.attachOverlayToPreview(container)
     }
     #endif
+  }
+
+  private func attachOverlayToPreview(_ container: UIView) {
+    guard let webView = overlayWrapper?.webView else { return }
+    // WKWebView MUST be mounted in the live view hierarchy so preview shows
+    // the scoreboard AND takeSnapshot() captures real rendered pixels.
+    webView.removeFromSuperview()
+    webView.frame = container.bounds
+    webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    webView.isUserInteractionEnabled = false
+    container.addSubview(webView)
+    container.bringSubviewToFront(webView)
   }
 
   func detachPreviewContainer(_ container: UIView) {
@@ -405,12 +420,17 @@ final class LiveStreamEngine {
 
   private func setupOverlay(overlayUrl: String, allowedOrigin: String, size: CGSize) {
     overlayWrapper?.destroy(clearCache: false)
+    let size = previewContainer?.bounds.size
+    let validSize = (size != nil && size!.width > 0 && size!.height > 0) ? size! : CGSize(width: width, height: height)
     overlayWrapper = SandboxedOverlayWebView(
       overlayUrl: overlayUrl,
       allowedOrigin: allowedOrigin,
-      size: size
+      size: validSize
     )
     overlayWrapper?.setVisible(overlayVisible)
+    if let container = previewContainer {
+      attachOverlayToPreview(container)
+    }
   }
 
   private func startThermalMonitor() {

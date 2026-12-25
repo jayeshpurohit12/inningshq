@@ -89,10 +89,9 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   fun attachPreviewContainer(container: FrameLayout) {
     previewContainerRef = WeakReference(container)
     mainHandler.post {
-      val existing = openGlView
-      if (existing != null) {
+      container.removeAllViews()
+      openGlView?.let { existing ->
         (existing.parent as? ViewGroup)?.removeView(existing)
-        container.removeAllViews()
         container.addView(
           existing,
           FrameLayout.LayoutParams(
@@ -101,7 +100,24 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
           ),
         )
       }
+      attachOverlayToPreview(container)
     }
+  }
+
+  private fun attachOverlayToPreview(container: FrameLayout) {
+    val webView = overlayWebView ?: return
+    // Attaching the WebView to the live window ensures Chromium/HWUI paints
+    // updates for BOTH the local preview AND ViewFilterRender compositing.
+    (webView.parent as? ViewGroup)?.removeView(webView)
+    container.addView(
+      webView,
+      FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.MATCH_PARENT,
+        FrameLayout.LayoutParams.MATCH_PARENT,
+      ),
+    )
+    webView.visibility = if (overlayVisible) View.VISIBLE else View.INVISIBLE
+    webView.bringToFront()
   }
 
   fun detachPreviewContainer(container: FrameLayout) {
@@ -180,6 +196,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
 
     val webView = SandboxedOverlayWebView.create(context, overlayUrl, allowedOrigin, width, height)
     overlayWebView = webView
+    previewContainerRef?.get()?.let { attachOverlayToPreview(it) }
 
     val filter = ViewFilterRender().apply {
       view = webView
