@@ -3,6 +3,8 @@ import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { CreatorCupsApi } from '../../../apis/creator/cups';
+import type { EditTournamentPayload } from '../../../components/creator/edit-tournament-modal';
+import { hasTournamentStarted } from '../../../constants/Tournament';
 import {
   useCupDetailsQuery,
   useMeQuery,
@@ -27,6 +29,7 @@ export function useCreatorTournamentScreen() {
   );
   const [section, setSection] = useState<SectionKey>('standings');
   const [publishing, setPublishing] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
     if (!createdCups.length) {
@@ -88,6 +91,25 @@ export function useCreatorTournamentScreen() {
     setSelectedCupId(id);
   }, []);
 
+  const canEditRules = Boolean(cup && !hasTournamentStarted(cup.fixtures));
+
+  const handleOpenEdit = useCallback(() => {
+    setEditOpen(true);
+  }, []);
+
+  const handleCloseEdit = useCallback(() => {
+    setEditOpen(false);
+  }, []);
+
+  const handleSaveCup = useCallback(
+    async (payload: EditTournamentPayload) => {
+      if (!cup) return;
+      const updatedCup = await CreatorCupsApi.updateCup(cup.id, payload);
+      patchCupMetaInCaches(queryClient, updatedCup);
+    },
+    [cup, queryClient],
+  );
+
   const isChampionCrowned = Boolean(cup?.champion);
   const statusLabel = isChampionCrowned
     ? 'Complete'
@@ -121,5 +143,10 @@ export function useCreatorTournamentScreen() {
     onRefresh,
     handlePublish,
     handleSelectCup,
+    canEditRules,
+    editOpen,
+    handleOpenEdit,
+    handleCloseEdit,
+    handleSaveCup,
   };
 }

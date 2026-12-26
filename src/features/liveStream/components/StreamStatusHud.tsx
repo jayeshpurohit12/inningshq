@@ -48,7 +48,9 @@ export const StreamStatusHud = memo(
     onBack,
     onOpenSetup,
   }: StreamStatusHudProps) => {
-    const isLive = streamState === 'live' || streamState === 'reconnecting';
+    const isPaused = streamState === 'paused';
+    const isLive =
+      streamState === 'live' || streamState === 'reconnecting' || isPaused;
     const thermalSeverity = getThermalSeverity(telemetry.thermalState);
     const thermalMessage = getThermalWarningText(telemetry.thermalState);
 
@@ -111,21 +113,33 @@ export const StreamStatusHud = memo(
             <View
               style={[
                 styles.statusBadge,
-                isLive ? styles.statusLive : styles.statusStandby,
+                isPaused
+                  ? styles.statusPaused
+                  : isLive
+                  ? styles.statusLive
+                  : styles.statusStandby,
               ]}
             >
               <View
                 style={[
                   styles.statusDot,
                   {
-                    backgroundColor: isLive ? Colors.textInverse : Colors.lime,
+                    backgroundColor: isPaused
+                      ? Colors.textInverse
+                      : isLive
+                      ? Colors.textInverse
+                      : Colors.lime,
                   },
                 ]}
               />
               {streamState === 'reconnecting' ? (
                 <Text style={styles.statusText}>RECONNECTING</Text>
               ) : isLive ? (
-                <LiveDurationText active={isLive} style={styles.statusText} />
+                <LiveDurationText
+                  active={isLive}
+                  paused={isPaused}
+                  style={styles.statusText}
+                />
               ) : (
                 <Text style={styles.statusText}>
                   {streamState === 'connecting' ? 'CONNECTING' : 'READY'}
@@ -260,6 +274,11 @@ const styles = StyleSheet.create({
   },
   statusLive: {
     backgroundColor: Colors.live,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+  },
+  statusPaused: {
+    backgroundColor: Colors.warning,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.28)',
   },

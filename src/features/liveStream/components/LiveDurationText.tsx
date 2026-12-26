@@ -4,6 +4,7 @@ import { formatDuration } from '../utils/format';
 
 interface LiveDurationTextProps {
   active: boolean;
+  paused?: boolean;
   prefix?: string;
   style?: StyleProp<TextStyle>;
 }
@@ -14,7 +15,12 @@ interface LiveDurationTextProps {
  * every second.
  */
 export const LiveDurationText = memo(
-  ({ active, prefix = 'LIVE · ', style }: LiveDurationTextProps) => {
+  ({
+    active,
+    paused = false,
+    prefix = 'LIVE · ',
+    style,
+  }: LiveDurationTextProps) => {
     const [elapsedSec, setElapsedSec] = useState(0);
 
     useEffect(() => {
@@ -22,15 +28,16 @@ export const LiveDurationText = memo(
         setElapsedSec(0);
         return;
       }
+      if (paused) return;
       const id = setInterval(() => {
         setElapsedSec(prev => prev + 1);
       }, 1_000);
       return () => clearInterval(id);
-    }, [active]);
+    }, [active, paused]);
 
     return (
       <Text style={style}>
-        {prefix}
+        {paused ? 'PAUSED · ' : prefix}
         {formatDuration(elapsedSec)}
       </Text>
     );

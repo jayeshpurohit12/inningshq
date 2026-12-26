@@ -128,6 +128,11 @@ class LiveStreamModule(
   }
 
   @ReactMethod
+  fun setPaused(paused: Boolean, promise: Promise) {
+    promise.resolve(LiveStreamEngine.setPaused(paused))
+  }
+
+  @ReactMethod
   fun toggleOverlay(visible: Boolean, promise: Promise) {
     promise.resolve(LiveStreamEngine.toggleOverlay(visible))
   }

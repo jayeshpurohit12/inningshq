@@ -27,6 +27,10 @@ RCT_EXTERN_METHOD(setZoom:(nonnull NSNumber *)level
 RCT_EXTERN_METHOD(toggleMute:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)
 
+RCT_EXTERN_METHOD(setPaused:(BOOL)paused
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject)
+
 RCT_EXTERN_METHOD(toggleOverlay:(BOOL)visible
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)

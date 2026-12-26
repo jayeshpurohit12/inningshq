@@ -14,6 +14,7 @@ import {
   CalendarPlus,
   GitBranch,
   MapPin,
+  Pencil,
   Plus,
   Radio,
   Trophy,
@@ -24,6 +25,7 @@ import EmptyState from '../../../components/common/empty-state';
 import ErrorState from '../../../components/common/error-state';
 import PointsTable from '../../../components/common/points-table';
 import TeamCrest from '../../../components/common/team-crest';
+import EditTournamentModal from '../../../components/creator/edit-tournament-modal';
 import MatchCard from '../../../components/viewer/match-card';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
@@ -100,6 +102,11 @@ export const CreatorTournamentScreen: React.FC = () => {
     onRefresh,
     handlePublish,
     handleSelectCup,
+    canEditRules,
+    editOpen,
+    handleOpenEdit,
+    handleCloseEdit,
+    handleSaveCup,
   } = useCreatorTournamentScreen();
 
   const headerPadding = useMemo(
@@ -240,6 +247,24 @@ export const CreatorTournamentScreen: React.FC = () => {
                       {statusLabel}
                     </Text>
                   </View>
+                  {canEditRules ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Edit tournament info"
+                      onPress={handleOpenEdit}
+                      style={({ pressed }) => [
+                        styles.editChip,
+                        pressed && styles.editChipPressed,
+                      ]}
+                    >
+                      <Pencil
+                        size={scale(10)}
+                        color={Colors.lime}
+                        strokeWidth={2.4}
+                      />
+                      <Text style={styles.editChipText}>Edit</Text>
+                    </Pressable>
+                  ) : null}
                 </View>
                 <Text style={styles.heroTitle} numberOfLines={2}>
                   {cup.name}
@@ -260,6 +285,9 @@ export const CreatorTournamentScreen: React.FC = () => {
             <View style={styles.rulesRow}>
               <View style={styles.ruleChip}>
                 <Text style={styles.ruleChipText}>{cup.overs} overs</Text>
+              </View>
+              <View style={styles.ruleChip}>
+                <Text style={styles.ruleChipText}>{cup.size} / team</Text>
               </View>
               <View style={styles.ruleChip}>
                 <Text style={styles.ruleChipText}>
@@ -540,6 +568,16 @@ export const CreatorTournamentScreen: React.FC = () => {
             </View>
           ) : null}
         </ScrollView>
+      ) : null}
+
+      {cup ? (
+        <EditTournamentModal
+          visible={editOpen}
+          cup={cup}
+          hasTeams={cup.teams.length > 0}
+          onSave={handleSaveCup}
+          onClose={handleCloseEdit}
+        />
       ) : null}
     </View>
   );

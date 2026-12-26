@@ -16,6 +16,7 @@ export const CreatorMatchesApi = {
       video?: string | null;
       time?: string;
       venue?: string;
+      overs?: number | null;
     },
   ) =>
     apiRequest<MatchSnapshot>(`/v1/matches/${matchId}`, {

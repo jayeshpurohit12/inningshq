@@ -33,6 +33,7 @@ final class LiveStreamEngine {
   private var snapshotTimer: Timer?
   private var orientationObserver: NSObjectProtocol?
   private var isStreaming = false
+  private var isPaused = false
   private var releasing = false
   private var isMuted = false
   private var overlayVisible = true
@@ -236,6 +237,8 @@ final class LiveStreamEngine {
 
   private func stopStreamInternal() {
     isStreaming = false
+    isPaused = false
+    overlayEffect.setPaused(false)
     #if canImport(HaishinKit)
     let stream = rtmpStream
     let conn = rtmpConnection
@@ -284,21 +287,51 @@ final class LiveStreamEngine {
     isMuted.toggle()
     #if canImport(HaishinKit)
     guard let activeMixer = mixer else { return isMuted }
-    let muted = isMuted
+    let effectiveMute = isMuted || isPaused
     Task {
       var settings = await activeMixer.audioMixerSettings
-      settings.isMuted = muted
+      settings.isMuted = effectiveMute
       await activeMixer.setAudioMixerSettings(settings)
     }
     #endif
     return isMuted
   }
 
+  func setPaused(_ paused: Bool) -> Bool {
+    isPaused = paused
+    overlayEffect.setPaused(paused)
+    #if canImport(HaishinKit)
+    if let activeMixer = mixer {
+      let effectiveMute = paused ? true : isMuted
+      Task {
+        var settings = await activeMixer.audioMixerSettings
+        settings.isMuted = effectiveMute
+        await activeMixer.setAudioMixerSettings(settings)
+      }
+    }
+    #endif
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      let js = "window.dispatchEvent(new CustomEvent('inningshq:pause',{detail:{paused:\(paused ? "true" : "false")}}));"
+      self.overlayWrapper?.webView.evaluateJavaScript(js, completionHandler: nil)
+      // Keep the opaque Break Overlay visible while paused so both preview and
+      // YouTube stream show the Innings/Match Break graphic.
+      self.overlayWrapper?.setVisible(paused ? true : self.overlayVisible)
+      if paused {
+        if self.isStreaming { self.emitState("paused") }
+      } else {
+        self.emitState(self.isStreaming ? "live" : "previewing")
+      }
+    }
+    return isPaused
+  }
+
   func toggleOverlay(_ visible: Bool) -> Bool {
     overlayVisible = visible
     overlayEffect.setEnabled(visible)
     DispatchQueue.main.async { [weak self] in
-      self?.overlayWrapper?.setVisible(visible)
+      guard let self else { return }
+      self.overlayWrapper?.setVisible(self.isPaused ? true : visible)
     }
     return overlayVisible
   }
@@ -492,7 +525,7 @@ final class LiveStreamEngine {
     snapshotTimer?.invalidate()
     // 2 Hz snapshot cap avoids 60fps GPU/CPU redraws on mostly-static cricket scoreboards.
     snapshotTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-      guard let self, self.overlayVisible, let webView = self.overlayWrapper?.webView else { return }
+      guard let self, (self.overlayVisible || self.isPaused), let webView = self.overlayWrapper?.webView else { return }
       let config = WKSnapshotConfiguration()
       config.afterScreenUpdates = false
       webView.takeSnapshot(with: config) { [weak self] image, _ in

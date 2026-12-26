@@ -183,7 +183,7 @@ export const MatchResultScreen: React.FC<Props> = ({ route, navigation }) => {
                       strokeWidth={2.2}
                     />
                     <Text style={styles.infoText}>
-                      {cup.overs} overs ·{' '}
+                      {match?.overs ?? cup.overs} overs ·{' '}
                       {cup.ballType === 'leather' ? 'Leather' : 'Tennis'} ball
                     </Text>
                   </View>

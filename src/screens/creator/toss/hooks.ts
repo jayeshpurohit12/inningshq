@@ -9,6 +9,7 @@ import {
 } from 'react-native-reanimated';
 import { useQueryClient } from '@tanstack/react-query';
 import { CreatorMatchesApi } from '../../../apis/creator/matches';
+import { getEffectiveOvers } from '../../../constants/Tournament';
 import {
   QueryKeys,
   useCupDetailsQuery,
@@ -62,6 +63,8 @@ export function useTossScreen({ route, navigation }: Props) {
   const [choice, setChoice] = useState<TossChoice>('bat');
   const [coinNote, setCoinNote] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [oversPickerOpen, setOversPickerOpen] = useState(false);
+  const [savingOvers, setSavingOvers] = useState(false);
 
   const submittingRef = useRef(false);
   const coinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -107,16 +110,55 @@ export function useTossScreen({ route, navigation }: Props) {
   const bowlFirst = batFirst?.id === teamA?.id ? teamB : teamA;
 
   const cupLoaded = Boolean(cup);
+  const requiredSize = cup?.size ?? MIN_PLAYERS_TO_START;
+  const matchOvers = getEffectiveOvers(match, cup);
+  const isKnockout = match?.stage === 'semi' || match?.stage === 'final';
+  const canEditOvers = Boolean(isKnockout && !alreadyTossed && !isFinished);
   const shortTeam = useMemo(() => {
     if (!cupLoaded || !teamA || !teamB) return null;
-    if (teamAPlayers.length < MIN_PLAYERS_TO_START) {
+    if (teamAPlayers.length !== requiredSize) {
       return { team: teamA, count: teamAPlayers.length };
     }
-    if (teamBPlayers.length < MIN_PLAYERS_TO_START) {
+    if (teamBPlayers.length !== requiredSize) {
       return { team: teamB, count: teamBPlayers.length };
     }
     return null;
-  }, [cupLoaded, teamA, teamB, teamAPlayers.length, teamBPlayers.length]);
+  }, [cupLoaded, teamA, teamB, teamAPlayers.length, teamBPlayers.length, requiredSize]);
+
+  const handleUpdateOvers = useCallback(
+    async (nextOvers: number) => {
+      if (!match || !canEditOvers || savingOvers) return;
+      if (nextOvers === matchOvers) return;
+      setSavingOvers(true);
+      try {
+        const updated = await CreatorMatchesApi.updateMetadata(matchId, {
+          revision: match.revision,
+          overs: nextOvers,
+        });
+        queryClient.setQueryData(QueryKeys.match(matchId), updated);
+        upsertFixtureInCaches(queryClient, cupId, {
+          id: updated.id,
+          cup: updated.cup,
+          stage: updated.stage,
+          bracketLabel:
+            updated.stage === 'final' ? 'Final' : 'Semi-Final',
+          a: updated.a,
+          b: updated.b,
+          time: updated.time,
+          venue: updated.venue,
+          video: updated.video,
+          overs: updated.overs,
+          status: updated.status,
+          revision: updated.revision,
+        });
+      } catch (err) {
+        Alert.alert('Could not update overs', getErrorMessage(err));
+      } finally {
+        setSavingOvers(false);
+      }
+    },
+    [match, canEditOvers, savingOvers, matchOvers, matchId, queryClient, cupId],
+  );
 
   const scheduleLabel = useMemo(() => {
     if (!match?.time) return undefined;
@@ -273,6 +315,14 @@ export function useTossScreen({ route, navigation }: Props) {
     isFinished,
     hasStartedInnings,
     shortTeam,
+    requiredSize,
+    matchOvers,
+    isKnockout,
+    canEditOvers,
+    oversPickerOpen,
+    setOversPickerOpen,
+    savingOvers,
+    handleUpdateOvers,
     scheduleLabel,
     saving,
     isLoading,

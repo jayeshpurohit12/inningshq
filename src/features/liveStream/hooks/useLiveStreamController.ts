@@ -128,6 +128,7 @@ export function useLiveStreamController({
   const releasedRef = useRef(false);
   const isMountedRef = useRef(true);
   const isDimmedRef = useRef(false);
+  const isPausedRef = useRef(false);
   const overlayVisibleRef = useRef(true);
   const zoomLevelRef = useRef(MIN_ZOOM_LEVEL);
 
@@ -140,7 +141,11 @@ export function useLiveStreamController({
     [],
   );
   const preset = VIDEO_PRESETS[presetId];
-  const isLive = streamState === 'live' || streamState === 'reconnecting';
+  const isLive =
+    streamState === 'live' ||
+    streamState === 'reconnecting' ||
+    streamState === 'paused';
+  const isPaused = streamState === 'paused';
   const isBusy = streamState === 'connecting' || streamState === 'stopping';
   const nativeAvailable = LiveStreamBridge.isAvailable();
 
@@ -387,6 +392,7 @@ export function useLiveStreamController({
   const handleConfirmStop = useCallback(async () => {
     setConfirmStopOpen(false);
     setStreamState('stopping');
+    isPausedRef.current = false;
     try {
       await LiveStreamBridge.setScreenDimmed(false, 1.0);
       isDimmedRef.current = false;
@@ -415,6 +421,28 @@ export function useLiveStreamController({
       setErrorMessage(sanitizeStreamError(err));
     }
   }, [nativeAvailable]);
+
+  const handleTogglePause = useCallback(async () => {
+    if (!isLive) return;
+    const prev = isPausedRef.current;
+    const next = !prev;
+    isPausedRef.current = next;
+    setStreamState(next ? 'paused' : 'live');
+    if (!nativeAvailable) return;
+    try {
+      const applied = await LiveStreamBridge.setPaused(next);
+      isPausedRef.current = applied;
+      if (isMountedRef.current) {
+        setStreamState(applied ? 'paused' : 'live');
+      }
+    } catch (err) {
+      isPausedRef.current = prev;
+      if (isMountedRef.current) {
+        setStreamState(prev ? 'paused' : 'live');
+        setErrorMessage(sanitizeStreamError(err));
+      }
+    }
+  }, [isLive, nativeAvailable]);
 
   const handleSwitchCamera = useCallback(async () => {
     if (!nativeAvailable) {
@@ -500,6 +528,7 @@ export function useLiveStreamController({
     preset,
     overlayUrl,
     isLive,
+    isPaused,
     isBusy,
     isMuted,
     overlayVisible,
@@ -519,6 +548,7 @@ export function useLiveStreamController({
     handleOpenSetup,
     handleCloseSetup,
     handleToggleMute,
+    handleTogglePause,
     handleSwitchCamera,
     handleZoomChange,
     handleToggleOverlay,

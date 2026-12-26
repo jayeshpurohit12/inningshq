@@ -103,6 +103,7 @@ export interface FixtureSummary {
   time: string | null;
   venue: string;
   video: string | null;
+  overs?: number | null;
   status: MatchStatus;
   revision: number;
   winner?: number;
@@ -230,6 +231,7 @@ export interface MatchSnapshot {
   time: string | null;
   venue: string;
   video: string | null;
+  overs?: number | null;
   status: MatchStatus;
   revision: number;
   state: MatchState;
@@ -249,6 +251,7 @@ export interface MatchListItem {
   time: string | null;
   venue: string;
   video: string | null;
+  overs?: number | null;
   status: MatchStatus;
   revision: number;
   state?: MatchState;
@@ -328,6 +331,7 @@ export interface PlayerProfileDetails {
     innings: number;
     notOuts: number;
     average: number;
+    thirties?: number;
     fifties: number;
     hundreds: number;
     ducks: number;
@@ -341,6 +345,7 @@ export interface PlayerProfileDetails {
     bestWickets: number;
     bestRuns: number;
     threeWickets: number;
+    fiveWickets?: number;
   };
   fielding: {
     catches: number;
@@ -367,9 +372,32 @@ export interface PlayerProfileResponse {
 export interface CareerStatsResponse {
   tournaments: number;
   matches: number;
-  batting: DerivedPlayerStats['batting'];
-  bowling: DerivedPlayerStats['bowling'];
-  fielding: { dismissals: number };
+  batting: DerivedPlayerStats['batting'] & {
+    innings?: number;
+    notOuts?: number;
+    highestNotOut?: boolean;
+    average?: number;
+    thirties?: number;
+    fifties?: number;
+    hundreds?: number;
+    ducks?: number;
+    boundaryRunsPct?: number;
+  };
+  bowling: DerivedPlayerStats['bowling'] & {
+    innings?: number;
+    average?: number;
+    strikeRate?: number;
+    bestWickets?: number;
+    bestRuns?: number;
+    threeWickets?: number;
+    fiveWickets?: number;
+  };
+  fielding: {
+    dismissals: number;
+    catches?: number;
+    runOuts?: number;
+    stumpings?: number;
+  };
   mvp: number;
 }
 

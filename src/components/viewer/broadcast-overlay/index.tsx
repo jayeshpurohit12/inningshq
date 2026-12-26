@@ -311,8 +311,14 @@ export const BroadcastOverlay = memo(
 
             <View style={styles.fallbackCenter}>
               <Text style={styles.fallbackText}>
-                {embedError.code
-                  ? `Video could not play inline (Error ${embedError.code}). Make sure "Allow embedding" is enabled in YouTube Studio.`
+                {embedError.code === 101 || embedError.code === 150
+                  ? `Video embedding is disabled (Error ${embedError.code}). Turn ON "Allow embedding" in YouTube Studio → Video Details → Show more.`
+                  : embedError.code === 153
+                  ? 'YouTube rejected the embedded player referrer (Error 153). Please retry.'
+                  : embedError.code === 100
+                  ? 'This YouTube stream is private or unavailable (Error 100).'
+                  : embedError.code
+                  ? `Video could not play inline (Error ${embedError.code}). Please try again.`
                   : 'Video could not load right now. Please try again.'}
               </Text>
               <Pressable

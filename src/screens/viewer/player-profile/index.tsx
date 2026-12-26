@@ -169,6 +169,7 @@ export const PlayerProfileScreen: React.FC<Props> = ({ route, navigation }) => {
     derived &&
       (derived.batting.hundreds > 0 ||
         derived.batting.fifties > 0 ||
+        derived.batting.thirties > 0 ||
         derived.batting.ducks > 0),
   );
 
@@ -403,6 +404,13 @@ export const PlayerProfileScreen: React.FC<Props> = ({ route, navigation }) => {
                     </Text>
                   </View>
                 ) : null}
+                {derived.batting.thirties > 0 ? (
+                  <View style={styles.milestoneChip}>
+                    <Text style={styles.milestoneChipText}>
+                      30s · {derived.batting.thirties}
+                    </Text>
+                  </View>
+                ) : null}
                 {derived.batting.ducks > 0 ? (
                   <View
                     style={[styles.milestoneChip, styles.milestoneChipWarn]}
@@ -437,6 +445,9 @@ export const PlayerProfileScreen: React.FC<Props> = ({ route, navigation }) => {
               <View style={styles.cardMetaPill}>
                 <Text style={styles.cardMetaText}>
                   {derived.bowling.inns} Inns
+                  {derived.bowling.fiveWickets > 0
+                    ? ` · ${derived.bowling.fiveWickets}×5W`
+                    : ''}
                   {derived.bowling.threeWickets > 0
                     ? ` · ${derived.bowling.threeWickets}×3W`
                     : ''}

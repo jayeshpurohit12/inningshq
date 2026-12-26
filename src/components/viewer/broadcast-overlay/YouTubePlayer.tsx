@@ -99,7 +99,8 @@ export const YouTubePlayer = memo(
           return true;
         }
         // Keep YouTube media/player subframes working while blocking external redirects.
-        if (req.isTopFrame === false && ALLOWED_SUBFRAME_HOSTS.test(url)) {
+        // Note: on some Android WebView builds req.isTopFrame is undefined for subframes.
+        if (req.isTopFrame !== true && ALLOWED_SUBFRAME_HOSTS.test(url)) {
           return true;
         }
         return false;
@@ -110,7 +111,7 @@ export const YouTubePlayer = memo(
     const source = useMemo(
       () => ({
         html: buildEmbedHtml(videoId, embedOrigin),
-        baseUrl: embedOrigin,
+        baseUrl: `${embedOrigin}/`,
       }),
       [videoId, embedOrigin],
     );
@@ -144,6 +145,7 @@ export const YouTubePlayer = memo(
         onError={handleLoadError}
         javaScriptEnabled
         domStorageEnabled
+        thirdPartyCookiesEnabled
         allowsInlineMediaPlayback
         allowsFullscreenVideo={false}
         mediaPlaybackRequiresUserAction={false}

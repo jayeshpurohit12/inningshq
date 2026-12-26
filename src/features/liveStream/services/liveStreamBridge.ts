@@ -114,6 +114,10 @@ export const LiveStreamBridge = {
     return requireModule().toggleMute();
   },
 
+  async setPaused(paused: boolean): Promise<boolean> {
+    return requireModule().setPaused(paused);
+  },
+
   async toggleOverlay(visible: boolean): Promise<boolean> {
     return requireModule().toggleOverlay(visible);
   },

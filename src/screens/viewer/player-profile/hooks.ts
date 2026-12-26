@@ -70,6 +70,7 @@ export function usePlayerProfileScreen({ route, navigation }: Props) {
         avg: batInns > 0 ? String(batAvg) : '—',
         sr: batInns > 0 ? String(batting.strikeRate) : '—',
         highestLabel,
+        thirties: det?.batting.thirties ?? 0,
         fifties: det?.batting.fifties ?? 0,
         hundreds: det?.batting.hundreds ?? 0,
         ducks: det?.batting.ducks ?? 0,
@@ -83,6 +84,7 @@ export function usePlayerProfileScreen({ route, navigation }: Props) {
         sr: bowling.wickets > 0 ? String(bowlSr) : '—',
         econ: bowlInns > 0 ? String(bowling.economy) : '—',
         threeWickets: det?.bowling.threeWickets ?? 0,
+        fiveWickets: det?.bowling.fiveWickets ?? 0,
       },
       fielding: {
         total: fielding.dismissals,

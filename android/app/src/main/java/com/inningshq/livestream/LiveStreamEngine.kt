@@ -13,6 +13,7 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.WritableMap
 import com.inningshq.BuildConfig
 import com.pedro.common.ConnectChecker
+import com.pedro.encoder.input.gl.render.filters.BlackFilterRender
 import com.pedro.encoder.input.gl.render.filters.NoFilterRender
 import com.pedro.encoder.input.gl.render.filters.ViewFilterRender
 import com.pedro.encoder.input.video.CameraHelper
@@ -68,6 +69,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   private var currentBitrateBps = 2_800_000L
   private var currentNetworkHealth = "good"
   private var isMuted = false
+  private var isPaused = false
   private var overlayVisible = true
   private var cameraFacing = "back"
   private var currentZoom = 1.0f
@@ -382,6 +384,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
 
   private fun stopStreamInternal() {
     clearPendingGlCallbacks()
+    isPaused = false
     val camera = rtmpCamera
     if (camera?.isStreaming == true) {
       try {
@@ -429,14 +432,56 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     isMuted = !isMuted
     mainHandler.post {
       val camera = rtmpCamera ?: return@post
-      if (isMuted) camera.disableAudio() else camera.enableAudio()
+      if (isMuted || isPaused) camera.disableAudio() else camera.enableAudio()
     }
     return isMuted
+  }
+
+  fun setPaused(paused: Boolean): Boolean {
+    isPaused = paused
+    mainHandler.post {
+      val camera = rtmpCamera ?: return@post
+      val gl = camera.glInterface
+      if (paused) {
+        // Keep RTMPS socket & H.264/AAC timestamps alive with silence.
+        // Display the full-screen opaque Innings/Match Break overlay over the
+        // video stream (ViewFilterRender) so zero camera feed leaks out.
+        camera.disableAudio()
+        if (viewFilter != null && overlayWebView != null) {
+          gl?.setFilter(viewFilter!!)
+          overlayWebView?.visibility = View.VISIBLE
+          overlayWebView?.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('inningshq:pause',{detail:{paused:true}}));",
+            null,
+          )
+        } else {
+          gl?.setFilter(BlackFilterRender())
+          overlayWebView?.visibility = View.INVISIBLE
+        }
+        if (camera.isStreaming) emitState("paused")
+      } else {
+        overlayWebView?.evaluateJavascript(
+          "window.dispatchEvent(new CustomEvent('inningshq:pause',{detail:{paused:false}}));",
+          null,
+        )
+        if (!isMuted) camera.enableAudio()
+        if (overlayVisible && viewFilter != null) {
+          gl?.setFilter(viewFilter!!)
+          overlayWebView?.visibility = View.VISIBLE
+        } else {
+          gl?.setFilter(NoFilterRender())
+          overlayWebView?.visibility = View.INVISIBLE
+        }
+        emitState(if (camera.isStreaming) "live" else "previewing")
+      }
+    }
+    return isPaused
   }
 
   fun toggleOverlay(visible: Boolean): Boolean {
     overlayVisible = visible
     mainHandler.post {
+      if (isPaused) return@post
       val gl = rtmpCamera?.glInterface ?: return@post
       if (visible && viewFilter != null) {
         gl.setFilter(viewFilter!!)
@@ -500,6 +545,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
         // 6. Stop telemetry handler callbacks
         clearPendingGlCallbacks()
         glStartRequestedFor = null
+        isPaused = false
         mainHandler.removeCallbacks(telemetryRunnable)
         bitrateAdapter = null
         LogRedactor.setActiveSecret(null)

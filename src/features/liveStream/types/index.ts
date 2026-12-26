@@ -3,6 +3,7 @@ export type StreamState =
   | 'previewing'
   | 'connecting'
   | 'live'
+  | 'paused'
   | 'reconnecting'
   | 'stopping'
   | 'error';
@@ -139,6 +140,7 @@ export interface LiveStreamNativeSpec {
   switchCamera(): Promise<CameraFacing>;
   setZoom(level: number): Promise<number>;
   toggleMute(): Promise<boolean>;
+  setPaused(paused: boolean): Promise<boolean>;
   toggleOverlay(visible: boolean): Promise<boolean>;
   reloadOverlay(): Promise<boolean>;
   setScreenDimmed(dimmed: boolean, dimLevel: number): Promise<boolean>;

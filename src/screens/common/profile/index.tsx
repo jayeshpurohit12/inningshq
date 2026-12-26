@@ -460,6 +460,10 @@ export const ProfileScreen: React.FC = () => {
             <View style={styles.sectionWrap}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionLabel}>Career Stats</Text>
+                <Text style={styles.careerSubLabel}>
+                  {career.tournaments}{' '}
+                  {career.tournaments === 1 ? 'Tournament' : 'Tournaments'}
+                </Text>
               </View>
               <View style={styles.statsCard}>
                 <View style={styles.statsGrid}>
@@ -478,6 +482,145 @@ export const ProfileScreen: React.FC = () => {
                   <View style={styles.statTile}>
                     <Text style={styles.statVal}>{career.mvp}</Text>
                     <Text style={styles.statLbl}>MVP Pts</Text>
+                  </View>
+                </View>
+
+                <Text style={styles.careerGroupLabel}>Batting</Text>
+                <View style={styles.statsGrid}>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.batting.average ?? '—'}
+                    </Text>
+                    <Text style={styles.statLbl}>Avg</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.batting.strikeRate}
+                    </Text>
+                    <Text style={styles.statLbl}>SR</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.batting.highest}
+                      {career.batting.highestNotOut ? '*' : ''}
+                    </Text>
+                    <Text style={styles.statLbl}>HS</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.batting.fours}/{career.batting.sixes}
+                    </Text>
+                    <Text style={styles.statLbl}>4s / 6s</Text>
+                  </View>
+                </View>
+                <View style={styles.careerMetaRow}>
+                  <Text style={styles.careerMetaText}>
+                    {career.batting.innings ?? career.matches} Inns ·{' '}
+                    {career.batting.notOuts ?? 0} NO · {career.batting.balls}{' '}
+                    Balls
+                    {(career.batting.boundaryRunsPct ?? 0) > 0
+                      ? ` · ${career.batting.boundaryRunsPct}% bdry`
+                      : ''}
+                  </Text>
+                  {(career.batting.hundreds ?? 0) > 0 ||
+                  (career.batting.fifties ?? 0) > 0 ||
+                  (career.batting.thirties ?? 0) > 0 ? (
+                    <Text style={styles.careerMetaAccent}>
+                      {[
+                        (career.batting.hundreds ?? 0) > 0
+                          ? `${career.batting.hundreds}×100`
+                          : null,
+                        (career.batting.fifties ?? 0) > 0
+                          ? `${career.batting.fifties}×50`
+                          : null,
+                        (career.batting.thirties ?? 0) > 0
+                          ? `${career.batting.thirties}×30`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <Text style={styles.careerGroupLabel}>Bowling</Text>
+                <View style={styles.statsGrid}>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.bowling.bestWickets !== undefined
+                        ? `${career.bowling.bestWickets}/${career.bowling.bestRuns ?? 0}`
+                        : '—'}
+                    </Text>
+                    <Text style={styles.statLbl}>Best</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>{career.bowling.economy}</Text>
+                    <Text style={styles.statLbl}>Econ</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.bowling.wickets > 0
+                        ? career.bowling.average ?? '—'
+                        : '—'}
+                    </Text>
+                    <Text style={styles.statLbl}>Avg</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>{career.bowling.overs}</Text>
+                    <Text style={styles.statLbl}>Overs</Text>
+                  </View>
+                </View>
+                <View style={styles.careerMetaRow}>
+                  <Text style={styles.careerMetaText}>
+                    {career.bowling.innings ?? 0} Inns · {career.bowling.runs}{' '}
+                    Runs
+                    {career.bowling.wickets > 0 &&
+                    career.bowling.strikeRate !== undefined
+                      ? ` · SR ${career.bowling.strikeRate}`
+                      : ''}
+                  </Text>
+                  {(career.bowling.fiveWickets ?? 0) > 0 ||
+                  (career.bowling.threeWickets ?? 0) > 0 ? (
+                    <Text style={styles.careerMetaAccent}>
+                      {[
+                        (career.bowling.fiveWickets ?? 0) > 0
+                          ? `${career.bowling.fiveWickets}×5W`
+                          : null,
+                        (career.bowling.threeWickets ?? 0) > 0
+                          ? `${career.bowling.threeWickets}×3W`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <Text style={styles.careerGroupLabel}>Fielding</Text>
+                <View style={styles.statsGrid}>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.fielding.catches ?? 0}
+                    </Text>
+                    <Text style={styles.statLbl}>Catches</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.fielding.runOuts ?? 0}
+                    </Text>
+                    <Text style={styles.statLbl}>Run Outs</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.fielding.stumpings ?? 0}
+                    </Text>
+                    <Text style={styles.statLbl}>Stumpings</Text>
+                  </View>
+                  <View style={styles.statTile}>
+                    <Text style={styles.statVal}>
+                      {career.fielding.dismissals}
+                    </Text>
+                    <Text style={styles.statLbl}>Total</Text>
                   </View>
                 </View>
               </View>

@@ -16,15 +16,17 @@ import {
 } from 'lucide-react-native';
 import ErrorState from '../../../components/common/error-state';
 import PrimaryButton from '../../../components/common/primary-button';
+import SelectModal from '../../../components/common/select-modal';
 import StatusPill from '../../../components/common/status-pill';
 import TeamCrest from '../../../components/common/team-crest';
 import OverlayShareButton from '../../../components/creator/overlay-share-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
+import { OVERS_OPTIONS } from '../../../constants/Tournament';
 
 import styles from './styles';
 import TossSkeleton from './skeleton/TossSkeleton';
-import { MIN_PLAYERS_TO_START, useTossScreen } from './hooks';
+import { useTossScreen } from './hooks';
 import type {
   MatchupHeroProps,
   Props,
@@ -84,6 +86,7 @@ const MatchupHero = memo(
     teamBCaptain,
     teamACount,
     teamBCount,
+    requiredSize,
     cupLoaded,
   }: MatchupHeroProps) => {
     const stageLabel =
@@ -93,8 +96,8 @@ const MatchupHero = memo(
       ballType ? (ballType === 'leather' ? 'Leather' : 'Tennis') : null,
     ].filter(Boolean);
 
-    const warnA = cupLoaded && teamACount < MIN_PLAYERS_TO_START;
-    const warnB = cupLoaded && teamBCount < MIN_PLAYERS_TO_START;
+    const warnA = cupLoaded && teamACount !== requiredSize;
+    const warnB = cupLoaded && teamBCount !== requiredSize;
 
     return (
       <View style={styles.heroCard}>
@@ -289,6 +292,13 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
     isFinished,
     hasStartedInnings,
     shortTeam,
+    requiredSize,
+    matchOvers,
+    canEditOvers,
+    oversPickerOpen,
+    setOversPickerOpen,
+    savingOvers,
+    handleUpdateOvers,
     scheduleLabel,
     saving,
     isLoading,
@@ -386,7 +396,7 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
             <MatchupHero
               matchId={route.params.matchId}
               stage={match?.stage}
-              overs={cup?.overs}
+              overs={matchOvers}
               ballType={cup?.ballType}
               venue={match?.venue || cup?.venue}
               scheduleLabel={scheduleLabel}
@@ -396,6 +406,7 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
               teamBCaptain={teamBCaptain}
               teamACount={teamACount}
               teamBCount={teamBCount}
+              requiredSize={requiredSize}
               cupLoaded={cupLoaded}
             />
 
@@ -417,6 +428,40 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
               </View>
             ) : null}
 
+            {/* Knockout Overs Selector (Semi-Final / Final before toss) */}
+            {canEditOvers ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Change match overs"
+                disabled={savingOvers}
+                onPress={() => setOversPickerOpen(true)}
+                style={({ pressed }) => [
+                  styles.lockedCard,
+                  pressed && styles.teamCardPressed,
+                ]}
+              >
+                <Zap
+                  size={scale(18)}
+                  color={Colors.indigo}
+                  strokeWidth={2.3}
+                />
+                <View style={styles.noticeBody}>
+                  <Text style={styles.noticeTitle}>
+                    {match?.stage === 'final' ? 'Final Overs' : 'Semi-Final Overs'}
+                  </Text>
+                  <Text style={styles.noticeText}>
+                    {matchOvers} {matchOvers === 1 ? 'over' : 'overs'} per innings
+                    {match?.overs ? ' · Custom' : ' · Tournament default'}
+                  </Text>
+                </View>
+                <View style={styles.noticeBtn}>
+                  <Text style={styles.noticeBtnText}>
+                    {savingOvers ? 'Saving…' : 'Change'}
+                  </Text>
+                </View>
+              </Pressable>
+            ) : null}
+
             {/* Squad Readiness Guard */}
             {shortTeam && !alreadyTossed ? (
               <View style={styles.noticeCard}>
@@ -426,11 +471,17 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
                   strokeWidth={2.2}
                 />
                 <View style={styles.noticeBody}>
-                  <Text style={styles.noticeTitle}>Squad needs players</Text>
+                  <Text style={styles.noticeTitle}>
+                    {shortTeam.count < requiredSize
+                      ? 'Squad needs players'
+                      : 'Squad has extra players'}
+                  </Text>
                   <Text style={styles.noticeText}>
-                    {shortTeam.team.name} has only {shortTeam.count}{' '}
-                    {shortTeam.count === 1 ? 'player' : 'players'}. Add at least{' '}
-                    {MIN_PLAYERS_TO_START} to start scoring.
+                    {shortTeam.team.name} has {shortTeam.count} of {requiredSize}{' '}
+                    players.{' '}
+                    {shortTeam.count < requiredSize
+                      ? `Add ${requiredSize - shortTeam.count} more to start.`
+                      : `Remove ${shortTeam.count - requiredSize} to start.`}
                   </Text>
                 </View>
                 <Pressable
@@ -647,6 +698,22 @@ export const TossScreen: React.FC<Props> = ({ route, navigation }) => {
               style={styles.cta}
             />
           </View>
+
+          <SelectModal
+            visible={oversPickerOpen}
+            title={
+              match?.stage === 'final'
+                ? 'Final overs per innings'
+                : 'Semi-Final overs per innings'
+            }
+            options={OVERS_OPTIONS}
+            selectedValue={matchOvers}
+            onSelect={v => {
+              setOversPickerOpen(false);
+              handleUpdateOvers(v);
+            }}
+            onClose={() => setOversPickerOpen(false)}
+          />
         </>
       )}
     </View>

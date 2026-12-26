@@ -112,9 +112,12 @@ export const GoLiveScreen: React.FC<GoLiveScreenProps> = ({
 
       <View pointerEvents="box-none" style={leftRailStyle}>
         <StreamControlsBar
+          isLive={controller.isLive}
+          isPaused={controller.isPaused}
           isMuted={controller.isMuted}
           overlayVisible={controller.overlayVisible}
           isDimmed={controller.isDimmed}
+          onTogglePause={controller.handleTogglePause}
           onToggleMute={controller.handleToggleMute}
           onSwitchCamera={controller.handleSwitchCamera}
           onToggleOverlay={controller.handleToggleOverlay}
@@ -122,6 +125,21 @@ export const GoLiveScreen: React.FC<GoLiveScreenProps> = ({
           onToggleDimLock={controller.handleToggleDimLock}
         />
       </View>
+
+      {controller.isPaused ? (
+        <View pointerEvents="box-none" style={styles.pausedBannerWrap}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Resume live stream"
+            onPress={controller.handleTogglePause}
+            style={styles.pausedBanner}
+          >
+            <Text style={styles.pausedBannerText}>
+              Stream paused · YouTube stays live · Tap to resume
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View pointerEvents="box-none" style={rightRailStyle}>
         <GoLiveShutterButton
@@ -221,6 +239,27 @@ const styles = StyleSheet.create({
     color: Colors.textInverse,
     fontSize: scale(11),
     fontWeight: '700',
+  },
+  pausedBannerWrap: {
+    position: 'absolute',
+    bottom: scale(12),
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  pausedBanner: {
+    paddingHorizontal: scale(16),
+    paddingVertical: scale(9),
+    borderRadius: 999,
+    backgroundColor: 'rgba(18, 10, 47, 0.88)',
+    borderWidth: 1,
+    borderColor: Colors.warning,
+  },
+  pausedBannerText: {
+    color: Colors.textInverse,
+    fontSize: scale(11.5),
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
 });
 

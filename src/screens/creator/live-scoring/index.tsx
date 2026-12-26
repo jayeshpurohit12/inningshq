@@ -337,7 +337,7 @@ export const LiveScoringScreen: React.FC<Props> = ({ route, navigation }) => {
                 innings={inningsList ?? []}
                 teams={teams}
                 players={players}
-                matchOvers={cup?.overs ?? 0}
+                matchOvers={match?.overs ?? cup?.overs ?? 0}
                 isLive={match?.status !== 'finished'}
               />
             ) : (

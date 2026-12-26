@@ -23,6 +23,7 @@ export interface MatchupHeroProps {
   teamBCaptain?: string;
   teamACount: number;
   teamBCount: number;
+  requiredSize: number;
   cupLoaded: boolean;
 }
 

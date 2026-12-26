@@ -16,6 +16,7 @@ import {
   useCupDetailsQuery,
   useMatchSnapshotQuery,
 } from '../../../hooks/useTournamentQueries';
+import { getEffectiveOvers } from '../../../constants/Tournament';
 import type { MatchSnapshot, ScoreEvent } from '../../../types/api';
 import {
   formatOvers,
@@ -161,7 +162,8 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
     [players, innings?.field],
   );
 
-  const totalOvers = innings?.superOver ? 1 : cup?.overs ?? 0;
+  const matchOvers = getEffectiveOvers(match, cup);
+  const totalOvers = innings?.superOver ? 1 : matchOvers;
   const totalBalls = totalOvers * 6;
   const maxWickets = innings?.superOver
     ? Math.min(2, Math.max((cup?.size ?? 11) - 1, 1))
@@ -170,8 +172,8 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
   // Mirror backend bowler eligibility & quota rules so invalid picks never appear.
   const eligibleBowlers = useMemo<BowlerEligibility[]>(() => {
     if (!innings || !cup) return [];
-    const baseQuotaOvers = Math.floor(cup.overs / 5);
-    const bonusSlots = cup.overs % 5;
+    const baseQuotaOvers = Math.floor(matchOvers / 5);
+    const bonusSlots = matchOvers % 5;
     const bonusUsed = Object.values(innings.bowl).filter(
       b => b.balls > baseQuotaOvers * 6,
     ).length;
@@ -208,7 +210,7 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
         };
       })
       .filter(b => !b.isPrevious && !b.quotaExhausted);
-  }, [innings, inningsList, cup, fieldingTeam]);
+  }, [innings, inningsList, cup, matchOvers, fieldingTeam]);
 
   useEffect(() => {
     if (!match || pendingCount > 0) return;
@@ -316,7 +318,7 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
           current,
           event,
           {
-            overs: cup.overs,
+            overs: matchOvers,
             size: cup.size,
           },
           players,
@@ -335,7 +337,7 @@ export function useLiveScoringScreen({ route, navigation }: Props) {
       flushQueue();
       return optimistic;
     },
-    [match, matchId, cup, players, queryClient, flushQueue],
+    [match, matchId, cup, matchOvers, players, queryClient, flushQueue],
   );
 
   const handleRun = useCallback(

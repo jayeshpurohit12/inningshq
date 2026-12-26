@@ -15,13 +15,18 @@ import {
 import * as Yup from 'yup';
 import { CreatorCupsApi } from '../../../apis/creator/cups';
 import PrimaryButton from '../../../components/common/primary-button';
-import SelectModal, {
-  type SelectOption,
-} from '../../../components/common/select-modal';
+import SelectModal from '../../../components/common/select-modal';
 import TeamCrest from '../../../components/common/team-crest';
 import PlayerPickerRow from '../../../components/creator/player-picker-row';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
+import {
+  BALL_OPTIONS,
+  MAX_SQUAD_SIZE,
+  OVERS_OPTIONS,
+  POINTS_OPTIONS,
+  SIZE_OPTIONS,
+} from '../../../constants/Tournament';
 import { QueryKeys } from '../../../hooks/useTournamentQueries';
 import { addCreatedCupToMe } from '../../../utils/queryCache';
 import type { BallType } from '../../../types/api';
@@ -36,22 +41,6 @@ import styles from './styles';
 import type { Props } from './interfaces';
 import routes from '../../../routes';
 
-const OVERS_OPTIONS: SelectOption<number>[] = [
-  1, 2, 5, 6, 8, 10, 12, 15, 20,
-].map(n => ({ label: `${n} overs`, value: n }));
-const SIZE_OPTIONS: SelectOption<number>[] = [
-  2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
-].map(n => ({ label: `${n} players / team`, value: n }));
-const BALL_OPTIONS: SelectOption<BallType>[] = [
-  { label: 'Tennis Ball', value: 'tennis' },
-  { label: 'Leather Ball', value: 'leather' },
-];
-const POINTS_OPTIONS: SelectOption<number>[] = [
-  { label: '2 pts', value: 2 },
-  { label: '3 pts', value: 3 },
-  { label: '4 pts', value: 4 },
-];
-
 const schema = Yup.object({
   name: Yup.string()
     .trim()
@@ -64,7 +53,7 @@ const schema = Yup.object({
     .max(100, 'Venue must be 100 characters or fewer')
     .required('Required'),
   overs: Yup.number().integer().min(1).max(50).required(),
-  size: Yup.number().integer().min(2).max(11).required(),
+  size: Yup.number().integer().min(2).max(MAX_SQUAD_SIZE).required(),
   ballType: Yup.mixed<BallType>().oneOf(['tennis', 'leather']).required(),
   pointsPerWin: Yup.number().integer().min(1).max(10).required(),
 });

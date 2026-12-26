@@ -516,7 +516,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                   strokeWidth={2.4}
                 />
                 <Text style={styles.lockNoticeText}>
-                  Fixtures are scheduled. You can edit the team name, crest, or
+                  A match has started. You can edit the team name, crest, or
                   any player’s name/number below — squad size can’t change.
                 </Text>
               </View>

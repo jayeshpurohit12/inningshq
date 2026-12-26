@@ -120,6 +120,27 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: scale(6),
   },
+  editChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(4),
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2),
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.limeAlpha40,
+    backgroundColor: Colors.whiteAlpha08,
+  },
+  editChipPressed: {
+    opacity: 0.75,
+  },
+  editChipText: {
+    fontSize: scale(9.5),
+    fontWeight: '800',
+    color: Colors.lime,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',

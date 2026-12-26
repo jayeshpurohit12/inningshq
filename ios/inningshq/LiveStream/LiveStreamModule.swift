@@ -109,6 +109,14 @@ final class LiveStreamModule: RCTEventEmitter {
     resolve(LiveStreamEngine.shared.toggleMute())
   }
 
+  @objc func setPaused(
+    _ paused: Bool,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
+    rejecter reject: @escaping RCTPromiseRejectBlock
+  ) {
+    resolve(LiveStreamEngine.shared.setPaused(paused))
+  }
+
   @objc func toggleOverlay(
     _ visible: Bool,
     resolver resolve: @escaping RCTPromiseResolveBlock,

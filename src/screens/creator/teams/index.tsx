@@ -30,6 +30,7 @@ import StatusPill from '../../../components/common/status-pill';
 import TeamCrest from '../../../components/common/team-crest';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
+import { hasTournamentStarted } from '../../../constants/Tournament';
 import {
   useCupDetailsQuery,
   useMeQuery,
@@ -246,7 +247,7 @@ export const CreatorTeamsScreen: React.FC = () => {
     return map;
   }, [cup?.players]);
 
-  const locked = (cup?.fixtures.length ?? 0) > 0;
+  const locked = hasTournamentStarted(cup?.fixtures);
 
   const headerPadding = useMemo(
     () => ({

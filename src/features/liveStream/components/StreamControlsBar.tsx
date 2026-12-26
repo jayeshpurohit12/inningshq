@@ -12,6 +12,8 @@ import {
   Mic,
   MicOff,
   Moon,
+  Pause,
+  Play,
   Radio,
   RefreshCw,
   Square,
@@ -60,9 +62,12 @@ const RailIconButton = memo(
 );
 
 interface StreamControlsBarProps {
+  isLive: boolean;
+  isPaused: boolean;
   isMuted: boolean;
   overlayVisible: boolean;
   isDimmed: boolean;
+  onTogglePause: () => void;
   onToggleMute: () => void;
   onSwitchCamera: () => void;
   onToggleOverlay: () => void;
@@ -77,9 +82,12 @@ interface StreamControlsBarProps {
  */
 export const StreamControlsBar = memo(
   ({
+    isLive,
+    isPaused,
     isMuted,
     overlayVisible,
     isDimmed,
+    onTogglePause,
     onToggleMute,
     onSwitchCamera,
     onToggleOverlay,
@@ -87,6 +95,24 @@ export const StreamControlsBar = memo(
     onToggleDimLock,
   }: StreamControlsBarProps) => (
     <View style={styles.rail}>
+      {isLive ? (
+        <RailIconButton
+          label={isPaused ? 'Resume' : 'Pause'}
+          active={isPaused}
+          onPress={onTogglePause}
+        >
+          {isPaused ? (
+            <Play
+              size={scale(15)}
+              color={Colors.lime}
+              fill={Colors.lime}
+            />
+          ) : (
+            <Pause size={scale(15)} color={Colors.textInverse} />
+          )}
+        </RailIconButton>
+      ) : null}
+
       <RailIconButton
         label={isMuted ? 'Unmute' : 'Mute'}
         danger={isMuted}

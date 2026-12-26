@@ -45,6 +45,7 @@ export interface CustomPlayoffPairing {
   time?: string;
   venue?: string;
   video?: string;
+  overs?: number;
 }
 
 export interface OwnerTeamDetail extends Team {

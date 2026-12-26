@@ -11,6 +11,7 @@ import TossScreen from '../src/screens/creator/toss';
 jest.mock('../src/apis/creator/matches', () => ({
   CreatorMatchesApi: {
     recordEvent: jest.fn(),
+    updateMetadata: jest.fn(),
   },
 }));
 
@@ -28,7 +29,7 @@ const mockCup = {
   name: 'Marina Cup',
   venue: 'Marine Lines Ground',
   logo: null,
-  size: 4,
+  size: 2,
   overs: 10,
   format: 'top4' as const,
   status: 'published' as const,
@@ -218,6 +219,88 @@ describe('TossScreen', () => {
     expect(navigation.replace).toHaveBeenCalledWith('OpeningPlayers', {
       matchId: 99,
       cupId: 1,
+    });
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+
+    const mockedUpdateMetadata =
+    CreatorMatchesApi.updateMetadata as jest.MockedFunction<
+      typeof CreatorMatchesApi.updateMetadata
+    >;
+
+  it('blocks confirming toss when a team does not match the tournament squad size', async () => {
+    mockedUseCup.mockReturnValue({
+      data: {
+        ...mockCup,
+        size: 12,
+      },
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+    } as any);
+
+    const navigation = createNavigation();
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      renderer = renderToss(navigation);
+    });
+
+    const json = JSON.stringify(renderer.toJSON());
+    expect(json).toContain('Squad needs players');
+    expect(json).toContain('Add 10 more to start.');
+
+    const cta = renderer.root.find(
+      node => node.props.title === 'Confirm Toss',
+    );
+    expect(cta.props.disabled).toBe(true);
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+
+  it('lets creator change overs on a Semi-Final or Final before toss', async () => {
+    const semiMatch = {...baseMatch, stage: 'semi' as const, overs: null};
+    mockedUseMatch.mockReturnValue({
+      data: semiMatch,
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+    } as any);
+    mockedUpdateMetadata.mockResolvedValueOnce({
+      ...semiMatch,
+      revision: 1,
+      overs: 15,
+    });
+
+    const navigation = createNavigation();
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      renderer = renderToss(navigation);
+    });
+
+    const oversBtn = renderer.root.find(
+      node => node.props.accessibilityLabel === 'Change match overs',
+    );
+    await ReactTestRenderer.act(async () => {
+      oversBtn.props.onPress();
+    });
+
+    const modal = renderer.root.find(
+      node => node.props.title === 'Semi-Final overs per innings',
+    );
+    await ReactTestRenderer.act(async () => {
+      await modal.props.onSelect(15);
+    });
+
+    expect(mockedUpdateMetadata).toHaveBeenCalledWith(99, {
+      revision: 0,
+      overs: 15,
     });
 
     await ReactTestRenderer.act(async () => {

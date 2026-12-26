@@ -25,6 +25,7 @@ import BracketPreview from '../../../components/common/bracket-preview';
 import PrimaryButton from '../../../components/common/primary-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
+import { hasTournamentStarted } from '../../../constants/Tournament';
 import { useCupDetailsQuery } from '../../../hooks/useTournamentQueries';
 import type { PlayoffFormat } from '../../../types/api';
 import { getErrorMessage } from '../../../utils/error';
@@ -132,7 +133,7 @@ export const PlayoffFormatScreen: React.FC<Props> = ({ route, navigation }) => {
     if (cup?.format) setSelected(cup.format);
   }, [cup?.format]);
 
-  const locked = (cup?.fixtures.length ?? 0) > 0;
+  const locked = hasTournamentStarted(cup?.fixtures);
   const activeOption = useMemo(
     () => OPTIONS.find(o => o.format === selected) ?? OPTIONS[0],
     [selected],
