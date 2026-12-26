@@ -31,6 +31,8 @@ final class LiveStreamEngine {
 
   private var telemetryTimer: Timer?
   private var snapshotTimer: Timer?
+  private var orientationObserver: NSObjectProtocol?
+  private var isStreaming = false
   private var releasing = false
   private var isMuted = false
   private var overlayVisible = true
@@ -81,11 +83,13 @@ final class LiveStreamEngine {
     guard let webView = overlayWrapper?.webView else { return }
     // WKWebView MUST be mounted in the live view hierarchy so preview shows
     // the scoreboard AND takeSnapshot() captures real rendered pixels.
-    webView.removeFromSuperview()
-    webView.frame = container.bounds
-    webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    webView.isUserInteractionEnabled = false
-    container.addSubview(webView)
+    if webView.superview !== container {
+      webView.removeFromSuperview()
+      webView.frame = container.bounds
+      webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      webView.isUserInteractionEnabled = false
+      container.addSubview(webView)
+    }
     container.bringSubviewToFront(webView)
   }
 
@@ -204,6 +208,7 @@ final class LiveStreamEngine {
           LogRedactor.debug("Connecting RTMPS to \(ingestUrl)/****")
           _ = try await conn.connect(ingestUrl)
           _ = try await stream.publish(streamKey)
+          self.isStreaming = true
           self.emitState("live")
         } catch {
           LogRedactor.error("RTMPS start failed: \(error.localizedDescription)")
@@ -230,6 +235,7 @@ final class LiveStreamEngine {
   }
 
   private func stopStreamInternal() {
+    isStreaming = false
     #if canImport(HaishinKit)
     let stream = rtmpStream
     let conn = rtmpConnection
@@ -363,9 +369,13 @@ final class LiveStreamEngine {
       self.overlayWrapper?.destroy(clearCache: shouldClear)
       self.overlayWrapper = nil
 
-      // 5. Stop thermal observer & restore screen brightness
+      // 5. Stop thermal & orientation observers, restore screen brightness
       self.thermalMonitor?.stop()
       self.thermalMonitor = nil
+      if let obs = self.orientationObserver {
+        NotificationCenter.default.removeObserver(obs)
+        self.orientationObserver = nil
+      }
       if let prev = self.previousBrightness {
         UIScreen.main.brightness = prev
         self.previousBrightness = nil
@@ -393,7 +403,10 @@ final class LiveStreamEngine {
     let preview = MTHKView(frame: previewContainer?.bounds ?? .zero)
     preview.videoGravity = .resizeAspectFill
     preview.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    previewContainer?.addSubview(preview)
+    if let container = previewContainer {
+      container.addSubview(preview)
+      attachOverlayToPreview(container)
+    }
 
     let fx = HaishinKitScoreboardEffect(backing: overlayEffect)
     self.mixer = newMixer
@@ -402,7 +415,9 @@ final class LiveStreamEngine {
     self.hkView = preview
     self.effectNode = fx
 
+    let initialOrientation = currentVideoOrientation()
     self.pipelineReadyTask = Task {
+      await newMixer.setVideoOrientation(initialOrientation)
       await newMixer.addOutput(stream)
       await newMixer.addOutput(preview)
       if let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) {
@@ -412,16 +427,47 @@ final class LiveStreamEngine {
         try? await newMixer.attachAudio(mic, track: 0)
       }
     }
+    startOrientationObserver()
     Task { @ScreenActor in
       _ = newMixer.screen.registerVideoEffect(fx)
+    }
+  }
+
+  private func currentVideoOrientation() -> AVCaptureVideoOrientation {
+    let sceneOrientation = (previewContainer?.window?.windowScene
+      ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)?.interfaceOrientation
+    if let sceneOrientation, let mapped = DeviceUtil.videoOrientation(by: sceneOrientation),
+       mapped == .landscapeLeft || mapped == .landscapeRight {
+      return mapped
+    }
+    return .landscapeRight
+  }
+
+  private func startOrientationObserver() {
+    guard orientationObserver == nil else { return }
+    orientationObserver = NotificationCenter.default.addObserver(
+      forName: UIDevice.orientationDidChangeNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      guard let self, let activeMixer = self.mixer else { return }
+      let next = self.currentVideoOrientation()
+      Task {
+        await activeMixer.setVideoOrientation(next)
+      }
     }
   }
   #endif
 
   private func setupOverlay(overlayUrl: String, allowedOrigin: String, size: CGSize) {
     overlayWrapper?.destroy(clearCache: false)
-    let size = previewContainer?.bounds.size
-    let validSize = (size != nil && size!.width > 0 && size!.height > 0) ? size! : CGSize(width: width, height: height)
+    let containerSize = previewContainer?.bounds.size
+    let validSize: CGSize
+    if let containerSize, containerSize.width > 0, containerSize.height > 0 {
+      validSize = containerSize
+    } else {
+      validSize = size
+    }
     overlayWrapper = SandboxedOverlayWebView(
       overlayUrl: overlayUrl,
       allowedOrigin: allowedOrigin,
@@ -507,6 +553,32 @@ final class LiveStreamEngine {
   }
 
   private func emitTelemetry() {
+    #if canImport(HaishinKit)
+    if isStreaming, let stream = rtmpStream {
+      Task { [weak self] in
+        let measuredBps = await stream.info.currentBytesPerSecond * 8
+        let fps = Int(await stream.currentFPS)
+        DispatchQueue.main.async { [weak self] in
+          guard let self else { return }
+          if measuredBps > 0 {
+            self.currentBitrateBps = measuredBps
+            if let health = self.abrController?.onMeasuredBitrate(measuredBps) {
+              self.currentNetworkHealth = health
+            }
+          }
+          if fps > 0 {
+            self.currentFps = fps
+          }
+          self.sendTelemetryEvent()
+        }
+      }
+      return
+    }
+    #endif
+    sendTelemetryEvent()
+  }
+
+  private func sendTelemetryEvent() {
     eventHandler?("InningsHQLiveStreamTelemetry", [
       "bitrateBps": currentBitrateBps,
       "targetBitrateBps": abrController?.currentTargetBps ?? currentBitrateBps,

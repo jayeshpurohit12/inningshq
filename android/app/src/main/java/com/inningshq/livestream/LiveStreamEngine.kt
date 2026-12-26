@@ -1,6 +1,7 @@
 package com.inningshq.livestream
 
 import android.content.Context
+import android.media.MediaFormat
 import android.os.Handler
 import android.os.Looper
 import android.view.SurfaceHolder
@@ -10,6 +11,7 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.WritableMap
+import com.inningshq.BuildConfig
 import com.pedro.common.ConnectChecker
 import com.pedro.encoder.input.gl.render.filters.NoFilterRender
 import com.pedro.encoder.input.gl.render.filters.ViewFilterRender
@@ -73,6 +75,9 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   private var pendingOverlayUrl: String? = null
   private var pendingAllowedOrigin: String? = null
   private var clearCacheOnStop = true
+  private var glStartRequestedFor: OpenGlView? = null
+  private var pendingGlAction: Runnable? = null
+  private var pendingStartStreamOnSurface: (() -> Unit)? = null
 
   private val telemetryRunnable = object : Runnable {
     override fun run() {
@@ -101,6 +106,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
         )
       }
       attachOverlayToPreview(container)
+      container.requestLayout()
     }
   }
 
@@ -145,8 +151,19 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
       startThermalMonitor(context.applicationContext)
 
       val camera = rtmpCamera
-      if (camera != null && !camera.isOnPreview && openGlView?.holder?.surface?.isValid == true) {
-        camera.startPreview(CameraHelper.Facing.BACK, width, height)
+      if (camera != null && !camera.isOnPreview) {
+        val glView = openGlView
+        if (glView != null && glView.holder.surface.isValid) {
+          runWhenGlReady(glView, onReady = {
+            try {
+              if (!camera.isOnPreview) {
+                camera.startPreview(CameraHelper.Facing.BACK, width, height)
+              }
+            } catch (err: Exception) {
+              LogRedactor.e("Failed to start camera preview", err)
+            }
+          })
+        }
       }
       emitState("previewing")
       startTelemetryLoop()
@@ -157,7 +174,8 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     if (rtmpCamera != null && openGlView != null) return
 
     val glView = OpenGlView(context).apply {
-      setAspectRatioMode(AspectRatioMode.Adjust)
+      // Fill full preview width & height edge-to-edge (matches iOS resizeAspectFill).
+      setAspectRatioMode(AspectRatioMode.Fill)
       holder.addCallback(this@LiveStreamEngine)
     }
     openGlView = glView
@@ -171,11 +189,23 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
           FrameLayout.LayoutParams.MATCH_PARENT,
         ),
       )
+      attachOverlayToPreview(container)
+      container.requestLayout()
     }
 
     rtmpCamera = RtmpCamera2(glView, this).apply {
-      // Force hardware MediaCodec H.264 + AAC; never fall back to CPU encoding.
-      forceCodecType(CodecUtil.CodecType.HARDWARE, CodecUtil.CodecType.HARDWARE)
+      // Strictly enforce hardware H.264 on physical devices for thermal safety.
+      // Allow software fallback ONLY in debug builds when no hardware encoder
+      // exists (e.g. Android emulator with c2.android.avc.encoder).
+      val hasHardwareAvc = CodecUtil.getAllHardwareEncoders(MediaFormat.MIMETYPE_VIDEO_AVC, true).isNotEmpty()
+      val videoCodecType = if (hasHardwareAvc || !BuildConfig.DEBUG) {
+        CodecUtil.CodecType.HARDWARE
+      } else {
+        LogRedactor.w("No hardware H.264 encoder found; using software encoder for debug/emulator testing.")
+        CodecUtil.CodecType.FIRST_COMPATIBLE_FOUND
+      }
+      // Most Android devices ship AAC encoding as software (c2.android.aac.encoder).
+      forceCodecType(videoCodecType, CodecUtil.CodecType.FIRST_COMPATIBLE_FOUND)
     }
   }
 
@@ -271,28 +301,67 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
       startThermalMonitor(context.applicationContext)
 
       val camera = rtmpCamera ?: return@post
+      val glView = openGlView ?: return@post
       if (!camera.isStreaming) {
-        val rotation = CameraHelper.getCameraOrientation(context)
-        val videoPrepared = camera.prepareVideo(
-          width,
-          height,
-          fps,
-          videoBitrateBps,
-          keyframeIntervalSec,
-          rotation,
-        )
-        val audioPrepared = camera.prepareAudio(audioBitrateBps, audioSampleRateHz, true)
-        if (!videoPrepared || !audioPrepared) {
-          emitError("ENCODER_INIT_FAILED", "Hardware H.264/AAC encoder could not be initialized.", fatal = true)
-          return@post
+        emitState("connecting")
+        val beginBroadcast: () -> Unit = {
+          val activeCam = rtmpCamera
+          val activeGl = openGlView
+          if (activeCam != null && activeGl != null && !activeCam.isStreaming) {
+            runWhenGlReady(
+              glView = activeGl,
+              onReady = {
+                if (activeCam.isStreaming) return@runWhenGlReady
+                val rotation = CameraHelper.getCameraOrientation(context)
+                val videoPrepared = activeCam.prepareVideo(
+                  width,
+                  height,
+                  fps,
+                  videoBitrateBps,
+                  keyframeIntervalSec,
+                  rotation,
+                )
+                val audioPrepared = activeCam.prepareAudio(audioBitrateBps, audioSampleRateHz, true)
+                if (!videoPrepared || !audioPrepared) {
+                  val reason = when {
+                    !videoPrepared && !audioPrepared -> "Hardware H.264 video and AAC audio encoders could not be initialized."
+                    !videoPrepared -> "Hardware H.264 video encoder could not be initialized on this device."
+                    else -> "AAC audio encoder could not be initialized on this device."
+                  }
+                  LogRedactor.e("Encoder init failed (video=$videoPrepared, audio=$audioPrepared)")
+                  emitError("ENCODER_INIT_FAILED", reason, fatal = true)
+                  return@runWhenGlReady
+                }
+
+                try {
+                  LiveStreamService.start(context.applicationContext)
+                  val endpoint = "${ingestUrl.trimEnd('/')}/$streamKey"
+                  LogRedactor.d("Starting RTMPS stream to ${ingestUrl.trimEnd('/')}/****")
+                  activeCam.startStream(endpoint)
+                  startTelemetryLoop()
+                } catch (err: Exception) {
+                  LogRedactor.e("Failed to start RTMPS stream", err)
+                  LiveStreamService.stop(context.applicationContext)
+                  emitError("STREAM_START_FAILED", err.message ?: "Failed to start broadcast.", fatal = false)
+                  emitState("error", err.message ?: "Failed to start broadcast.")
+                }
+              },
+              onTimeout = {
+                emitError("SURFACE_TIMEOUT", "Camera surface did not initialize in time. Please try again.", fatal = false)
+                emitState("previewing")
+              },
+            )
+          }
         }
 
-        LiveStreamService.start(context.applicationContext)
-        emitState("connecting")
-        val endpoint = "${ingestUrl.trimEnd('/')}/$streamKey"
-        LogRedactor.d("Starting RTMPS stream to ${ingestUrl.trimEnd('/')}/****")
-        camera.startStream(endpoint)
-        startTelemetryLoop()
+        if (glView.holder.surface.isValid) {
+          beginBroadcast()
+        } else {
+          // Defer until SurfaceHolder.Callback.surfaceCreated fires so OpenGlView
+          // can initialize its EGL SurfaceTexture before prepareGlView() reads it.
+          pendingStartStreamOnSurface = beginBroadcast
+          previewContainerRef?.get()?.requestLayout()
+        }
       }
     }
   }
@@ -312,6 +381,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   }
 
   private fun stopStreamInternal() {
+    clearPendingGlCallbacks()
     val camera = rtmpCamera
     if (camera?.isStreaming == true) {
       try {
@@ -428,6 +498,8 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
         appContext?.let { LiveStreamService.stop(it) }
 
         // 6. Stop telemetry handler callbacks
+        clearPendingGlCallbacks()
+        glStartRequestedFor = null
         mainHandler.removeCallbacks(telemetryRunnable)
         bitrateAdapter = null
         LogRedactor.setActiveSecret(null)
@@ -556,11 +628,81 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     LogRedactor.d("RTMPS auth succeeded")
   }
 
+  private fun isGlSurfaceTextureReady(glView: OpenGlView): Boolean =
+    try {
+      glView.surfaceTexture != null
+    } catch (_: Throwable) {
+      false
+    }
+
+  private fun clearPendingGlCallbacks() {
+    pendingGlAction?.let { mainHandler.removeCallbacks(it) }
+    pendingGlAction = null
+    pendingStartStreamOnSurface = null
+  }
+
+  /**
+   * Starts OpenGlView's GL thread once the SurfaceHolder is valid and waits
+   * briefly (non-blocking) until `MainRender.getSurfaceTexture()` is non-null.
+   * Avoids RootEncoder 2.8.x NPE in Camera2Base.prepareGlView().
+   */
+  private fun runWhenGlReady(
+    glView: OpenGlView,
+    onReady: () -> Unit,
+    onTimeout: (() -> Unit)? = null,
+    attemptsLeft: Int = 50,
+  ) {
+    if (!glView.isRunning && glStartRequestedFor !== glView) {
+      glStartRequestedFor = glView
+      try {
+        glView.start()
+      } catch (err: Exception) {
+        LogRedactor.e("Failed to start OpenGlView", err)
+      }
+    }
+
+    if (isGlSurfaceTextureReady(glView)) {
+      pendingGlAction = null
+      onReady()
+      return
+    }
+
+    if (attemptsLeft <= 0) {
+      pendingGlAction = null
+      LogRedactor.e("Timed out waiting for OpenGlView SurfaceTexture")
+      onTimeout?.invoke()
+      return
+    }
+
+    pendingGlAction?.let { mainHandler.removeCallbacks(it) }
+    val next = Runnable {
+      if (openGlView !== glView) return@Runnable
+      runWhenGlReady(glView, onReady, onTimeout, attemptsLeft - 1)
+    }
+    pendingGlAction = next
+    mainHandler.postDelayed(next, GL_READY_POLL_MS)
+  }
+
   // --- SurfaceHolder.Callback ---
   override fun surfaceCreated(holder: SurfaceHolder) {
+    val glView = openGlView ?: return
+    val pendingStart = pendingStartStreamOnSurface
+    if (pendingStart != null) {
+      pendingStartStreamOnSurface = null
+      mainHandler.post { pendingStart() }
+      return
+    }
     val camera = rtmpCamera ?: return
     if (!camera.isOnPreview) {
-      camera.startPreview(CameraHelper.Facing.BACK, currentWidth, currentHeight)
+      runWhenGlReady(glView, onReady = {
+        try {
+          if (!camera.isOnPreview) {
+            camera.startPreview(CameraHelper.Facing.BACK, currentWidth, currentHeight)
+          }
+        } catch (err: Exception) {
+          LogRedactor.e("Failed to start camera preview on surfaceCreated", err)
+        }
+      })
     }
   }
 
@@ -569,12 +711,15 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   }
 
   override fun surfaceDestroyed(holder: SurfaceHolder) {
+    clearPendingGlCallbacks()
+    glStartRequestedFor = null
     val camera = rtmpCamera ?: return
     if (camera.isOnPreview && !camera.isStreaming) {
       camera.stopPreview()
     }
   }
 
+  private const val GL_READY_POLL_MS = 40L
   private const val TELEMETRY_INTERVAL_MS = 2_000L
   const val EVENT_STATE_CHANGE = "InningsHQLiveStreamStateChange"
   const val EVENT_TELEMETRY = "InningsHQLiveStreamTelemetry"

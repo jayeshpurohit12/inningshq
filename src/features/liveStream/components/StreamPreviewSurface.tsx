@@ -136,10 +136,8 @@ const GUIDE_THICK = 2;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    aspectRatio: 16 / 9,
-    maxHeight: '100%',
-    maxWidth: '100%',
-    alignSelf: 'center',
+    width: '100%',
+    height: '100%',
     backgroundColor: Colors.black,
     overflow: 'hidden',
   },

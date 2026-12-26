@@ -43,7 +43,9 @@ final class ScoreboardOverlayEffect: @unchecked Sendable {
     let extent = frame.extent
     let scaleX = extent.width / max(1, overlay.extent.width)
     let scaleY = extent.height / max(1, overlay.extent.height)
-    let scaled = overlay.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+    let transform = CGAffineTransform(translationX: extent.origin.x, y: extent.origin.y)
+      .scaledBy(x: scaleX, y: scaleY)
+    let scaled = overlay.transformed(by: transform)
     return scaled.composited(over: frame).cropped(to: extent)
   }
 }

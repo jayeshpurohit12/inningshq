@@ -22,4 +22,11 @@ final class LiveStreamPreviewContainerView: UIView {
       LiveStreamEngine.shared.detachPreviewContainer(self)
     }
   }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    for subview in subviews {
+      subview.frame = bounds
+    }
+  }
 }
