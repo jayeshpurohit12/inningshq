@@ -16,6 +16,29 @@ interface RequestOptions {
 }
 
 const EXPIRY_BUFFER_MS = 30_000;
+const REFRESH_TIMEOUT_MS = 20_000;
+const REFRESH_ID_PATTERN = /^[a-f0-9]{32}$/;
+
+function createRefreshId(): string {
+  const bytes = new Uint8Array(16);
+  const cryptoObj = (globalThis as { crypto?: { getRandomValues?: (arr: Uint8Array) => Uint8Array } }).crypto;
+  if (typeof cryptoObj?.getRandomValues === 'function') {
+    cryptoObj.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getOrCreateRefreshId(): string {
+  const existing = AppStorage.getPendingRefreshId();
+  if (existing && REFRESH_ID_PATTERN.test(existing)) return existing;
+  const next = createRefreshId();
+  AppStorage.setPendingRefreshId(next);
+  return next;
+}
 
 let onUnauthorized: (() => void) | null = null;
 export function setUnauthorizedHandler(handler: (() => void) | null) {
@@ -30,14 +53,15 @@ export async function refreshAuthToken(): Promise<string | null> {
   refreshPromise = (async () => {
     const refreshToken = AppStorage.getRefreshToken();
     if (!refreshToken || !Config.apiBaseUrl) {
-      onUnauthorized?.();
+      if (!refreshToken) onUnauthorized?.();
       return null;
     }
 
+    const refreshId = getOrCreateRefreshId();
     const controller = new AbortController();
     const timeout = setTimeout(
       () => controller.abort(),
-      Config.requestTimeoutMs,
+      Math.max(Config.requestTimeoutMs, REFRESH_TIMEOUT_MS),
     );
     let shouldLogout = false;
     try {
@@ -46,21 +70,30 @@ export async function refreshAuthToken(): Promise<string | null> {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
+          'X-Refresh-Id': refreshId,
         },
         body: JSON.stringify({ refreshToken }),
         signal: controller.signal as any,
       });
 
       if (!res.ok) {
-        shouldLogout =
-          res.status === 400 || res.status === 401 || res.status === 403;
+        // Only an explicit 401 from /v1/auth/refresh means the refresh token
+        // was rejected/expired/revoked. 400/403/429/5xx can come from proxies,
+        // WAFs, or rate limiters and must NOT wipe a valid 30-day session.
+        shouldLogout = res.status === 401;
         throw new ApiError('Session expired', res.status);
       }
 
       const json = (await res.json()) as Partial<StoredSession>;
       if (!json.token || !json.refreshToken || !json.expiresIn) {
-        shouldLogout = true;
-        throw new ApiError('Invalid refresh response', 401);
+        // Treat malformed/truncated 200 payload as transient (do not wipe session).
+        throw new ApiError('Invalid refresh response', 502);
+      }
+
+      // Guard against overwriting a newer session if the user re-authenticated
+      // while this refresh request was still in flight.
+      if (AppStorage.getRefreshToken() !== refreshToken) {
+        return AppStorage.getToken();
       }
 
       AppStorage.setSession({
@@ -70,9 +103,11 @@ export async function refreshAuthToken(): Promise<string | null> {
       });
       return json.token;
     } catch {
-      // Only clear session when the server explicitly rejects the refresh token.
-      // Transient network errors, timeouts, and 5xx outages preserve the session.
-      if (shouldLogout) onUnauthorized?.();
+      // Only clear session when the server explicitly rejects the current
+      // refresh token with 401. Never clear a newer session from a stale request.
+      if (shouldLogout && AppStorage.getRefreshToken() === refreshToken) {
+        onUnauthorized?.();
+      }
       return null;
     } finally {
       clearTimeout(timeout);
@@ -150,6 +185,12 @@ export async function apiRequest<T>(
       throw new ApiError('Request cancelled', 0);
     }
     if (!token && hadToken && !options._retry) {
+      if (AppStorage.getToken() && AppStorage.getRefreshToken()) {
+        throw new ApiError(
+          'Unable to refresh session right now. Please try again.',
+          503,
+        );
+      }
       throw new ApiError('Session expired', 401);
     }
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -160,8 +201,8 @@ export async function apiRequest<T>(
     body === undefined
       ? undefined
       : isFormData
-      ? (body as any)
-      : JSON.stringify(body);
+        ? (body as any)
+        : JSON.stringify(body);
 
   let attempt = 0;
 

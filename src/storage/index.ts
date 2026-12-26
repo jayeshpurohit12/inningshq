@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   ACCESS_TOKEN: 'accessToken',
   REFRESH_TOKEN: 'refreshToken',
   ACCESS_TOKEN_EXPIRY: 'ttlExpiry',
+  PENDING_REFRESH_ID: 'pendingRefreshId',
   USER_PHONE_NUMBER: 'userPhoneNumber',
   USER_ROLES: 'userRoles',
   APP_MODE: 'appMode',
@@ -35,6 +36,11 @@ export const AppStorage = {
   getToken: () => storage.getString(STORAGE_KEYS.ACCESS_TOKEN) ?? null,
   getRefreshToken: () => storage.getString(STORAGE_KEYS.REFRESH_TOKEN) ?? null,
   getExpiresAt: () => storage.getNumber(STORAGE_KEYS.ACCESS_TOKEN_EXPIRY) ?? 0,
+  getPendingRefreshId: () =>
+    storage.getString(STORAGE_KEYS.PENDING_REFRESH_ID) ?? null,
+  setPendingRefreshId: (id: string) =>
+    storage.set(STORAGE_KEYS.PENDING_REFRESH_ID, id),
+  clearPendingRefreshId: () => storage.remove(STORAGE_KEYS.PENDING_REFRESH_ID),
   setSession: ({ token, refreshToken, expiresIn }: StoredSession) => {
     storage.set(STORAGE_KEYS.ACCESS_TOKEN, token);
     storage.set(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
@@ -42,6 +48,7 @@ export const AppStorage = {
       STORAGE_KEYS.ACCESS_TOKEN_EXPIRY,
       Date.now() + expiresIn * 1000,
     );
+    storage.remove(STORAGE_KEYS.PENDING_REFRESH_ID);
   },
 
   getPhone: () => storage.getString(STORAGE_KEYS.USER_PHONE_NUMBER) ?? null,
@@ -75,6 +82,7 @@ export const AppStorage = {
     storage.remove(STORAGE_KEYS.ACCESS_TOKEN);
     storage.remove(STORAGE_KEYS.REFRESH_TOKEN);
     storage.remove(STORAGE_KEYS.ACCESS_TOKEN_EXPIRY);
+    storage.remove(STORAGE_KEYS.PENDING_REFRESH_ID);
     storage.remove(STORAGE_KEYS.USER_PHONE_NUMBER);
     storage.remove(STORAGE_KEYS.USER_ROLES);
     storage.remove(STORAGE_KEYS.APP_MODE);

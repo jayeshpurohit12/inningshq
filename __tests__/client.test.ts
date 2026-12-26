@@ -1,5 +1,9 @@
 import { fetch as nitroFetch } from 'react-native-nitro-fetch';
-import { apiRequest, setUnauthorizedHandler } from '../src/apis/common/client';
+import {
+  apiRequest,
+  refreshAuthToken,
+  setUnauthorizedHandler,
+} from '../src/apis/common/client';
 import { AppStorage } from '../src/storage';
 
 const mockFetch = nitroFetch as jest.MockedFunction<typeof nitroFetch>;
@@ -188,22 +192,120 @@ describe('nitro-fetch client & rotating refresh token flow', () => {
     expect(AppStorage.getRefreshToken()).toBe('valid_refresh');
   });
 
-  it('triggers sign-out when refresh returns 403 or invalid payload', async () => {
+  it('preserves session when refresh returns 400, 403, or malformed 200 payload', async () => {
     const onLogout = jest.fn();
     setUnauthorizedHandler(onLogout);
     AppStorage.setSession({
       token: 'expired',
-      refreshToken: 'revoked_refresh',
+      refreshToken: 'valid_refresh',
       expiresIn: -10,
     });
 
+    mockFetch.mockResolvedValueOnce(mockRes(400, { error: 'Bad request' }));
+    await expect(apiRequest('/v1/me')).rejects.toThrow();
+    expect(onLogout).not.toHaveBeenCalled();
+
     mockFetch.mockResolvedValueOnce(mockRes(403, { error: 'Forbidden' }));
     await expect(apiRequest('/v1/me')).rejects.toThrow();
-    expect(onLogout).toHaveBeenCalledTimes(1);
+    expect(onLogout).not.toHaveBeenCalled();
 
     mockFetch.mockResolvedValueOnce(mockRes(200, { token: 'incomplete' }));
     await expect(apiRequest('/v1/me')).rejects.toThrow();
-    expect(onLogout).toHaveBeenCalledTimes(2);
+    expect(onLogout).not.toHaveBeenCalled();
+    expect(AppStorage.getRefreshToken()).toBe('valid_refresh');
+  });
+
+  it('reuses the same X-Refresh-Id across transient failures and clears it after success', async () => {
+    const onLogout = jest.fn();
+    setUnauthorizedHandler(onLogout);
+    AppStorage.setSession({
+      token: 'old_access',
+      refreshToken: 'old_refresh',
+      expiresIn: -10,
+    });
+
+    const sentIds: string[] = [];
+    let attempt = 0;
+    mockFetch.mockImplementation(async (url: any, opts: any) => {
+      if (String(url).endsWith('/v1/auth/refresh')) {
+        attempt++;
+        sentIds.push(opts?.headers?.['X-Refresh-Id']);
+        if (attempt === 1) {
+          const err = new Error('Timed out');
+          err.name = 'AbortError';
+          throw err;
+        }
+        return mockRes(200, {
+          token: 'new_access',
+          refreshToken: 'new_refresh',
+          expiresIn: 900,
+        });
+      }
+      return mockRes(200, { ok: true });
+    });
+
+    await expect(apiRequest('/v1/me')).rejects.toThrow();
+    expect(onLogout).not.toHaveBeenCalled();
+    const res = await apiRequest<{ ok: boolean }>('/v1/me');
+    expect(res).toEqual({ ok: true });
+    expect(sentIds).toHaveLength(2);
+    expect(sentIds[0]).toMatch(/^[a-f0-9]{32}$/);
+    expect(sentIds[1]).toBe(sentIds[0]);
+    expect(AppStorage.getPendingRefreshId()).toBeNull();
+    expect(AppStorage.getRefreshToken()).toBe('new_refresh');
+  });
+
+  it('does not clear or overwrite a new session when a stale refresh finishes late', async () => {
+    const onLogout = jest.fn();
+    setUnauthorizedHandler(onLogout);
+
+    // Case 1: stale 401 must not log out the newer session
+    AppStorage.setSession({
+      token: 'old_access',
+      refreshToken: 'old_refresh',
+      expiresIn: -10,
+    });
+    let resolve401!: (val: any) => void;
+    mockFetch.mockImplementationOnce(
+      () => new Promise(resolve => (resolve401 = resolve)),
+    );
+    const stale401 = refreshAuthToken();
+    AppStorage.setSession({
+      token: 'new_access',
+      refreshToken: 'new_refresh',
+      expiresIn: 900,
+    });
+    resolve401(mockRes(401, { error: 'Expired' }));
+    await stale401;
+    expect(onLogout).not.toHaveBeenCalled();
+    expect(AppStorage.getToken()).toBe('new_access');
+
+    // Case 2: stale 200 must not overwrite the newer session
+    AppStorage.setSession({
+      token: 'old_access_2',
+      refreshToken: 'old_refresh_2',
+      expiresIn: -10,
+    });
+    let resolve200!: (val: any) => void;
+    mockFetch.mockImplementationOnce(
+      () => new Promise(resolve => (resolve200 = resolve)),
+    );
+    const stale200 = refreshAuthToken();
+    AppStorage.setSession({
+      token: 'newest_access',
+      refreshToken: 'newest_refresh',
+      expiresIn: 900,
+    });
+    resolve200(
+      mockRes(200, {
+        token: 'stale_new_access',
+        refreshToken: 'stale_new_refresh',
+        expiresIn: 900,
+      }),
+    );
+    await stale200;
+    expect(AppStorage.getToken()).toBe('newest_access');
+    expect(AppStorage.getRefreshToken()).toBe('newest_refresh');
   });
 
   it('reuses a newly refreshed token across staggered parallel 401s without double rotating', async () => {
