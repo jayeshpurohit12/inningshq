@@ -301,7 +301,7 @@ export const StreamKeySheet = memo(
                           ]}
                         >
                           {(p.videoBitrateBps / 1_000_000).toFixed(1)} Mbps ·
-                          128k AAC · 2s GOP
+                          128k AAC · {p.keyframeIntervalSec}s GOP
                         </Text>
                       </Pressable>
                     );

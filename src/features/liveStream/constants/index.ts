@@ -43,7 +43,7 @@ export const VIDEO_PRESETS: Record<VideoPresetId, VideoPreset> = {
     minVideoBitrateBps: 1_000_000,
     audioBitrateBps: 128_000,
     audioSampleRateHz: 44_100,
-    keyframeIntervalSec: 2,
+    keyframeIntervalSec: 1,
     thermalWarning: false,
   },
   '1080p30': {
@@ -56,7 +56,7 @@ export const VIDEO_PRESETS: Record<VideoPresetId, VideoPreset> = {
     minVideoBitrateBps: 1_000_000,
     audioBitrateBps: 128_000,
     audioSampleRateHz: 44_100,
-    keyframeIntervalSec: 2,
+    keyframeIntervalSec: 1,
     thermalWarning: true,
   },
 } as const;
