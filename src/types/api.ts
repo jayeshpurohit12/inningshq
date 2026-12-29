@@ -60,6 +60,19 @@ export interface PlayerInput {
   role: PlayerRole;
 }
 
+export interface OwnerPlayer extends PlayerInput {
+  id: number;
+  deleted?: boolean;
+}
+
+export interface UpdatePlayerInput {
+  id?: number;
+  name: string;
+  phone?: string;
+  gender: PlayerGender;
+  role: PlayerRole;
+}
+
 export interface StandingRow {
   id: number;
   name: string;

@@ -79,20 +79,31 @@ const ROLES: ReadonlyArray<{ value: PlayerRole; label: string }> = [
   { value: 'vice', label: 'Vice-capt' },
 ];
 
-const playerSchema = Yup.object({
-  name: Yup.string()
-    .trim()
-    .min(2, 'Enter the player name')
-    .max(100, 'Name must be 100 characters or fewer')
-    .required('Player name is required'),
-  digits: Yup.string()
-    .matches(/^\d{10}$/, 'Enter a 10-digit mobile number')
-    .required('Mobile number is required'),
-  gender: Yup.mixed<PlayerGender>()
-    .oneOf(['male', 'female', 'other'])
-    .required(),
-  role: Yup.mixed<PlayerRole>().oneOf(['captain', 'vice', 'player']).required(),
-});
+function isDeletedPlayer(player: { deleted?: boolean; phone?: string }) {
+  return Boolean(player.deleted || player.phone?.startsWith('deleted:'));
+}
+
+function buildPlayerSchema(allowEmptyPhone: boolean) {
+  return Yup.object({
+    name: Yup.string()
+      .trim()
+      .min(2, 'Enter the player name')
+      .max(100, 'Name must be 100 characters or fewer')
+      .required('Player name is required'),
+    digits: allowEmptyPhone
+      ? Yup.string().matches(/^\d{10}$/, {
+          message: 'Enter a 10-digit mobile number',
+          excludeEmptyString: true,
+        })
+      : Yup.string()
+          .matches(/^\d{10}$/, 'Enter a 10-digit mobile number')
+          .required('Mobile number is required'),
+    gender: Yup.mixed<PlayerGender>()
+      .oneOf(['male', 'female', 'other'])
+      .required(),
+    role: Yup.mixed<PlayerRole>().oneOf(['captain', 'vice', 'player']).required(),
+  });
+}
 
 const RosterRow = memo(
   ({
@@ -103,58 +114,63 @@ const RosterRow = memo(
     editing,
     onEdit,
     onRemove,
-  }: RosterRowProps) => (
-    <View
-      style={[
-        styles.rosterRow,
-        isLast && styles.rosterRowLast,
-        editing && styles.rosterRowEditing,
-      ]}
-    >
-      <View style={styles.idxBadge}>
-        <Text style={styles.idxText}>{index + 1}</Text>
-      </View>
-      <View style={styles.rosterBody}>
-        <Text style={styles.rosterName} numberOfLines={1}>
-          {player.name}
-        </Text>
-        <Text style={styles.rosterPhone}>
-          +91 ••••• {player.phone.slice(-5)} ·{' '}
-          {player.gender[0].toUpperCase() + player.gender.slice(1)}
-        </Text>
-      </View>
-      <StatusPill
-        label={formatRoleShort(player.role)}
-        tone={
-          player.role === 'captain'
-            ? 'lime'
-            : player.role === 'vice'
-            ? 'indigo'
-            : 'muted'
-        }
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Edit ${player.name}`}
-        hitSlop={6}
-        onPress={() => onEdit(index)}
-        style={styles.editPlayerBtn}
+  }: RosterRowProps) => {
+    const deleted = isDeletedPlayer(player);
+    return (
+      <View
+        style={[
+          styles.rosterRow,
+          isLast && styles.rosterRowLast,
+          editing && styles.rosterRowEditing,
+        ]}
       >
-        <Pencil size={scale(13)} color={Colors.indigo} strokeWidth={2.2} />
-      </Pressable>
-      {!locked ? (
+        <View style={styles.idxBadge}>
+          <Text style={styles.idxText}>{index + 1}</Text>
+        </View>
+        <View style={styles.rosterBody}>
+          <Text style={styles.rosterName} numberOfLines={1}>
+            {player.name}
+          </Text>
+          <Text style={styles.rosterPhone}>
+            {deleted || !player.phone
+              ? 'Deleted user'
+              : `+91 ••••• ${player.phone.slice(-5)}`}{' '}
+            · {player.gender[0].toUpperCase() + player.gender.slice(1)}
+          </Text>
+        </View>
+        <StatusPill
+          label={formatRoleShort(player.role)}
+          tone={
+            player.role === 'captain'
+              ? 'lime'
+              : player.role === 'vice'
+              ? 'indigo'
+              : 'muted'
+          }
+        />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Remove ${player.name}`}
+          accessibilityLabel={`Edit ${player.name}`}
           hitSlop={6}
-          onPress={() => onRemove(player.phone)}
-          style={styles.deleteBtn}
+          onPress={() => onEdit(index)}
+          style={styles.editPlayerBtn}
         >
-          <Trash2 size={scale(14)} color={Colors.wicket} strokeWidth={2.2} />
+          <Pencil size={scale(13)} color={Colors.indigo} strokeWidth={2.2} />
         </Pressable>
-      ) : null}
-    </View>
-  ),
+        {!locked ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Remove ${player.name}`}
+            hitSlop={6}
+            onPress={() => onRemove(index)}
+            style={styles.deleteBtn}
+          >
+            <Trash2 size={scale(14)} color={Colors.wicket} strokeWidth={2.2} />
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  },
 );
 
 export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
@@ -202,13 +218,17 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
         setExistingIcon(data.icon);
         setRosterLocked(data.locked);
         setRoster(
-          data.players.map(p => ({
-            id: p.id,
-            name: p.name,
-            phone: p.phone,
-            gender: p.gender === 'unspecified' ? 'other' : p.gender,
-            role: p.role,
-          })),
+          data.players.map(p => {
+            const deleted = isDeletedPlayer(p);
+            return {
+              id: p.id,
+              name: p.name,
+              phone: deleted ? '' : p.phone,
+              gender: p.gender === 'unspecified' ? 'other' : p.gender,
+              role: p.role,
+              ...(deleted ? { deleted: true } : {}),
+            };
+          }),
         );
       })
       .catch(err => {
@@ -285,12 +305,25 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
     [roster],
   );
 
+  const editingDeletedPlayer = useMemo(
+    () =>
+      editingIndex !== null && roster[editingIndex]
+        ? isDeletedPlayer(roster[editingIndex])
+        : false,
+    [editingIndex, roster],
+  );
+  const playerValidationSchema = useMemo(
+    () => buildPlayerSchema(editingDeletedPlayer),
+    [editingDeletedPlayer],
+  );
+
   const editingPlayerValues = useMemo<PlayerFormValues>(() => {
     if (editingIndex === null || !roster[editingIndex]) {
       return { name: '', digits: '', gender: 'male', role: 'player' };
     }
     const p = roster[editingIndex];
-    const rawDigits = p.phone.replace(/\D/g, '');
+    const deleted = isDeletedPlayer(p);
+    const rawDigits = deleted ? '' : p.phone.replace(/\D/g, '');
     return {
       name: p.name,
       digits: rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits,
@@ -307,16 +340,15 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
   }, []);
 
   const removePlayer = useCallback(
-    (phone: string) => {
+    (idx: number) => {
       setRoster(prev => {
-        const idx = prev.findIndex(p => p.phone === phone);
         if (idx === editingIndex) {
           setEditingIndex(null);
           formikRef.current?.resetForm();
         } else if (editingIndex !== null && idx < editingIndex) {
           setEditingIndex(editingIndex - 1);
         }
-        return prev.filter(p => p.phone !== phone);
+        return prev.filter((_, i) => i !== idx);
       });
     },
     [editingIndex],
@@ -352,20 +384,21 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
           name: cleanName,
           icon: existingIcon ?? cleanName.slice(0, 12),
           iconFile: iconFile ?? undefined,
-          ...(rosterLocked ? {} : { players: roster }),
+          ...(rosterLocked
+            ? {}
+            : {
+                players: roster.map(p => ({
+                  ...(typeof p.id === 'number' ? { id: p.id } : {}),
+                  name: p.name,
+                  phone: isDeletedPlayer(p) ? '' : p.phone,
+                  gender: p.gender,
+                  role: p.role,
+                })),
+              }),
         });
-        const knownPlayers =
-          !rosterLocked && roster.every(p => typeof p.id === 'number')
-            ? roster.map(p => ({
-                id: p.id!,
-                team: savedTeam!.id,
-                name: p.name,
-                role: p.role,
-              }))
-            : undefined;
-        patchTeamInCaches(queryClient, cupId, savedTeam, knownPlayers);
-        // Only refetch in background if players were replaced without server-assigned IDs.
-        if (!rosterLocked && !knownPlayers) {
+        patchTeamInCaches(queryClient, cupId, savedTeam);
+        // Refetch in background when roster is editable so server-reassigned player IDs stay fresh.
+        if (!rosterLocked) {
           queryClient.invalidateQueries({ queryKey: QueryKeys.cup(cupId) });
         }
       } else {
@@ -703,12 +736,21 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                 innerRef={formikRef}
                 enableReinitialize
                 initialValues={editingPlayerValues}
-                validationSchema={playerSchema}
+                validationSchema={playerValidationSchema}
                 onSubmit={async (
                   values,
                   { resetForm, setFieldError, setSubmitting },
                 ) => {
-                  const fullPhone = `+91${values.digits}`;
+                  const existingEntry =
+                    editingIndex !== null ? roster[editingIndex] : undefined;
+                  const keepDeletedSlot = Boolean(
+                    existingEntry &&
+                      isDeletedPlayer(existingEntry) &&
+                      values.digits.trim() === '',
+                  );
+                  const fullPhone = keepDeletedSlot
+                    ? ''
+                    : `+91${values.digits.trim()}`;
                   const otherPlayers =
                     editingIndex === null
                       ? roster
@@ -722,7 +764,12 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                     setSubmitting(false);
                     return;
                   }
-                  if (otherPlayers.some(p => p.phone === fullPhone)) {
+                  if (
+                    !keepDeletedSlot &&
+                    otherPlayers.some(
+                      p => !isDeletedPlayer(p) && p.phone === fullPhone,
+                    )
+                  ) {
                     setFieldError(
                       'digits',
                       'This phone number is already in the squad',
@@ -744,14 +791,13 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                     return;
                   }
 
-                  const existingEntry =
-                    editingIndex !== null ? roster[editingIndex] : undefined;
                   const nextPlayer: RosterEntry = {
                     ...(existingEntry?.id ? { id: existingEntry.id } : {}),
                     name: values.name.trim(),
                     phone: fullPhone,
                     gender: values.gender,
                     role: values.role,
+                    ...(keepDeletedSlot ? { deleted: true } : {}),
                   };
 
                   // When fixtures lock squad size, persist player edits in-place immediately.
@@ -768,7 +814,9 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                         existingEntry.id,
                         {
                           name: nextPlayer.name,
-                          phone: nextPlayer.phone,
+                          ...(nextPlayer.phone
+                            ? { phone: nextPlayer.phone }
+                            : {}),
                           gender: nextPlayer.gender,
                           role: nextPlayer.role,
                         },
@@ -899,6 +947,11 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                       </View>
                       {touched.digits && errors.digits ? (
                         <Text style={styles.err}>{errors.digits}</Text>
+                      ) : editingDeletedPlayer && !values.digits ? (
+                        <Text style={styles.helper}>
+                          Deleted user — leave blank to keep slot, or enter a
+                          new 10-digit number.
+                        </Text>
                       ) : null}
                     </View>
 
@@ -1007,7 +1060,13 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
               {roster.length > 0 ? (
                 roster.map((p, idx) => (
                   <RosterRow
-                    key={p.phone}
+                    key={
+                      p.id
+                        ? `id-${p.id}`
+                        : p.phone
+                        ? `phone-${p.phone}`
+                        : `idx-${idx}`
+                    }
                     player={p}
                     index={idx}
                     isLast={idx === roster.length - 1}

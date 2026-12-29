@@ -4,7 +4,7 @@ import type { PlayerInput } from '../../../types/api';
 
 export type Props = NativeStackScreenProps<AppStackParamList, 'AddTeam'>;
 
-export type RosterEntry = PlayerInput & { id?: number };
+export type RosterEntry = PlayerInput & { id?: number; deleted?: boolean };
 
 export interface RosterRowProps {
   player: RosterEntry;
@@ -13,5 +13,5 @@ export interface RosterRowProps {
   locked: boolean;
   editing: boolean;
   onEdit: (index: number) => void;
-  onRemove: (phone: string) => void;
+  onRemove: (index: number) => void;
 }

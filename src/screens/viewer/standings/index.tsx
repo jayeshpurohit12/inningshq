@@ -56,7 +56,7 @@ export const StandingsScreen: React.FC<Props> = ({ route }) => {
   const {
     navigation,
     isTabMode,
-    isCreator,
+    canManageCup,
     cups,
     selectedCupId,
     setSelectedCupId,
@@ -212,7 +212,7 @@ export const StandingsScreen: React.FC<Props> = ({ route }) => {
                   time={f.time}
                   venue={f.venue}
                   ctaLabel={
-                    isCreator
+                    canManageCup
                       ? f.status === 'live'
                         ? 'Score'
                         : 'Start'
@@ -221,7 +221,7 @@ export const StandingsScreen: React.FC<Props> = ({ route }) => {
                       : 'Details'
                   }
                   onPress={() => {
-                    if (isCreator) {
+                    if (canManageCup) {
                       navigation.navigate(
                         f.status === 'live' ? routes.LIVE_SCORING : routes.TOSS,
                         { matchId: f.id, cupId: cup.id },
@@ -337,7 +337,7 @@ export const StandingsScreen: React.FC<Props> = ({ route }) => {
       myTeamIds,
       upcoming,
       finished,
-      isCreator,
+      canManageCup,
       navigation,
     ],
   );

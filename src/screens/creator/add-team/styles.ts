@@ -484,6 +484,12 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: verticalScale(5),
   },
+  helper: {
+    color: Colors.textMuted,
+    fontSize: scale(11),
+    fontWeight: '600',
+    marginTop: verticalScale(5),
+  },
   bottomBar: {
     backgroundColor: Colors.surface,
     borderTopWidth: 1,

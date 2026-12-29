@@ -40,6 +40,7 @@ export function useStandingsScreen(routeCupId?: number) {
 
   const cupQuery = useCupDetailsQuery(selectedCupId);
   const cup = cupQuery.data;
+  const canManageCup = isCreator && Boolean(cup?.isOwner);
 
   const myTeamIds = useMemo(
     () => new Set((meQuery.data?.memberships ?? []).map(m => m.team)),
@@ -76,7 +77,7 @@ export function useStandingsScreen(routeCupId?: number) {
   return {
     navigation,
     isTabMode,
-    isCreator,
+    canManageCup,
     cups,
     selectedCupId,
     setSelectedCupId,

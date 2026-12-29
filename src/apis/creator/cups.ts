@@ -5,9 +5,11 @@ import type {
   Cup,
   CupStatus,
   MatchStage,
+  OwnerPlayer,
   PlayerInput,
   PlayoffFormat,
   Team,
+  UpdatePlayerInput,
 } from '../../types/api';
 
 export interface CreateCupPayload {
@@ -48,9 +50,14 @@ export interface CustomPlayoffPairing {
   overs?: number;
 }
 
+export interface UpdateTeamPayload
+  extends Partial<Omit<CreateTeamPayload, 'players'>> {
+  players?: UpdatePlayerInput[];
+}
+
 export interface OwnerTeamDetail extends Team {
   locked: boolean;
-  players: Array<PlayerInput & { id: number }>;
+  players: OwnerPlayer[];
 }
 
 export const CreatorCupsApi = {
@@ -90,7 +97,7 @@ export const CreatorCupsApi = {
   updateTeam: (
     cupId: number,
     teamId: number,
-    { iconFile, ...fields }: Partial<CreateTeamPayload>,
+    { iconFile, ...fields }: UpdateTeamPayload,
   ) =>
     apiRequest<Team>(`/v1/cups/${cupId}/teams/${teamId}`, {
       method: 'PATCH',
