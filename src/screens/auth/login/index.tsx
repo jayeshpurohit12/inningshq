@@ -9,33 +9,31 @@ import PhoneInput, {
 } from 'rn-international-phone-number';
 import { Formik } from 'formik';
 import { AlertCircle, Lock } from 'lucide-react-native';
-import * as Yup from 'yup';
 import { AuthApi } from '../../../apis/auth';
 import PrimaryButton from '../../../components/common/primary-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 import { getErrorMessage } from '../../../utils/error';
+import {
+  INDIAN_PHONE_DIGITS,
+  indianPhoneSchema,
+  stripPhoneDigits,
+  toIndianE164,
+} from '../../../utils/phone';
 
 import CreatorRoleSwitch from './creator-role-switch';
 import styles from './styles';
 import type { Props } from './interfaces';
 import routes from '../../../routes';
 
-const INDIA_CALLING_CODE = '+91';
 const ONLY_INDIA: Array<'IN'> = ['IN'];
-
-const phoneSchema = Yup.object({
-  phoneNumber: Yup.string()
-    .transform(val => (typeof val === 'string' ? val.replace(/\D/g, '') : ''))
-    .matches(/^\d{10}$/, 'Enter a valid 10-digit Indian mobile number')
-    .required('Mobile number is required'),
-});
 
 const renderEmptyCaret = () => <View style={styles.hiddenCaret} />;
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const phoneInputRef = useRef<IPhoneInputRef>(null);
+  const requestingRef = useRef(false);
   const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [becomeCreator, setBecomeCreator] = useState(false);
@@ -106,11 +104,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
         {/* Formik + Yup Form with Locked India PhoneInput */}
         <Formik
           initialValues={{ phoneNumber: '' }}
-          validationSchema={phoneSchema}
+          validationSchema={indianPhoneSchema}
           onSubmit={async (values, { setSubmitting }) => {
+            if (requestingRef.current) return;
+            requestingRef.current = true;
             setServerError(null);
-            const digits = values.phoneNumber.replace(/\D/g, '').slice(0, 10);
-            const fullPhone = `${INDIA_CALLING_CODE}${digits}`;
+            const fullPhone = toIndianE164(values.phoneNumber);
             try {
               await AuthApi.requestOtp(fullPhone);
               navigation.navigate(routes.OTP, {
@@ -120,6 +119,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             } catch (err) {
               setServerError(getErrorMessage(err));
             } finally {
+              requestingRef.current = false;
               setSubmitting(false);
             }
           }}
@@ -133,13 +133,13 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             handleSubmit,
             isSubmitting,
           }) => {
-            const digits = values.phoneNumber.replace(/\D/g, '');
+            const digits = stripPhoneDigits(values.phoneNumber);
             const errorText =
               serverError ||
               (touched.phoneNumber && errors.phoneNumber
                 ? errors.phoneNumber
                 : null);
-            const isComplete = digits.length === 10;
+            const isComplete = digits.length === INDIAN_PHONE_DIGITS;
 
             return (
               <Animated.View

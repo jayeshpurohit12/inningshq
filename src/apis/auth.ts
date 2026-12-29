@@ -19,9 +19,14 @@ export interface UpdateProfilePayload extends Partial<UserProfile> {
   avatarFile?: UploadImageFile;
 }
 
+export interface RequestOtpResponse {
+  expiresIn: number;
+  cooldownSeconds?: number;
+}
+
 export const AuthApi = {
   requestOtp: (phone: string) =>
-    apiRequest<{ expiresIn: number }>('/v1/auth/code', {
+    apiRequest<RequestOtpResponse>('/v1/auth/code', {
       method: 'POST',
       body: { phone },
       auth: false,

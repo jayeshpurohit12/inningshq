@@ -3,6 +3,13 @@ import ReactTestRenderer from 'react-test-renderer';
 import { OtpInput } from 'react-native-otp-entry';
 import { AuthApi } from '../src/apis/auth';
 import OtpScreen from '../src/screens/auth/otp';
+import {
+  formatIndianPhone,
+  indianPhoneSchema,
+  otpCodeSchema,
+  stripPhoneDigits,
+  toIndianE164,
+} from '../src/utils/phone';
 
 jest.mock('../src/apis/auth', () => ({
   AuthApi: {
@@ -64,5 +71,81 @@ describe('OtpScreen auto-submit', () => {
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
     });
+  });
+
+  it('guards resend against double taps and syncs cooldownSeconds from backend', async () => {
+    const requestOtp = AuthApi.requestOtp as jest.MockedFunction<
+      typeof AuthApi.requestOtp
+    >;
+    let resolveResend!: (val: { expiresIn: number; cooldownSeconds: number }) => void;
+    requestOtp.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveResend = resolve;
+        }),
+    );
+
+    const navigation = { goBack: jest.fn() } as any;
+    const route = { params: { phone: '+919000000000' } } as any;
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <OtpScreen navigation={navigation} route={route} />,
+      );
+    });
+
+    // Advance past initial 60s cooldown
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(60_000);
+    });
+
+    const resendBtn = renderer.root.find(
+      node =>
+        node.props.accessibilityRole === 'button' &&
+        node.findAll(
+          child =>
+            typeof child.props?.children === 'string' &&
+            child.props.children === 'Resend code',
+        ).length > 0,
+    );
+
+    // Trigger two rapid taps before the promise resolves
+    await ReactTestRenderer.act(async () => {
+      resendBtn.props.onPress();
+      resendBtn.props.onPress();
+    });
+    expect(requestOtp).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(renderer.toJSON())).toContain('Sending…');
+
+    await ReactTestRenderer.act(async () => {
+      resolveResend({ expiresIn: 300, cooldownSeconds: 45 });
+      await Promise.resolve();
+    });
+
+    expect(JSON.stringify(renderer.toJSON())).toContain('Resend in 0:45');
+    expect(JSON.stringify(renderer.toJSON())).toContain(
+      'A new verification code has been sent on WhatsApp.',
+    );
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+  });
+});
+
+describe('phone utilities', () => {
+  it('normalizes, formats, and validates Indian phone numbers and OTP codes', () => {
+    expect(stripPhoneDigits('98765 43210')).toBe('9876543210');
+    expect(toIndianE164('98765 43210')).toBe('+919876543210');
+    expect(formatIndianPhone('+919876543210')).toBe('+91 98765 43210');
+    expect(formatIndianPhone('+15551234567')).toBe('+15551234567');
+
+    expect(indianPhoneSchema.isValidSync({ phoneNumber: '98765 43210' })).toBe(
+      true,
+    );
+    expect(indianPhoneSchema.isValidSync({ phoneNumber: '12345' })).toBe(false);
+    expect(otpCodeSchema.isValidSync({ code: '123456' })).toBe(true);
+    expect(otpCodeSchema.isValidSync({ code: '12345' })).toBe(false);
   });
 });

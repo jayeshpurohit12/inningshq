@@ -12,30 +12,21 @@ import {
   Trophy,
 } from 'lucide-react-native';
 import { OtpInput } from 'react-native-otp-entry';
-import * as Yup from 'yup';
 import { AuthApi } from '../../../apis/auth';
 import PrimaryButton from '../../../components/common/primary-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 import { useAuthActions } from '../../../context/AuthContext';
 import { getErrorMessage } from '../../../utils/error';
+import {
+  formatIndianPhone,
+  OTP_LENGTH,
+  OTP_RESEND_COOLDOWN_SECONDS,
+  otpCodeSchema,
+} from '../../../utils/phone';
 
 import styles from './styles';
 import type { Props } from './interfaces';
-
-const otpSchema = Yup.object({
-  code: Yup.string()
-    .matches(/^\d{6}$/, 'Enter the 6-digit verification code')
-    .required('Enter the 6-digit verification code'),
-});
-
-function formatIndianPhone(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
-  }
-  return phone;
-}
 
 export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
   const { phone, becomeCreator } = route.params;
@@ -43,9 +34,11 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
   const { signIn } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
   const [resentNotice, setResentNotice] = useState(false);
-  const [cooldown, setCooldown] = useState(60);
+  const [isResending, setIsResending] = useState(false);
+  const [cooldown, setCooldown] = useState(OTP_RESEND_COOLDOWN_SECONDS);
   const mountedRef = useRef(true);
   const submittingRef = useRef(false);
+  const resendingRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -110,17 +103,26 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
   };
 
   const resend = async () => {
-    if (cooldown > 0) return;
+    if (cooldown > 0 || resendingRef.current) return;
+    resendingRef.current = true;
+    setIsResending(true);
     setServerError(null);
     setResentNotice(false);
     try {
-      await AuthApi.requestOtp(phone);
+      const res = await AuthApi.requestOtp(phone);
       if (mountedRef.current) {
-        setCooldown(60);
+        const nextCooldown =
+          typeof res?.cooldownSeconds === 'number' && res.cooldownSeconds > 0
+            ? Math.ceil(res.cooldownSeconds)
+            : OTP_RESEND_COOLDOWN_SECONDS;
+        setCooldown(nextCooldown);
         setResentNotice(true);
       }
     } catch (err) {
       if (mountedRef.current) setServerError(getErrorMessage(err));
+    } finally {
+      resendingRef.current = false;
+      if (mountedRef.current) setIsResending(false);
     }
   };
 
@@ -204,7 +206,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* Formik + Yup OTP Input */}
         <Formik
           initialValues={{ code: '' }}
-          validationSchema={otpSchema}
+          validationSchema={otpCodeSchema}
           validateOnChange={false}
           validateOnBlur={false}
           onSubmit={async (values, { setSubmitting }) => {
@@ -234,7 +236,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
 
                 <View style={styles.otpWrap}>
                   <OtpInput
-                    numberOfDigits={6}
+                    numberOfDigits={OTP_LENGTH}
                     focusColor={Colors.indigo}
                     autoFocus
                     onTextChange={val => {
@@ -249,7 +251,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
                       if (errors.code) setFieldError('code', undefined);
                       if (touched.code) setFieldTouched('code', false, false);
                       // Pass `val` directly because Formik state updates asynchronously.
-                      if (otpSchema.isValidSync({ code: val })) {
+                      if (otpCodeSchema.isValidSync({ code: val })) {
                         submitCode(val, setSubmitting);
                       }
                     }}
@@ -290,19 +292,23 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
                 <View style={styles.resendRow}>
                   <Text style={styles.resendHint}>Didn’t receive it?</Text>
                   <Pressable
-                    disabled={cooldown > 0}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: cooldown > 0 || isResending }}
+                    disabled={cooldown > 0 || isResending}
                     hitSlop={8}
                     onPress={resend}
                   >
                     <Text
                       style={[
                         styles.resendAction,
-                        cooldown > 0 && styles.resendTimer,
+                        (cooldown > 0 || isResending) && styles.resendTimer,
                       ]}
                     >
-                      {cooldown > 0
-                        ? `Resend in ${formattedTimer}`
-                        : 'Resend code'}
+                      {isResending
+                        ? 'Sending…'
+                        : cooldown > 0
+                          ? `Resend in ${formattedTimer}`
+                          : 'Resend code'}
                     </Text>
                   </Pressable>
                 </View>
@@ -312,7 +318,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
                     title="Verify & Continue"
                     variant="lime"
                     loading={isSubmitting}
-                    disabled={values.code.length !== 6}
+                    disabled={values.code.length !== OTP_LENGTH}
                     onPress={() => handleSubmit()}
                   />
                 </View>
