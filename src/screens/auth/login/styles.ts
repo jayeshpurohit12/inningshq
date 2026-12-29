@@ -2,6 +2,12 @@ import { StyleSheet } from 'react-native';
 import Colors from '../../../constants/Colors';
 import { moderateScale, scale, verticalScale } from '../../../constants/Layout';
 
+export const SWITCH_TRACK_WIDTH = scale(46);
+export const SWITCH_TRACK_PADDING = scale(3);
+export const SWITCH_THUMB_SIZE = scale(20);
+export const SWITCH_THUMB_TRAVEL =
+  SWITCH_TRACK_WIDTH - SWITCH_TRACK_PADDING * 2 - SWITCH_THUMB_SIZE;
+
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
@@ -186,25 +192,20 @@ export const styles = StyleSheet.create({
     borderColor: Colors.border,
     backgroundColor: Colors.surfaceMuted,
   },
-  creatorCardActive: {
-    borderColor: Colors.lime,
-    backgroundColor: Colors.indigoDeep,
-  },
-  creatorCardPressed: {
-    opacity: 0.92,
-  },
   creatorIconBadge: {
     width: scale(38),
     height: scale(38),
     borderRadius: scale(11),
+    borderWidth: 1,
+    borderColor: Colors.indigoTint,
     backgroundColor: Colors.indigoTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  creatorIconBadgeActive: {
-    backgroundColor: Colors.limeAlpha18,
-    borderWidth: 1,
-    borderColor: Colors.limeAlpha45,
+  creatorIconLayer: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   creatorCopy: {
     flex: 1,
@@ -216,38 +217,30 @@ export const styles = StyleSheet.create({
     color: Colors.textPrimary,
     letterSpacing: -0.2,
   },
-  creatorTitleActive: {
-    color: Colors.textInverse,
-  },
   creatorSubtitle: {
     fontSize: scale(12),
     fontWeight: '500',
     color: Colors.textSecondary,
     lineHeight: verticalScale(16),
   },
-  creatorSubtitleActive: {
-    color: Colors.whiteAlpha75,
-  },
   switchTrack: {
-    width: scale(44),
-    height: scale(26),
+    width: SWITCH_TRACK_WIDTH,
+    height: SWITCH_THUMB_SIZE + SWITCH_TRACK_PADDING * 2,
     borderRadius: 999,
-    padding: scale(3),
+    padding: SWITCH_TRACK_PADDING,
     backgroundColor: Colors.borderStrong,
     justifyContent: 'center',
   },
-  switchTrackActive: {
-    backgroundColor: Colors.lime,
-  },
   switchThumb: {
-    width: scale(20),
-    height: scale(20),
-    borderRadius: scale(10),
+    width: SWITCH_THUMB_SIZE,
+    height: SWITCH_THUMB_SIZE,
+    borderRadius: SWITCH_THUMB_SIZE / 2,
     backgroundColor: Colors.surface,
-  },
-  switchThumbActive: {
-    backgroundColor: Colors.indigoDeep,
-    alignSelf: 'flex-end',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.16,
+    shadowRadius: 2,
+    elevation: 2,
   },
   footer: {
     marginTop: 'auto',

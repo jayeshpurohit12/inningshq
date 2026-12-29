@@ -243,6 +243,23 @@ jest.mock('react-native-reanimated', () => {
       createAnimatedComponent: c => c,
     },
     FadeInDown: animChain(),
+    Easing: {
+      linear: t => t,
+      quad: t => t * t,
+      cubic: t => t * t * t,
+      out: fn => fn,
+      inOut: fn => fn,
+    },
+    interpolate: (value, input, output) => {
+      const [inMin, inMax] = input;
+      const [outMin, outMax] = output;
+      const ratio =
+        inMax === inMin ? 0 : Math.min(1, Math.max(0, (value - inMin) / (inMax - inMin)));
+      return outMin + ratio * (outMax - outMin);
+    },
+    interpolateColor: (value, _input, output) =>
+      value >= 0.5 ? output[output.length - 1] : output[0],
+    useReducedMotion: () => false,
     useSharedValue: initial => ({ value: initial }),
     useAnimatedStyle: updater => updater(),
     withTiming: v => v,

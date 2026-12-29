@@ -8,7 +8,7 @@ import PhoneInput, {
   type IPhoneInputRef,
 } from 'rn-international-phone-number';
 import { Formik } from 'formik';
-import { AlertCircle, Lock, Trophy } from 'lucide-react-native';
+import { AlertCircle, Lock } from 'lucide-react-native';
 import * as Yup from 'yup';
 import { AuthApi } from '../../../apis/auth';
 import PrimaryButton from '../../../components/common/primary-button';
@@ -16,6 +16,7 @@ import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 import { getErrorMessage } from '../../../utils/error';
 
+import CreatorRoleSwitch from './CreatorRoleSwitch';
 import styles from './styles';
 import type { Props } from './interfaces';
 import routes from '../../../routes';
@@ -45,6 +46,10 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     if (country.cca2 === 'IN') {
       setSelectedCountry(country);
     }
+  }, []);
+
+  const handleToggleCreator = useCallback((next: boolean) => {
+    setBecomeCreator(next);
   }, []);
 
   const contentInsets = useMemo(
@@ -214,64 +219,11 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                   </View>
                 )}
 
-                <Pressable
-                  accessibilityRole="switch"
-                  accessibilityLabel="Become a Creator"
-                  accessibilityHint="Turn on to create and score your own tournaments"
-                  accessibilityState={{ checked: becomeCreator }}
-                  onPress={() => setBecomeCreator(prev => !prev)}
-                  style={({ pressed }) => [
-                    styles.creatorCard,
-                    becomeCreator && styles.creatorCardActive,
-                    pressed && styles.creatorCardPressed,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.creatorIconBadge,
-                      becomeCreator && styles.creatorIconBadgeActive,
-                    ]}
-                  >
-                    <Trophy
-                      size={scale(18)}
-                      color={becomeCreator ? Colors.lime : Colors.indigo}
-                      strokeWidth={2.2}
-                    />
-                  </View>
-
-                  <View style={styles.creatorCopy}>
-                    <Text
-                      style={[
-                        styles.creatorTitle,
-                        becomeCreator && styles.creatorTitleActive,
-                      ]}
-                    >
-                      Become a Creator
-                    </Text>
-                    <Text
-                      style={[
-                        styles.creatorSubtitle,
-                        becomeCreator && styles.creatorSubtitleActive,
-                      ]}
-                    >
-                      Create tournaments, manage teams & score live
-                    </Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.switchTrack,
-                      becomeCreator && styles.switchTrackActive,
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.switchThumb,
-                        becomeCreator && styles.switchThumbActive,
-                      ]}
-                    />
-                  </View>
-                </Pressable>
+                <CreatorRoleSwitch
+                  checked={becomeCreator}
+                  onToggle={handleToggleCreator}
+                  disabled={isSubmitting}
+                />
 
                 <View style={styles.footer}>
                   <PrimaryButton
