@@ -16,6 +16,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Formik } from 'formik';
 import {
+  AlertTriangle,
   Camera,
   ChevronRight,
   Eye,
@@ -24,6 +25,7 @@ import {
   Phone,
   Plus,
   ShieldCheck,
+  Trash2,
   Trophy,
   X,
 } from 'lucide-react-native';
@@ -180,8 +182,10 @@ export const ProfileScreen: React.FC = () => {
     draftCount,
     editOpen,
     setEditOpen,
+    deleteOpen,
     uploadingAvatar,
     signingOut,
+    deletingAccount,
     isLoading,
     isRefetching,
     handleRefresh,
@@ -191,6 +195,9 @@ export const ProfileScreen: React.FC = () => {
     handleOpenCup,
     handleCreateCup,
     handleSignOut,
+    handleOpenDelete,
+    handleCloseDelete,
+    handleDeleteAccount,
   } = useProfileScreen();
 
   const headerPadding = useMemo(
@@ -666,8 +673,16 @@ export const ProfileScreen: React.FC = () => {
               Icon={LogOut}
               tone="danger"
               loading={signingOut}
-              isLast
               onPress={handleSignOut}
+            />
+            <SettingsRow
+              label="Delete Account"
+              subtitle="Permanently remove your profile & sessions"
+              Icon={Trash2}
+              tone="danger"
+              loading={deletingAccount}
+              isLast
+              onPress={handleOpenDelete}
             />
           </View>
 
@@ -785,6 +800,100 @@ export const ProfileScreen: React.FC = () => {
             </Pressable>
           </Pressable>
         </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Delete Account Confirmation Bottom Sheet */}
+      <Modal
+        visible={deleteOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={handleCloseDelete}
+      >
+        <View style={styles.modalOuter}>
+          <Pressable
+            style={styles.modalBackdrop}
+            onPress={handleCloseDelete}
+          >
+            <Pressable
+              style={[styles.modalSheet, modalPadding]}
+              onPress={() => {}}
+            >
+              <View style={styles.modalHandle} />
+              <View style={styles.modalHeader}>
+                <View style={styles.deleteHeaderLeft}>
+                  <View style={styles.deleteHeaderIcon}>
+                    <AlertTriangle
+                      size={scale(18)}
+                      color={Colors.wicket}
+                      strokeWidth={2.4}
+                    />
+                  </View>
+                  <View style={styles.deleteHeaderText}>
+                    <Text style={styles.modalTitle}>Delete Account</Text>
+                    <Text style={styles.modalSub}>
+                      This action cannot be undone
+                    </Text>
+                  </View>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Close delete account sheet"
+                  disabled={deletingAccount}
+                  hitSlop={8}
+                  onPress={handleCloseDelete}
+                  style={styles.closeBtn}
+                >
+                  <X
+                    size={scale(16)}
+                    color={Colors.textPrimary}
+                    strokeWidth={2.4}
+                  />
+                </Pressable>
+              </View>
+
+              <View style={styles.deleteWarningBox}>
+                <Text style={styles.deleteWarningLead}>
+                  Before you continue, here is what happens:
+                </Text>
+                <View style={styles.deleteBulletRow}>
+                  <View style={styles.deleteBulletDot} />
+                  <Text style={styles.deleteBulletText}>
+                    Your profile, photo, and active sessions are deleted.
+                  </Text>
+                </View>
+                <View style={styles.deleteBulletRow}>
+                  <View style={styles.deleteBulletDot} />
+                  <Text style={styles.deleteBulletText}>
+                    Past match scorecards are kept without your phone link.
+                  </Text>
+                </View>
+                <View style={styles.deleteBulletRow}>
+                  <View style={styles.deleteBulletDot} />
+                  <Text style={styles.deleteBulletText}>
+                    This cannot be undone.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.modalActions}>
+                <PrimaryButton
+                  title="Cancel"
+                  variant="outline"
+                  disabled={deletingAccount}
+                  onPress={handleCloseDelete}
+                  style={styles.modalBtn}
+                />
+                <PrimaryButton
+                  title="Delete My Account"
+                  variant="danger"
+                  loading={deletingAccount}
+                  onPress={handleDeleteAccount}
+                  style={styles.modalBtn}
+                />
+              </View>
+            </Pressable>
+          </Pressable>
+        </View>
       </Modal>
     </View>
   );

@@ -22,6 +22,7 @@ interface AuthActions {
     preferredMode?: AppMode,
   ) => void;
   signOut: () => Promise<void>;
+  clearSession: () => void;
   setMode: (mode: AppMode) => void;
   toggleMode: () => void;
   syncRoles: (roles?: AppMode[]) => void;
@@ -187,11 +188,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     () => ({
       signIn,
       signOut,
+      clearSession: clearLocalSession,
       setMode,
       toggleMode,
       syncRoles,
     }),
-    [signIn, signOut, setMode, toggleMode, syncRoles],
+    [signIn, signOut, clearLocalSession, setMode, toggleMode, syncRoles],
   );
 
   const canUseViewer = roles.includes('viewer');

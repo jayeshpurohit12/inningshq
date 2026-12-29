@@ -509,6 +509,57 @@ export const styles = StyleSheet.create({
     flex: 1,
     height: moderateScale(46),
   },
+  deleteHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(10),
+    flex: 1,
+  },
+  deleteHeaderIcon: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(12),
+    backgroundColor: Colors.wicketSoft,
+    borderWidth: 1,
+    borderColor: Colors.wicketBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteHeaderText: {
+    flex: 1,
+  },
+  deleteWarningBox: {
+    backgroundColor: Colors.wicketSoft,
+    borderWidth: 1,
+    borderColor: Colors.wicketBorder,
+    borderRadius: scale(14),
+    padding: scale(14),
+    gap: verticalScale(8),
+  },
+  deleteWarningLead: {
+    fontSize: scale(12.5),
+    fontWeight: '800',
+    color: Colors.textPrimary,
+  },
+  deleteBulletRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: scale(8),
+  },
+  deleteBulletDot: {
+    width: scale(5),
+    height: scale(5),
+    borderRadius: scale(2.5),
+    backgroundColor: Colors.wicket,
+    marginTop: verticalScale(6),
+  },
+  deleteBulletText: {
+    flex: 1,
+    fontSize: scale(12.5),
+    fontWeight: '600',
+    color: Colors.textSecondary,
+    lineHeight: verticalScale(18),
+  },
 });
 
 export default styles;

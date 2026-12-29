@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -11,7 +11,7 @@ import {
 } from '../../../hooks/useTournamentQueries';
 import { usePullToRefresh } from '../../../hooks/usePullToRefresh';
 import type { AppMode, MeResponse } from '../../../types/api';
-import { getErrorMessage } from '../../../utils/error';
+import { ApiError, getErrorMessage } from '../../../utils/error';
 import {
   cleanupPickedImage,
   pickCroppedImage,
@@ -22,8 +22,15 @@ import routes from '../../../routes';
 export function useProfileScreen() {
   const navigation = useNavigation<Nav>();
   const queryClient = useQueryClient();
-  const { phone, mode, canUseCreator, canSwitchMode, setMode, signOut } =
-    useAuth();
+  const {
+    phone,
+    mode,
+    canUseCreator,
+    canSwitchMode,
+    setMode,
+    signOut,
+    clearSession,
+  } = useAuth();
 
   const meQuery = useMeQuery();
   const careerQuery = useCareerStatsQuery();
@@ -31,8 +38,20 @@ export function useProfileScreen() {
   const career = careerQuery.data;
 
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const deletingRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const isCreator = mode === 'creator' && canUseCreator;
   const displayName = me?.profile?.name?.trim() || phone || 'Player';
@@ -119,6 +138,39 @@ export function useProfileScreen() {
     ]);
   }, [signOut]);
 
+  const handleOpenDelete = useCallback(() => {
+    setDeleteOpen(true);
+  }, []);
+
+  const handleCloseDelete = useCallback(() => {
+    if (!deletingRef.current) {
+      setDeleteOpen(false);
+    }
+  }, []);
+
+  const handleDeleteAccount = useCallback(async () => {
+    if (deletingRef.current) return;
+    deletingRef.current = true;
+    if (mountedRef.current) setDeletingAccount(true);
+    try {
+      await AuthApi.deleteAccount();
+      if (mountedRef.current) setDeleteOpen(false);
+      clearSession();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        if (mountedRef.current) setDeleteOpen(false);
+        clearSession();
+        return;
+      }
+      if (mountedRef.current) {
+        Alert.alert('Delete failed', getErrorMessage(err));
+      }
+    } finally {
+      deletingRef.current = false;
+      if (mountedRef.current) setDeletingAccount(false);
+    }
+  }, [clearSession]);
+
   return {
     phone,
     me,
@@ -133,8 +185,10 @@ export function useProfileScreen() {
     draftCount,
     editOpen,
     setEditOpen,
+    deleteOpen,
     uploadingAvatar,
     signingOut,
+    deletingAccount,
     isLoading: meQuery.isLoading && !me,
     isRefetching,
     handleRefresh,
@@ -144,5 +198,8 @@ export function useProfileScreen() {
     handleOpenCup,
     handleCreateCup,
     handleSignOut,
+    handleOpenDelete,
+    handleCloseDelete,
+    handleDeleteAccount,
   };
 }
