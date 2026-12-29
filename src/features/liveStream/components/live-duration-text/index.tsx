@@ -1,13 +1,8 @@
 import React, { memo, useEffect, useState } from 'react';
-import { Text, type StyleProp, type TextStyle } from 'react-native';
-import { formatDuration } from '../utils/format';
+import { Text } from 'react-native';
+import { formatDuration } from '../../utils/format';
 
-interface LiveDurationTextProps {
-  active: boolean;
-  paused?: boolean;
-  prefix?: string;
-  style?: StyleProp<TextStyle>;
-}
+import type { LiveDurationTextProps } from './interfaces';
 
 /**
  * Self-contained 1-second timer so broadcasting duration ticks do NOT force

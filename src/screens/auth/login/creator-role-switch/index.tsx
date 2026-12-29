@@ -12,16 +12,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Trophy } from 'lucide-react-native';
-import Colors from '../../../constants/Colors';
-import { scale } from '../../../constants/Layout';
+import Colors from '../../../../constants/Colors';
+import { scale } from '../../../../constants/Layout';
 
+import type { CreatorRoleSwitchProps } from './interfaces';
 import styles, { SWITCH_THUMB_TRAVEL } from './styles';
-
-interface CreatorRoleSwitchProps {
-  checked: boolean;
-  onToggle: (next: boolean) => void;
-  disabled?: boolean;
-}
 
 const TOGGLE_SPRING = {
   damping: 22,

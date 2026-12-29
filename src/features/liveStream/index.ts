@@ -1,4 +1,4 @@
-export { GoLiveScreen } from './screens/GoLiveScreen';
+export { GoLiveScreen } from './screens/go-live';
 export { LiveStreamBridge } from './services/liveStreamBridge';
 export {
   BackendYouTubeAuthProvider,

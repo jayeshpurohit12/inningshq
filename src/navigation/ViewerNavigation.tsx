@@ -5,7 +5,7 @@ import ProfileScreen from '../screens/common/profile';
 import HomeScreen from '../screens/viewer/home';
 import MatchesScreen from '../screens/viewer/matches';
 import StandingsScreen from '../screens/viewer/standings';
-import PlatformTabs, { type PlatformTabConfig } from './PlatformTabs';
+import PlatformTabs, { type PlatformTabConfig } from './platform-tabs';
 
 const VIEWER_TABS: readonly PlatformTabConfig[] = [
   {

@@ -16,7 +16,7 @@ import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 import { getErrorMessage } from '../../../utils/error';
 
-import CreatorRoleSwitch from './CreatorRoleSwitch';
+import CreatorRoleSwitch from './creator-role-switch';
 import styles from './styles';
 import type { Props } from './interfaces';
 import routes from '../../../routes';

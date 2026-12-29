@@ -1,5 +1,5 @@
-import React, { memo } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import React, { memo, useMemo } from 'react';
+import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   createBottomTabNavigator,
@@ -11,27 +11,13 @@ import {
 } from '@react-navigation/bottom-tabs/unstable';
 import type { LucideIcon } from 'lucide-react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
-import Colors from '../constants/Colors';
-import { scale } from '../constants/Layout';
+import Colors from '../../constants/Colors';
+import { scale } from '../../constants/Layout';
 
-export interface PlatformTabConfig {
-  name: string;
-  component: React.ComponentType<any>;
-  label: string;
-  ios: {
-    symbol: SFSymbol;
-    activeSymbol: SFSymbol;
-  };
-  android: {
-    Icon: LucideIcon;
-  };
-}
+import type { AndroidIconProps, PlatformTabConfig } from './interfaces';
+import styles from './styles';
 
-interface AndroidIconProps {
-  focused: boolean;
-  size: number;
-  Icon: LucideIcon;
-}
+export type { PlatformTabConfig };
 
 const AndroidTabBarIcon = memo(({ focused, size, Icon }: AndroidIconProps) => (
   <>
@@ -99,7 +85,10 @@ const AndroidTabNavigator: React.FC<{ tabs: readonly PlatformTabConfig[] }> = ({
   tabs,
 }) => {
   const insets = useSafeAreaInsets();
-  const androidPaddingStyle = { paddingBottom: insets.bottom };
+  const androidPaddingStyle = useMemo(
+    () => ({ paddingBottom: insets.bottom }),
+    [insets.bottom],
+  );
 
   return (
     <View style={[styles.androidContainer, androidPaddingStyle]}>
@@ -139,43 +128,5 @@ export const PlatformTabs: React.FC<{ tabs: readonly PlatformTabConfig[] }> = ({
   ) : (
     <AndroidTabNavigator tabs={tabs} />
   );
-
-const styles = StyleSheet.create({
-  iosTabBarLabel: {
-    fontSize: scale(9.5),
-    fontWeight: '600',
-  },
-  androidContainer: {
-    flex: 1,
-    backgroundColor: Colors.surface,
-  },
-  androidTabBarStyle: {
-    paddingBottom: 0,
-    height: scale(65),
-    elevation: 0,
-    shadowColor: Colors.surface,
-    backgroundColor: Colors.surface,
-    borderTopWidth: 0,
-    borderTopLeftRadius: scale(25),
-    borderTopRightRadius: scale(25),
-  },
-  androidTabBarLabel: {
-    fontSize: scale(12),
-    fontWeight: '600',
-    marginTop: scale(5),
-  },
-  androidTabBarIcon: {
-    marginTop: scale(10),
-  },
-  topIndicator: {
-    position: 'absolute',
-    width: '100%',
-    height: scale(3),
-    backgroundColor: Colors.indigo,
-    alignSelf: 'center',
-    top: scale(-15),
-    borderRadius: scale(30),
-  },
-});
 
 export default PlatformTabs;

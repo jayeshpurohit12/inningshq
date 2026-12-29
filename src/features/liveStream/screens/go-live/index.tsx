@@ -1,29 +1,26 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertCircle, X } from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Colors from '../../../constants/Colors';
-import { scale } from '../../../constants/Layout';
-import type { AppStackParamList } from '../../../navigation/interfaces';
-import type routes from '../../../routes';
-import ConfirmStopModal from '../components/ConfirmStopModal';
-import DimScreenOverlay from '../components/DimScreenOverlay';
+import Colors from '../../../../constants/Colors';
+import { scale } from '../../../../constants/Layout';
+import ConfirmStopModal from '../../components/confirm-stop-modal';
+import DimScreenOverlay from '../../components/dim-screen-overlay';
 import StreamControlsBar, {
   GoLiveShutterButton,
-} from '../components/StreamControlsBar';
-import StreamKeySheet from '../components/StreamKeySheet';
-import StreamPreviewSurface from '../components/StreamPreviewSurface';
-import StreamStatusHud from '../components/StreamStatusHud';
-import ZoomControl from '../components/ZoomControl';
-import { useLiveStreamController } from '../hooks/useLiveStreamController';
-import { useMatchYouTubeLink } from '../hooks/useMatchYouTubeLink';
-import { useStreamKey } from '../hooks/useStreamKey';
+} from '../../components/stream-controls-bar';
+import StreamKeySheet from '../../components/stream-key-sheet';
+import StreamPreviewSurface from '../../components/stream-preview-surface';
+import StreamStatusHud from '../../components/stream-status-hud';
+import ZoomControl from '../../components/zoom-control';
+import { useLiveStreamController } from '../../hooks/useLiveStreamController';
+import { useMatchYouTubeLink } from '../../hooks/useMatchYouTubeLink';
+import { useStreamKey } from '../../hooks/useStreamKey';
 
-export type GoLiveScreenProps = NativeStackScreenProps<
-  AppStackParamList,
-  typeof routes.GO_LIVE
->;
+import type { GoLiveScreenProps } from './interfaces';
+import styles from './styles';
+
+export type { GoLiveScreenProps };
 
 /**
  * Watermark-free landscape 16:9 YouTube Live broadcaster screen.
@@ -197,70 +194,5 @@ export const GoLiveScreen: React.FC<GoLiveScreenProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: Colors.black,
-    justifyContent: 'center',
-  },
-  zoomAnchor: {
-    position: 'absolute',
-    alignSelf: 'center',
-  },
-  leftRail: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-  },
-  rightRail: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-  },
-  errorBanner: {
-    position: 'absolute',
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(8),
-    maxWidth: '68%',
-    paddingHorizontal: scale(12),
-    paddingVertical: scale(7),
-    borderRadius: 999,
-    backgroundColor: Colors.indigoOverlay88,
-    borderWidth: 1,
-    borderColor: Colors.live,
-  },
-  errorText: {
-    flex: 1,
-    color: Colors.textInverse,
-    fontSize: scale(11),
-    fontWeight: '700',
-  },
-  pausedBannerWrap: {
-    position: 'absolute',
-    bottom: scale(12),
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  pausedBanner: {
-    paddingHorizontal: scale(16),
-    paddingVertical: scale(9),
-    borderRadius: 999,
-    backgroundColor: Colors.indigoOverlay88,
-    borderWidth: 1,
-    borderColor: Colors.warning,
-  },
-  pausedBannerText: {
-    color: Colors.textInverse,
-    fontSize: scale(11.5),
-    fontWeight: '800',
-    letterSpacing: 0.2,
-  },
-});
 
 export default GoLiveScreen;

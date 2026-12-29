@@ -6,7 +6,7 @@ import DashboardScreen from '../screens/creator/dashboard';
 import CreatorScoreHubScreen from '../screens/creator/score-hub';
 import CreatorTeamsScreen from '../screens/creator/teams';
 import CreatorTournamentScreen from '../screens/creator/tournament';
-import PlatformTabs, { type PlatformTabConfig } from './PlatformTabs';
+import PlatformTabs, { type PlatformTabConfig } from './platform-tabs';
 
 const CREATOR_TABS: readonly PlatformTabConfig[] = [
   {
