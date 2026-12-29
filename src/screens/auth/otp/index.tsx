@@ -181,7 +181,9 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
           ) : null}
           <Text style={styles.title}>Verify your{'\n'}number</Text>
           <View style={styles.phoneRow}>
-            <Text style={styles.subtitle}>Code sent to {formattedPhone}</Text>
+            <Text style={styles.subtitle}>
+              Code sent on WhatsApp to {formattedPhone}
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Edit mobile number"
@@ -280,7 +282,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
                       strokeWidth={2.2}
                     />
                     <Text style={styles.successText}>
-                      A new verification code has been sent.
+                      A new verification code has been sent on WhatsApp.
                     </Text>
                   </View>
                 ) : null}

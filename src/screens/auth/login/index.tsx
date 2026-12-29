@@ -214,7 +214,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                       strokeWidth={2}
                     />
                     <Text style={styles.hintText}>
-                      India (+91) only · We’ll text you a 6-digit OTP
+                      India (+91) only · We’ll send a 6-digit OTP on WhatsApp
                     </Text>
                   </View>
                 )}
@@ -234,7 +234,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                     onPress={() => handleSubmit()}
                   />
                   <Text style={styles.disclaimer}>
-                    By continuing, you agree to receive a one-time SMS
+                    By continuing, you agree to receive a one-time WhatsApp
                     verification code.
                   </Text>
                 </View>
