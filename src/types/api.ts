@@ -110,6 +110,7 @@ export interface FixtureSummary {
 }
 
 export interface CupDetails extends Cup {
+  isOwner?: boolean;
   teams: Team[];
   players: Player[];
   standings: StandingRow[];

@@ -174,6 +174,81 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.wicket,
   },
+  creatorCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(12),
+    marginTop: verticalScale(20),
+    paddingHorizontal: scale(14),
+    paddingVertical: verticalScale(14),
+    borderRadius: scale(14),
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceMuted,
+  },
+  creatorCardActive: {
+    borderColor: Colors.lime,
+    backgroundColor: Colors.indigoDeep,
+  },
+  creatorCardPressed: {
+    opacity: 0.92,
+  },
+  creatorIconBadge: {
+    width: scale(38),
+    height: scale(38),
+    borderRadius: scale(11),
+    backgroundColor: Colors.indigoTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  creatorIconBadgeActive: {
+    backgroundColor: Colors.limeAlpha18,
+    borderWidth: 1,
+    borderColor: Colors.limeAlpha45,
+  },
+  creatorCopy: {
+    flex: 1,
+    gap: verticalScale(2),
+  },
+  creatorTitle: {
+    fontSize: scale(14),
+    fontWeight: '800',
+    color: Colors.textPrimary,
+    letterSpacing: -0.2,
+  },
+  creatorTitleActive: {
+    color: Colors.textInverse,
+  },
+  creatorSubtitle: {
+    fontSize: scale(12),
+    fontWeight: '500',
+    color: Colors.textSecondary,
+    lineHeight: verticalScale(16),
+  },
+  creatorSubtitleActive: {
+    color: Colors.whiteAlpha75,
+  },
+  switchTrack: {
+    width: scale(44),
+    height: scale(26),
+    borderRadius: 999,
+    padding: scale(3),
+    backgroundColor: Colors.borderStrong,
+    justifyContent: 'center',
+  },
+  switchTrackActive: {
+    backgroundColor: Colors.lime,
+  },
+  switchThumb: {
+    width: scale(20),
+    height: scale(20),
+    borderRadius: scale(10),
+    backgroundColor: Colors.surface,
+  },
+  switchThumbActive: {
+    backgroundColor: Colors.indigoDeep,
+    alignSelf: 'flex-end',
+  },
   footer: {
     marginTop: 'auto',
     paddingTop: verticalScale(20),

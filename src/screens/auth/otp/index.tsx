@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Pencil,
+  Trophy,
 } from 'lucide-react-native';
 import { OtpInput } from 'react-native-otp-entry';
 import * as Yup from 'yup';
@@ -37,7 +38,7 @@ function formatIndianPhone(phone: string): string {
 }
 
 export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
-  const { phone } = route.params;
+  const { phone, becomeCreator } = route.params;
   const insets = useSafeAreaInsets();
   const { signIn } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -90,8 +91,16 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
     setServerError(null);
     setResentNotice(false);
     try {
-      const res = await AuthApi.verifyOtp(phone, otpCode);
-      if (mountedRef.current) signIn(res, phone);
+      const res = becomeCreator
+        ? await AuthApi.verifyOtp(phone, otpCode, true)
+        : await AuthApi.verifyOtp(phone, otpCode);
+      if (mountedRef.current) {
+        if (becomeCreator) {
+          signIn(res, phone, 'creator');
+        } else {
+          signIn(res, phone);
+        }
+      }
     } catch (err) {
       if (mountedRef.current) setServerError(getErrorMessage(err));
     } finally {
@@ -160,6 +169,16 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
           entering={FadeInDown.delay(60).duration(280)}
           style={styles.headerBlock}
         >
+          {becomeCreator ? (
+            <View style={styles.creatorBadge}>
+              <Trophy
+                size={scale(13)}
+                color={Colors.lime}
+                strokeWidth={2.3}
+              />
+              <Text style={styles.creatorBadgeText}>Creator account</Text>
+            </View>
+          ) : null}
           <Text style={styles.title}>Verify your{'\n'}number</Text>
           <View style={styles.phoneRow}>
             <Text style={styles.subtitle}>Code sent to {formattedPhone}</Text>

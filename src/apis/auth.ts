@@ -27,11 +27,19 @@ export const AuthApi = {
       auth: false,
     }),
 
-  verifyOtp: (phone: string, code: string) =>
+  verifyOtp: (phone: string, code: string, becomeCreator?: boolean) =>
     apiRequest<AuthTokensResponse>('/v1/auth/verify', {
       method: 'POST',
-      body: { phone, code },
+      body:
+        becomeCreator === undefined
+          ? { phone, code }
+          : { phone, code, becomeCreator },
       auth: false,
+    }),
+
+  deleteAccount: () =>
+    apiRequest<void>('/v1/me', {
+      method: 'DELETE',
     }),
 
   refresh: (refreshToken: string) =>

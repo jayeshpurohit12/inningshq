@@ -16,7 +16,11 @@ import type { AppMode } from '../types/api';
 const DEFAULT_ROLES: AppMode[] = ['viewer'];
 
 interface AuthActions {
-  signIn: (session: AuthTokensResponse, phone: string) => void;
+  signIn: (
+    session: AuthTokensResponse,
+    phone: string,
+    preferredMode?: AppMode,
+  ) => void;
   signOut: () => Promise<void>;
   setMode: (mode: AppMode) => void;
   toggleMode: () => void;
@@ -37,7 +41,8 @@ interface AuthContextValue extends AuthActions {
 const AuthContext = createContext<AuthContextValue | null>(null);
 const AuthActionsContext = createContext<AuthActions | null>(null);
 
-function resolveDefaultMode(roles: AppMode[]): AppMode {
+function resolveDefaultMode(roles: AppMode[], preferredMode?: AppMode): AppMode {
+  if (preferredMode && roles.includes(preferredMode)) return preferredMode;
   if (roles.length === 1 && roles[0] === 'creator') return 'creator';
   return 'viewer';
 }
@@ -103,12 +108,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [clearLocalSession]);
 
   const signIn = useCallback(
-    (session: AuthTokensResponse, nextPhone: string) => {
+    (
+      session: AuthTokensResponse,
+      nextPhone: string,
+      preferredMode?: AppMode,
+    ) => {
       const normalized = normalizeAppRoles(session.roles);
       const nextRoles = sameRoles(normalized, DEFAULT_ROLES)
         ? DEFAULT_ROLES
         : normalized;
-      const nextMode = resolveDefaultMode(nextRoles);
+      const nextMode = resolveDefaultMode(nextRoles, preferredMode);
 
       AppStorage.setSession(session);
       AppStorage.setPhone(nextPhone);

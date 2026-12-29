@@ -54,6 +54,26 @@ export const styles = StyleSheet.create({
   headerBlock: {
     marginBottom: verticalScale(24),
   },
+  creatorBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: scale(6),
+    paddingHorizontal: scale(11),
+    paddingVertical: verticalScale(6),
+    borderRadius: 999,
+    backgroundColor: Colors.indigoDeep,
+    borderWidth: 1,
+    borderColor: Colors.limeAlpha45,
+    marginBottom: verticalScale(14),
+  },
+  creatorBadgeText: {
+    fontSize: scale(11),
+    fontWeight: '800',
+    color: Colors.lime,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+  },
   title: {
     fontSize: scale(30),
     fontWeight: '900',

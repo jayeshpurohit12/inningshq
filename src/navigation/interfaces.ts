@@ -2,7 +2,7 @@ import type routes from '../routes';
 
 export type AuthStackParamList = {
   [routes.LOGIN]: undefined;
-  [routes.OTP]: { phone: string };
+  [routes.OTP]: { phone: string; becomeCreator?: boolean };
 };
 
 export type CreatorTabParamList = {
