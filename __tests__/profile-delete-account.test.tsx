@@ -169,7 +169,7 @@ describe('ProfileScreen - Delete Account', () => {
     const modals = renderer.root.findAllByType(Modal);
     return modals.find(
       modal =>
-        modal.findAll(node => node.props.title === 'Delete My Account').length >
+        modal.findAll(node => node.props.title === 'Delete Account').length >
         0,
     );
   }
@@ -200,7 +200,7 @@ describe('ProfileScreen - Delete Account', () => {
     expect(combinedText).toContain('cannot be undone');
 
     expect(findButtonByTitle(renderer, 'Cancel')).toBeTruthy();
-    expect(findButtonByTitle(renderer, 'Delete My Account')).toBeTruthy();
+    expect(findButtonByTitle(renderer, 'Delete Account')).toBeTruthy();
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();
@@ -247,7 +247,7 @@ describe('ProfileScreen - Delete Account', () => {
     });
 
     await ReactTestRenderer.act(async () => {
-      findButtonByTitle(renderer, 'Delete My Account').props.onPress();
+      findButtonByTitle(renderer, 'Delete Account').props.onPress();
     });
 
     expect(mockedDeleteAccount).toHaveBeenCalledTimes(1);
@@ -275,7 +275,7 @@ describe('ProfileScreen - Delete Account', () => {
       findDeleteRow(renderer).props.onPress();
     });
 
-    const confirmBtn = findButtonByTitle(renderer, 'Delete My Account');
+    const confirmBtn = findButtonByTitle(renderer, 'Delete Account');
     await ReactTestRenderer.act(async () => {
       confirmBtn.props.onPress();
       confirmBtn.props.onPress();
@@ -305,7 +305,7 @@ describe('ProfileScreen - Delete Account', () => {
     });
 
     await ReactTestRenderer.act(async () => {
-      findButtonByTitle(renderer, 'Delete My Account').props.onPress();
+      findButtonByTitle(renderer, 'Delete Account').props.onPress();
     });
 
     expect(mockedDeleteAccount).toHaveBeenCalledTimes(1);
@@ -331,7 +331,7 @@ describe('ProfileScreen - Delete Account', () => {
     });
 
     await ReactTestRenderer.act(async () => {
-      findButtonByTitle(renderer, 'Delete My Account').props.onPress();
+      findButtonByTitle(renderer, 'Delete Account').props.onPress();
     });
 
     expect(mockedDeleteAccount).toHaveBeenCalledTimes(1);
@@ -360,7 +360,7 @@ describe('ProfileScreen - Delete Account', () => {
       });
 
       await ReactTestRenderer.act(async () => {
-        findButtonByTitle(renderer, 'Delete My Account').props.onPress();
+        findButtonByTitle(renderer, 'Delete Account').props.onPress();
       });
 
       await ReactTestRenderer.act(async () => {

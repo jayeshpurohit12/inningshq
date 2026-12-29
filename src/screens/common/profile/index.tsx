@@ -867,12 +867,6 @@ export const ProfileScreen: React.FC = () => {
                     Past match scorecards are kept without your phone link.
                   </Text>
                 </View>
-                <View style={styles.deleteBulletRow}>
-                  <View style={styles.deleteBulletDot} />
-                  <Text style={styles.deleteBulletText}>
-                    This cannot be undone.
-                  </Text>
-                </View>
               </View>
 
               <View style={styles.modalActions}>
@@ -884,11 +878,12 @@ export const ProfileScreen: React.FC = () => {
                   style={styles.modalBtn}
                 />
                 <PrimaryButton
-                  title="Delete My Account"
+                  title="Delete Account"
                   variant="danger"
                   loading={deletingAccount}
+                  disabled={deletingAccount}
                   onPress={handleDeleteAccount}
-                  style={styles.modalBtn}
+                  style={styles.deleteConfirmBtn}
                 />
               </View>
             </Pressable>

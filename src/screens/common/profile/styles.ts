@@ -509,6 +509,11 @@ export const styles = StyleSheet.create({
     flex: 1,
     height: moderateScale(46),
   },
+  deleteConfirmBtn: {
+    flex: 1.25,
+    height: moderateScale(46),
+    paddingHorizontal: scale(12),
+  },
   deleteHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
