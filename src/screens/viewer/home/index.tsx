@@ -22,10 +22,10 @@ import EmptyState from '../../../components/common/empty-state';
 import TeamCrest from '../../../components/common/team-crest';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
-import type { MatchListItem, PlayoffFormat } from '../../../types/api';
+import type { PlayoffFormat } from '../../../types/api';
 import {
   formatMatchTime,
-  formatOvers,
+  formatTeamScore,
   formatRoleLabel,
   formatStageLabel,
 } from '../../../utils/cricket';
@@ -47,18 +47,6 @@ const FORMAT_LABELS: Record<PlayoffFormat, string> = {
   custom: 'Custom',
 };
 
-function getScoreForTeam(match: MatchListItem, teamId: number): string | null {
-  const innings = match.state?.innings;
-  if (!innings?.length) return null;
-  for (let i = innings.length - 1; i >= 0; i -= 1) {
-    const inn = innings[i];
-    if (inn.team === teamId) {
-      return `${inn.runs}/${inn.wickets} (${formatOvers(inn.balls)})`;
-    }
-  }
-  return null;
-}
-
 function formatShortDate(iso: string | null): string {
   if (!iso) return 'TBD';
   const d = new Date(iso);
@@ -69,8 +57,8 @@ function formatShortDate(iso: string | null): string {
 const LiveMatchCard = memo(({ match, onPress }: LiveMatchCardProps) => {
   const nameA = match.teamAName ?? `Team #${match.a}`;
   const nameB = match.teamBName ?? `Team #${match.b}`;
-  const scoreA = getScoreForTeam(match, match.a);
-  const scoreB = getScoreForTeam(match, match.b);
+  const scoreA = formatTeamScore(match.state?.innings, match.a);
+  const scoreB = formatTeamScore(match.state?.innings, match.b);
   const stageText = formatStageLabel(match.stage);
 
   return (

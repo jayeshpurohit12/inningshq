@@ -1,4 +1,5 @@
 import { Dimensions, Platform } from 'react-native';
+import Colors from './Colors';
 
 const { width, height } = Dimensions.get('window');
 
@@ -18,7 +19,7 @@ const moderateScale = (size: number, factor = 0.5) =>
 const Shadows = {
   card: Platform.select({
     ios: {
-      shadowColor: '#1B1142',
+      shadowColor: Colors.indigo,
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 12,
@@ -28,7 +29,7 @@ const Shadows = {
   }),
   strong: Platform.select({
     ios: {
-      shadowColor: '#1B1142',
+      shadowColor: Colors.indigo,
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.14,
       shadowRadius: 18,

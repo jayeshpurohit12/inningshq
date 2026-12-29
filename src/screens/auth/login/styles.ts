@@ -236,7 +236,7 @@ export const styles = StyleSheet.create({
     height: SWITCH_THUMB_SIZE,
     borderRadius: SWITCH_THUMB_SIZE / 2,
     backgroundColor: Colors.surface,
-    shadowColor: '#000000',
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.16,
     shadowRadius: 2,

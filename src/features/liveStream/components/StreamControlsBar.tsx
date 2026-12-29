@@ -214,18 +214,15 @@ export const GoLiveShutterButton = memo(
   ),
 );
 
-const GLASS_BG = 'rgba(18, 10, 47, 0.72)';
-const GLASS_BORDER = 'rgba(255, 255, 255, 0.14)';
-
 const styles = StyleSheet.create({
   rail: {
     alignItems: 'center',
     gap: scale(4),
     padding: scale(5),
     borderRadius: scale(20),
-    backgroundColor: GLASS_BG,
+    backgroundColor: Colors.indigoOverlay72,
     borderWidth: 1,
-    borderColor: GLASS_BORDER,
+    borderColor: Colors.whiteAlpha14,
   },
   railBtn: {
     width: scale(44),
@@ -262,13 +259,13 @@ const styles = StyleSheet.create({
     padding: scale(4),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(18, 10, 47, 0.45)',
+    backgroundColor: Colors.indigoOverlay45,
   },
   shutterRingReady: {
     borderColor: Colors.limeAlpha45,
   },
   shutterRingLive: {
-    borderColor: 'rgba(229, 57, 53, 0.7)',
+    borderColor: Colors.liveAlpha70,
   },
   shutterCore: {
     width: '100%',
@@ -288,7 +285,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: Colors.lime,
     letterSpacing: 0.3,
-    textShadowColor: 'rgba(0,0,0,0.65)',
+    textShadowColor: Colors.blackAlpha65,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
   },

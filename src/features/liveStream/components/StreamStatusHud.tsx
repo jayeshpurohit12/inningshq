@@ -225,9 +225,6 @@ export const StreamStatusHud = memo(
   },
 );
 
-const GLASS_BG = 'rgba(18, 10, 47, 0.72)';
-const GLASS_BORDER = 'rgba(255, 255, 255, 0.14)';
-
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
@@ -254,11 +251,11 @@ const styles = StyleSheet.create({
     width: scale(34),
     height: scale(34),
     borderRadius: scale(17),
-    backgroundColor: GLASS_BG,
+    backgroundColor: Colors.indigoOverlay72,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: GLASS_BORDER,
+    borderColor: Colors.whiteAlpha14,
   },
   pressed: {
     opacity: 0.72,
@@ -275,15 +272,15 @@ const styles = StyleSheet.create({
   statusLive: {
     backgroundColor: Colors.live,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: Colors.whiteAlpha28,
   },
   statusPaused: {
     backgroundColor: Colors.warning,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: Colors.whiteAlpha28,
   },
   statusStandby: {
-    backgroundColor: GLASS_BG,
+    backgroundColor: Colors.indigoOverlay72,
     borderWidth: 1,
     borderColor: Colors.limeAlpha40,
   },
@@ -306,9 +303,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(9),
     paddingVertical: scale(5.5),
     borderRadius: 999,
-    backgroundColor: GLASS_BG,
+    backgroundColor: Colors.indigoOverlay72,
     borderWidth: 1,
-    borderColor: GLASS_BORDER,
+    borderColor: Colors.whiteAlpha14,
   },
   presetPillInteractive: {
     paddingRight: scale(7),
@@ -328,7 +325,7 @@ const styles = StyleSheet.create({
     paddingVertical: scale(5.5),
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: Colors.whiteAlpha22,
   },
   thermalWarn: {
     backgroundColor: Colors.warning,

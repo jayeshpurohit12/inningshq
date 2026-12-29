@@ -30,7 +30,7 @@ import {
 } from '../../../hooks/useTournamentQueries';
 import { usePullToRefresh } from '../../../hooks/usePullToRefresh';
 import type { PlayoffFormat } from '../../../types/api';
-import { formatOvers, teamInitials } from '../../../utils/cricket';
+import { formatInningsScore, teamInitials } from '../../../utils/cricket';
 import styles from './styles';
 import DashboardSkeleton from './skeleton/DashboardSkeleton';
 import type {
@@ -150,9 +150,7 @@ const LiveStrip = memo(({ match, onScore }: LiveStripProps) => {
   const inn = match.state?.innings?.at(-1);
   const labelA = match.teamAName ? teamInitials(match.teamAName) : 'A';
   const labelB = match.teamBName ? teamInitials(match.teamBName) : 'B';
-  const score = inn
-    ? `${inn.runs}/${inn.wickets} (${formatOvers(inn.balls)})`
-    : 'In progress';
+  const score = inn ? formatInningsScore(inn) : 'In progress';
 
   return (
     <Pressable

@@ -11,6 +11,26 @@ export function formatOvers(balls: number): string {
   return `${Math.floor(balls / 6)}.${balls % 6}`;
 }
 
+export function formatInningsScore(
+  innings: Pick<InningsState, 'runs' | 'wickets' | 'balls'>,
+): string {
+  return `${innings.runs}/${innings.wickets} (${formatOvers(innings.balls)})`;
+}
+
+export function formatTeamScore(
+  innings: readonly InningsState[] | undefined,
+  teamId: number,
+): string | null {
+  if (!innings?.length) return null;
+  for (let i = innings.length - 1; i >= 0; i -= 1) {
+    const inn = innings[i];
+    if (inn.team === teamId) {
+      return formatInningsScore(inn);
+    }
+  }
+  return null;
+}
+
 export function calcStrikeRate(runs: number, balls: number): string {
   if (!balls) return '0.0';
   return ((runs * 100) / balls).toFixed(1);

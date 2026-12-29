@@ -11,6 +11,9 @@ export const Colors = {
   indigoGrad4: '#3B2880',
   indigoGrad5: '#4C339E',
   indigoGrad6: '#51379E',
+  indigoOverlay45: 'rgba(18, 10, 47, 0.45)',
+  indigoOverlay72: 'rgba(18, 10, 47, 0.72)',
+  indigoOverlay88: 'rgba(18, 10, 47, 0.88)',
   indigoOverlay92: 'rgba(18, 10, 47, 0.92)',
 
   lime: '#D4FF3F',
@@ -33,6 +36,9 @@ export const Colors = {
 
   // Translucent white & black
   whiteAlpha08: 'rgba(255,255,255,0.08)',
+  whiteAlpha14: 'rgba(255,255,255,0.14)',
+  whiteAlpha22: 'rgba(255,255,255,0.22)',
+  whiteAlpha28: 'rgba(255,255,255,0.28)',
   whiteAlpha60: 'rgba(255,255,255,0.6)',
   whiteAlpha70: 'rgba(255,255,255,0.7)',
   whiteAlpha72: 'rgba(255,255,255,0.72)',
@@ -42,7 +48,9 @@ export const Colors = {
   black: '#000000',
   blackAlpha40: 'rgba(0,0,0,0.4)',
   blackAlpha58: 'rgba(0,0,0,0.58)',
+  blackAlpha65: 'rgba(0,0,0,0.65)',
   blackAlpha72: 'rgba(0,0,0,0.72)',
+  blackAlpha92: 'rgba(0,0,0,0.92)',
 
   // Text
   textPrimary: '#141126',
@@ -53,6 +61,7 @@ export const Colors = {
 
   // Semantic
   live: '#E53935',
+  liveAlpha70: 'rgba(229, 57, 53, 0.7)',
   liveSoft: '#FFEBEB',
   youtube: '#FF0000',
   wicket: '#E11D48',
@@ -66,6 +75,7 @@ export const Colors = {
   infoSoft: '#DBEAFE',
 
   overlay: 'rgba(18, 10, 47, 0.58)',
+  overlayDark: 'rgba(10, 7, 26, 0.56)',
   splashBg: '#012931',
   transparent: 'transparent',
 } as const;

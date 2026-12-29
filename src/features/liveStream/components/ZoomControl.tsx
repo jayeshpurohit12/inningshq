@@ -82,9 +82,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(7),
     paddingVertical: scale(4),
     borderRadius: 999,
-    backgroundColor: 'rgba(18, 10, 47, 0.72)',
+    backgroundColor: Colors.indigoOverlay72,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: Colors.whiteAlpha14,
   },
   slider: {
     width: scale(86),

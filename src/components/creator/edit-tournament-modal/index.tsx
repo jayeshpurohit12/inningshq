@@ -327,7 +327,7 @@ export const EditTournamentModal: React.FC<EditTournamentModalProps> = memo(
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(10, 7, 26, 0.56)',
+    backgroundColor: Colors.overlayDark,
     justifyContent: 'flex-end',
   },
   sheet: {

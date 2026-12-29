@@ -3,8 +3,10 @@ import {
   calcStrikeRate,
   extractYouTubeId,
   formatBallLabel,
+  formatInningsScore,
   formatNrr,
   formatOvers,
+  formatTeamScore,
   teamInitials,
 } from '../src/utils/cricket';
 
@@ -48,5 +50,21 @@ describe('cricket utils', () => {
       'AbC123XyZ01',
     );
     expect(extractYouTubeId('https://evil.test/watch?v=AbC123XyZ01')).toBeNull();
+  });
+
+  it('formats innings and team scores safely from innings history', () => {
+    expect(formatInningsScore({ runs: 128, wickets: 3, balls: 86 })).toBe(
+      '128/3 (14.2)',
+    );
+    expect(formatTeamScore(undefined, 1)).toBeNull();
+    expect(formatTeamScore([], 1)).toBeNull();
+    const innings = [
+      { team: 1, runs: 100, wickets: 5, balls: 60 },
+      { team: 2, runs: 88, wickets: 4, balls: 54 },
+      { team: 1, runs: 14, wickets: 0, balls: 6 },
+    ] as any;
+    expect(formatTeamScore(innings, 1)).toBe('14/0 (1.0)');
+    expect(formatTeamScore(innings, 2)).toBe('88/4 (9.0)');
+    expect(formatTeamScore(innings, 9)).toBeNull();
   });
 });

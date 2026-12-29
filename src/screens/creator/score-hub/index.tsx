@@ -44,7 +44,7 @@ import type { MatchListItem } from '../../../types/api';
 import {
   formatMatchDate,
   formatMatchTime,
-  formatOvers,
+  formatTeamScore,
 } from '../../../utils/cricket';
 import { getErrorMessage } from '../../../utils/error';
 import { removeMatchFromCaches } from '../../../utils/queryCache';
@@ -59,18 +59,6 @@ import type {
 } from './interfaces';
 import routes from '../../../routes';
 
-function formatTeamScore(match: MatchListItem, teamId: number): string | null {
-  const innings = match.state?.innings;
-  if (!innings) return null;
-  for (let i = innings.length - 1; i >= 0; i -= 1) {
-    const inn = innings[i];
-    if (inn.team === teamId) {
-      return `${inn.runs}/${inn.wickets} (${formatOvers(inn.balls)})`;
-    }
-  }
-  return null;
-}
-
 const ScoreMatchCard = memo(
   ({
     match,
@@ -84,8 +72,8 @@ const ScoreMatchCard = memo(
     const isFinal = match.status === 'finished';
     const nameA = match.teamAName ?? `Team #${match.a}`;
     const nameB = match.teamBName ?? `Team #${match.b}`;
-    const scoreA = formatTeamScore(match, match.a);
-    const scoreB = formatTeamScore(match, match.b);
+    const scoreA = formatTeamScore(match.state?.innings, match.a);
+    const scoreB = formatTeamScore(match.state?.innings, match.b);
     const stageText =
       match.stage === 'final'
         ? 'FINAL'
