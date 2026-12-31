@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   deleteStreamKey,
   readStreamKey,
@@ -25,20 +25,32 @@ export function useStreamKey(): UseStreamKeyResult {
   const [maskedKey, setMaskedKey] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    if (mountedRef.current) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const value = await readStreamKey();
+      if (!mountedRef.current) return;
       setHasKey(Boolean(value));
       setMaskedKey(value ? maskStreamKey(value) : '');
     } catch (err) {
+      if (!mountedRef.current) return;
       setHasKey(false);
       setMaskedKey('');
       setError(sanitizeStreamError(err));
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   }, []);
 
@@ -47,27 +59,33 @@ export function useStreamKey(): UseStreamKeyResult {
   }, [refresh]);
 
   const saveKey = useCallback(async (rawKey: string): Promise<boolean> => {
-    setError(null);
+    if (mountedRef.current) setError(null);
     try {
       await saveStreamKey(rawKey);
       const clean = rawKey.trim();
-      setHasKey(true);
-      setMaskedKey(maskStreamKey(clean));
+      if (mountedRef.current) {
+        setHasKey(true);
+        setMaskedKey(maskStreamKey(clean));
+      }
       return true;
     } catch (err) {
-      setError(sanitizeStreamError(err, [rawKey]));
+      if (mountedRef.current) {
+        setError(sanitizeStreamError(err, [rawKey]));
+      }
       return false;
     }
   }, []);
 
   const clearKey = useCallback(async () => {
-    setError(null);
+    if (mountedRef.current) setError(null);
     try {
       await deleteStreamKey();
-      setHasKey(false);
-      setMaskedKey('');
+      if (mountedRef.current) {
+        setHasKey(false);
+        setMaskedKey('');
+      }
     } catch (err) {
-      setError(sanitizeStreamError(err));
+      if (mountedRef.current) setError(sanitizeStreamError(err));
     }
   }, []);
 

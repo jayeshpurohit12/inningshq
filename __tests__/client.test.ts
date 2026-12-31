@@ -47,15 +47,26 @@ describe('nitro-fetch client & rotating refresh token flow', () => {
       apiRequest('/v1/me'),
       apiRequest('/v1/cups'),
       apiRequest('/v1/matches/live'),
+      apiRequest('/v1/matches/1'),
+      apiRequest('/v1/cups/1/stats'),
+      apiRequest('/v1/me/stats'),
     ]);
 
-    expect(results).toHaveLength(3);
+    expect(results).toHaveLength(6);
     const refreshCalls = mockFetch.mock.calls.filter(([url]) =>
       String(url).endsWith('/v1/auth/refresh'),
     );
     expect(refreshCalls).toHaveLength(1);
     expect(AppStorage.getToken()).toBe('new_access');
     expect(AppStorage.getRefreshToken()).toBe('new_refresh');
+    // Every one of the 6 waiting requests must receive the fresh token
+    const apiCalls = mockFetch.mock.calls.filter(
+      ([url]) => !String(url).endsWith('/v1/auth/refresh'),
+    );
+    expect(apiCalls).toHaveLength(6);
+    for (const [, opts] of apiCalls as Array<[string, any]>) {
+      expect(opts.headers.Authorization).toBe('Bearer new_access');
+    }
   });
 
   it('retries once after reactive 401 refresh', async () => {
@@ -303,7 +314,8 @@ describe('nitro-fetch client & rotating refresh token flow', () => {
         expiresIn: 900,
       }),
     );
-    await stale200;
+    const staleResult = await stale200;
+    expect(staleResult).toBeNull();
     expect(AppStorage.getToken()).toBe('newest_access');
     expect(AppStorage.getRefreshToken()).toBe('newest_refresh');
   });

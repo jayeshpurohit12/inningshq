@@ -17,6 +17,10 @@ export function setMatchOptimistic(matchId: number, active: boolean) {
   else optimisticMatches.delete(matchId);
 }
 
+export function clearOptimisticMatches() {
+  optimisticMatches.clear();
+}
+
 interface GlobalLiveFrame {
   type?: string;
   game?: MatchSnapshot;

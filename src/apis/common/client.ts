@@ -90,10 +90,10 @@ export async function refreshAuthToken(): Promise<string | null> {
         throw new ApiError('Invalid refresh response', 502);
       }
 
-      // Guard against overwriting a newer session if the user re-authenticated
-      // while this refresh request was still in flight.
+      // Guard against overwriting a newer session (or replaying a previous
+      // account's in-flight request under a newly signed-in account).
       if (AppStorage.getRefreshToken() !== refreshToken) {
-        return AppStorage.getToken();
+        return null;
       }
 
       AppStorage.setSession({
@@ -249,7 +249,8 @@ export async function apiRequest<T>(
         try {
           payload = JSON.parse(text);
         } catch {
-          payload = { error: text };
+          // Ignore non-JSON bodies (e.g. proxy HTML 502/503 pages) so raw HTML never leaks to UI.
+          payload = null;
         }
       }
 

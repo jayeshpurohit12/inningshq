@@ -10,6 +10,7 @@ import React, {
 import { useQueryClient } from '@tanstack/react-query';
 import { AuthApi, type AuthTokensResponse } from '../apis/auth';
 import { setUnauthorizedHandler } from '../apis/common/client';
+import { clearOptimisticMatches } from '../hooks/useGlobalLiveFeed';
 import { AppStorage, normalizeAppRoles } from '../storage';
 import type { AppMode } from '../types/api';
 
@@ -89,6 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       modeRef.current === 'viewer';
 
     AppStorage.clearAuth();
+    clearOptimisticMatches();
     if (alreadyCleared) return;
 
     tokenRef.current = null;

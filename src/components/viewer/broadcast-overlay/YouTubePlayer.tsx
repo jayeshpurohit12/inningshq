@@ -92,7 +92,13 @@ export const YouTubePlayer = memo(
       (req: ShouldStartLoadRequest): boolean => {
         const url = req.url ?? '';
         if (url === 'about:blank') return true;
-        if (url.startsWith(embedOrigin)) return true;
+        if (
+          url === embedOrigin ||
+          url.startsWith(`${embedOrigin}/`) ||
+          url.startsWith(`${embedOrigin}?`)
+        ) {
+          return true;
+        }
         if (
           /^https:\/\/(www\.)?youtube(-nocookie)?\.com\/embed(\/|$)/i.test(url)
         ) {
