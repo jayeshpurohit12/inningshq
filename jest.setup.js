@@ -184,6 +184,8 @@ jest.mock('react-native-config', () => ({
     WS_BASE_URL: 'wss://api.inningshq.test',
     OVERLAY_BASE_URL: 'https://overlay.inningshq.test',
     REQUEST_TIMEOUT_MS: '12000',
+    HOT_UPDATER_SUPABASE_URL: 'https://hot-updater.inningshq.test',
+    HOT_UPDATER_API_KEY: 'test-hot-updater-key',
   },
 }));
 
@@ -408,6 +410,30 @@ jest.mock('react-native-keychain', () => {
 });
 
 jest.mock('react-native-nitro-modules', () => ({}));
+
+jest.mock('@hot-updater/react-native', () => ({
+  HotUpdater: {
+    init: () => ({
+      checkForUpdate: jest.fn(async () => null),
+      getBundleId: jest.fn(() => 'test-bundle'),
+      reload: jest.fn(async () => {}),
+    }),
+  },
+  insights: () => ({ id: 'insights' }),
+  useHotUpdaterStore: selector => selector({ progress: 0 }),
+}));
+
+jest.mock('@gorhom/bottom-sheet', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    __esModule: true,
+    default: ({ children, style }) =>
+      React.createElement(View, { style }, children),
+    BottomSheetView: ({ children, style }) =>
+      React.createElement(View, { style }, children),
+  };
+});
 jest.mock('react-native-safe-area-context', () => {
   const React = require('react');
   const { View } = require('react-native');

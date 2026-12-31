@@ -8,6 +8,7 @@ import SplashOverlay from './src/components/common/splash-overlay';
 import Colors from './src/constants/Colors';
 import { AuthProvider } from './src/context/AuthContext';
 import RootNavigation from './src/navigation';
+import { hotUpdater } from './src/utils/app-updates';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,6 +18,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+export { hotUpdater };
 
 export default function App() {
   return (

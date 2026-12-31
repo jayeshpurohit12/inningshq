@@ -1,0 +1,502 @@
+{
+  "ios": {
+    "engine": "hot-updater/interface@1",
+    "hash": "b0d7e59f2b7a2583c2c8bed333e5393b74ee23a527a93f15e5d16fa946cea1fb",
+    "sources": [
+      {
+        "type": "contents",
+        "id": "dependency:@hot-updater/react-native",
+        "contents": "@hot-updater/react-native@1.2.14",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "86245fbaab62ebee30a831a832d66a3724439db7746706b5a91a639a4286172b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@react-native-community/datetimepicker",
+        "contents": "@react-native-community/datetimepicker@9.3.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "c2b241227fea46308e6c586df286cc2f5962d4854de51569dd09c60c1bc33829"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@react-native-community/slider",
+        "contents": "@react-native-community/slider@5.2.3",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "bf4e1381efd6b14218423fd71a8347c8add7ff1c0ebd85c7c791f6099e922156"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@react-native-masked-view/masked-view",
+        "contents": "@react-native-masked-view/masked-view@0.3.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "7e13cc992f97d1911e24fb215d06cf0feb6e87c32567872369ed43b66a2c353c"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@sayem314/react-native-keep-awake",
+        "contents": "@sayem314/react-native-keep-awake@2.0.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "cde713cbb7cfcffe59a5b01b965f68f1364cb692ee96bfd8ee97102927f69b3a"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-config",
+        "contents": "react-native-config@1.7.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "33b13f68b21b2bb7b6bc6a19ba9e9cc9d741bde44cb3bbf6d1ebdcb006f765f7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-device-info",
+        "contents": "react-native-device-info@15.0.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "aa8918d442791ee9ae2c6aaaf82b749307d9b9a5d151caa62469516265934952"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-gesture-handler",
+        "contents": "react-native-gesture-handler@3.5.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "18cbf53e4d1ee9af94da816002da96eb361a2d371f5cca346ee07dbf0294821b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-image-crop-picker",
+        "contents": "react-native-image-crop-picker@0.52.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "14546703641416f52e9e76e4d2c1053f9584573388c2015a48783ad41b2a7d2d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-keyboard-controller",
+        "contents": "react-native-keyboard-controller@1.25.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "98503ab3b05c7acee55a022ba7aae164efa31acc508f8b020cd2dacedf306675"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-keychain",
+        "contents": "react-native-keychain@11.0.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "ed362d56e795fa85eaaf4f19d6ba0c9a26a7e9c7e8a40acc183559aa86faf956"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-linear-gradient",
+        "contents": "react-native-linear-gradient@2.8.3",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "7eb3c1dab017d4bcfbbbe0609b7f5b5abc551f9ccb9c341504f82a4e9f4f75f7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-mmkv",
+        "contents": "react-native-mmkv@4.3.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "cfa137b4ab26397f8a56d8f0bc777a7a8e37fbfd51ea453ba3ddd8f6a4b12567"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-nitro-fetch",
+        "contents": "react-native-nitro-fetch@1.11.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "f295eaa5fc3a6c800ada561dcd5f46a7bf863fb92e1860c1c76ed0d2008735ba"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-nitro-modules",
+        "contents": "react-native-nitro-modules@0.37.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "081e2713beef95baf226d1b001c409771f3b5891d8cfd1a6fc79e2526856c14d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-orientation-director",
+        "contents": "react-native-orientation-director@3.2.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "4ab7f52f43204f8e7ca26fe72f957783f4c3daa89bda809bcfefd6f90e4e497b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-pager-view",
+        "contents": "react-native-pager-view@10.0.3",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "58ac25602c6a13be4f34cda9556da8cbf32139a6bb330121bbf2bbd397410743"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-permissions",
+        "contents": "react-native-permissions@5.7.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "f32a0781a1189373d649a07f745e45985569c36d1d46baabec81e7eb14b32be8"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-reanimated",
+        "contents": "react-native-reanimated@4.8.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "935387de06e4dea539db01f39f6787d49efb3c440b057853e3537ed04764692b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-safe-area-context",
+        "contents": "react-native-safe-area-context@5.11.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "ff1e5ab14fb87e9b84d9d46f803a18403f0923cf78951885244deaae9ecfe2bf"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-screens",
+        "contents": "react-native-screens@4.31.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "baf22ff33e520cea1b4b9039dc8261eb3dcc713ee14717929a8b2a1877c2e0cc"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-svg",
+        "contents": "react-native-svg@15.16.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "b1ac16043621cc4f630f2561a2335830cd5013d64b8c426c9c5cd411dd866256"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-webview",
+        "contents": "react-native-webview@14.0.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "b6e313fdebf1d901e6145efa1f59e14fb8eeabfd40593615382222bbb09ebf9d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-worklets",
+        "contents": "react-native-worklets@0.14.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "1caf9978488e476ca44a994ef3c59bab00b1f5272d6398dee1176c2e53b14a09"
+      },
+      {
+        "type": "contents",
+        "id": "runtime",
+        "contents": "react-native@0.89.1",
+        "reasons": [
+          "runtime"
+        ],
+        "hash": "22b7ba0e2e9a3a9919626ed522c10a5700e783f30b88a77f6551574551a1ecf7"
+      },
+      {
+        "type": "file",
+        "filePath": "patches/react-native-image-crop-picker+0.52.0.patch",
+        "reasons": [
+          "native-dependency-patch"
+        ],
+        "hash": "4240e0e46e64a591eba6849593e5938a996eb8839342b585a6746ef91046a7ff"
+      }
+    ]
+  },
+  "android": {
+    "engine": "hot-updater/interface@1",
+    "hash": "68ca057ef69d229664decafa8e895c9782f56fb5104c7b840e765b24bc4a6533",
+    "sources": [
+      {
+        "type": "contents",
+        "id": "dependency:@hot-updater/react-native",
+        "contents": "@hot-updater/react-native@1.2.14",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "86245fbaab62ebee30a831a832d66a3724439db7746706b5a91a639a4286172b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@react-native-community/datetimepicker",
+        "contents": "@react-native-community/datetimepicker@9.3.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "c2b241227fea46308e6c586df286cc2f5962d4854de51569dd09c60c1bc33829"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@react-native-community/slider",
+        "contents": "@react-native-community/slider@5.2.3",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "bf4e1381efd6b14218423fd71a8347c8add7ff1c0ebd85c7c791f6099e922156"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@react-native-masked-view/masked-view",
+        "contents": "@react-native-masked-view/masked-view@0.3.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "7e13cc992f97d1911e24fb215d06cf0feb6e87c32567872369ed43b66a2c353c"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@sayem314/react-native-keep-awake",
+        "contents": "@sayem314/react-native-keep-awake@2.0.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "cde713cbb7cfcffe59a5b01b965f68f1364cb692ee96bfd8ee97102927f69b3a"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-config",
+        "contents": "react-native-config@1.7.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "33b13f68b21b2bb7b6bc6a19ba9e9cc9d741bde44cb3bbf6d1ebdcb006f765f7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-device-info",
+        "contents": "react-native-device-info@15.0.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "aa8918d442791ee9ae2c6aaaf82b749307d9b9a5d151caa62469516265934952"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-gesture-handler",
+        "contents": "react-native-gesture-handler@3.5.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "18cbf53e4d1ee9af94da816002da96eb361a2d371f5cca346ee07dbf0294821b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-image-crop-picker",
+        "contents": "react-native-image-crop-picker@0.52.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "14546703641416f52e9e76e4d2c1053f9584573388c2015a48783ad41b2a7d2d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-keyboard-controller",
+        "contents": "react-native-keyboard-controller@1.25.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "98503ab3b05c7acee55a022ba7aae164efa31acc508f8b020cd2dacedf306675"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-keychain",
+        "contents": "react-native-keychain@11.0.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "ed362d56e795fa85eaaf4f19d6ba0c9a26a7e9c7e8a40acc183559aa86faf956"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-linear-gradient",
+        "contents": "react-native-linear-gradient@2.8.3",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "7eb3c1dab017d4bcfbbbe0609b7f5b5abc551f9ccb9c341504f82a4e9f4f75f7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-mmkv",
+        "contents": "react-native-mmkv@4.3.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "cfa137b4ab26397f8a56d8f0bc777a7a8e37fbfd51ea453ba3ddd8f6a4b12567"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-nitro-fetch",
+        "contents": "react-native-nitro-fetch@1.11.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "f295eaa5fc3a6c800ada561dcd5f46a7bf863fb92e1860c1c76ed0d2008735ba"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-nitro-modules",
+        "contents": "react-native-nitro-modules@0.37.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "081e2713beef95baf226d1b001c409771f3b5891d8cfd1a6fc79e2526856c14d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-orientation-director",
+        "contents": "react-native-orientation-director@3.2.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "4ab7f52f43204f8e7ca26fe72f957783f4c3daa89bda809bcfefd6f90e4e497b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-pager-view",
+        "contents": "react-native-pager-view@10.0.3",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "58ac25602c6a13be4f34cda9556da8cbf32139a6bb330121bbf2bbd397410743"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-permissions",
+        "contents": "react-native-permissions@5.7.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "f32a0781a1189373d649a07f745e45985569c36d1d46baabec81e7eb14b32be8"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-reanimated",
+        "contents": "react-native-reanimated@4.8.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "935387de06e4dea539db01f39f6787d49efb3c440b057853e3537ed04764692b"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-safe-area-context",
+        "contents": "react-native-safe-area-context@5.11.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "ff1e5ab14fb87e9b84d9d46f803a18403f0923cf78951885244deaae9ecfe2bf"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-screens",
+        "contents": "react-native-screens@4.31.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "baf22ff33e520cea1b4b9039dc8261eb3dcc713ee14717929a8b2a1877c2e0cc"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-svg",
+        "contents": "react-native-svg@15.16.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "b1ac16043621cc4f630f2561a2335830cd5013d64b8c426c9c5cd411dd866256"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-webview",
+        "contents": "react-native-webview@14.0.1",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "b6e313fdebf1d901e6145efa1f59e14fb8eeabfd40593615382222bbb09ebf9d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-worklets",
+        "contents": "react-native-worklets@0.14.2",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "1caf9978488e476ca44a994ef3c59bab00b1f5272d6398dee1176c2e53b14a09"
+      },
+      {
+        "type": "contents",
+        "id": "runtime",
+        "contents": "react-native@0.89.1",
+        "reasons": [
+          "runtime"
+        ],
+        "hash": "22b7ba0e2e9a3a9919626ed522c10a5700e783f30b88a77f6551574551a1ecf7"
+      },
+      {
+        "type": "contents",
+        "id": "setting:android:hermesEnabled",
+        "contents": "true",
+        "reasons": [
+          "native-setting"
+        ],
+        "hash": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+      },
+      {
+        "type": "contents",
+        "id": "setting:android:newArchEnabled",
+        "contents": "true",
+        "reasons": [
+          "native-setting"
+        ],
+        "hash": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+      },
+      {
+        "type": "file",
+        "filePath": "patches/react-native-image-crop-picker+0.52.0.patch",
+        "reasons": [
+          "native-dependency-patch"
+        ],
+        "hash": "4240e0e46e64a591eba6849593e5938a996eb8839342b585a6746ef91046a7ff"
+      }
+    ]
+  },
+  "inputs": {
+    "adapter": "react-native-cli",
+    "fingerprintPackage": "@hot-updater/react-native"
+  }
+}

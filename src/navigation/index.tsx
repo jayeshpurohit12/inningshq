@@ -1,5 +1,9 @@
-import React, { useEffect } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import {
+  NavigationContainer,
+  type NavigationState,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import routes from '../routes';
 import { useAuth, useAuthActions } from '../context/AuthContext';
@@ -26,6 +30,22 @@ import SuperOverScreen from '../screens/viewer/super-over';
 import MatchResultScreen from '../screens/viewer/match-result';
 import TournamentCompleteScreen from '../screens/viewer/tournament-complete';
 import PlayerProfileScreen from '../screens/viewer/player-profile';
+import OtaForceUpdate from '../components/common/ota-force-update';
+import UpdateAppModal from '../components/common/update-app-modal';
+import {
+  isAppUpdateAvailable,
+  isForceOtaUpdate,
+  type OtaUpdateInfo,
+} from '../utils/app-updates';
+
+const getActiveRouteName = (state?: NavigationState): string | undefined => {
+  if (!state) return undefined;
+  const route = state.routes[state.index];
+  if (route?.state) {
+    return getActiveRouteName(route.state as NavigationState);
+  }
+  return route?.name;
+};
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
@@ -45,77 +65,157 @@ export const RootNavigation: React.FC = () => {
   const { isAuthenticated, mode, canUseCreator } = useAuth();
   const showCreator = mode === 'creator' && canUseCreator;
 
+  const [checkUpdate, setCheckUpdate] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<OtaUpdateInfo | null>(null);
+  const [activeRouteName, setActiveRouteName] = useState<string | undefined>();
+  const checkingUpdateRef = useRef(false);
+  const activeUpdateRef = useRef(false);
+  const dismissedBundleIdRef = useRef<string | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    activeUpdateRef.current = Boolean(updateInfo);
+  }, [updateInfo]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const isLiveBroadcasting = activeRouteName === routes.GO_LIVE;
+  const isOtaForceUpdateActive = isForceOtaUpdate(updateInfo);
+
+  const runUpdateCheck = useCallback(async () => {
+    if (checkingUpdateRef.current || activeUpdateRef.current) {
+      return;
+    }
+    checkingUpdateRef.current = true;
+    try {
+      const next = await isAppUpdateAvailable();
+      if (!isMountedRef.current || !next) {
+        return;
+      }
+      if (
+        !isForceOtaUpdate(next) &&
+        dismissedBundleIdRef.current &&
+        dismissedBundleIdRef.current === next.id
+      ) {
+        return;
+      }
+      setUpdateInfo(next);
+      setCheckUpdate(true);
+    } finally {
+      checkingUpdateRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    runUpdateCheck();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        runUpdateCheck();
+      }
+    });
+    return () => sub.remove();
+  }, [runUpdateCheck]);
+
+  const handleNavStateChange = useCallback((state?: NavigationState) => {
+    setActiveRouteName(getActiveRouteName(state));
+  }, []);
+
+  const onCloseUpdateModal = useCallback(() => {
+    if (updateInfo?.id) {
+      dismissedBundleIdRef.current = updateInfo.id;
+    }
+    setCheckUpdate(false);
+    setUpdateInfo(null);
+  }, [updateInfo?.id]);
+
   return (
-    <NavigationContainer>
-      {!isAuthenticated ? (
-        <AuthNavigation />
-      ) : (
-        <>
-          <RoleSync />
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen
-              name={routes.TABS}
-              component={showCreator ? CreatorNavigation : ViewerNavigation}
-            />
-            <Stack.Screen
-              name={routes.CREATE_TOURNAMENT}
-              component={CreateTournamentScreen}
-            />
-            <Stack.Screen name={routes.ADD_TEAM} component={AddTeamScreen} />
-            <Stack.Screen
-              name={routes.PLAYOFF_FORMAT}
-              component={PlayoffFormatScreen}
-            />
-            <Stack.Screen
-              name={routes.SCHEDULE_MATCH}
-              component={ScheduleMatchScreen}
-            />
-            <Stack.Screen name={routes.TOSS} component={TossScreen} />
-            <Stack.Screen
-              name={routes.OPENING_PLAYERS}
-              component={OpeningPlayersScreen}
-            />
-            <Stack.Screen
-              name={routes.LIVE_SCORING}
-              component={LiveScoringScreen}
-            />
-            <Stack.Screen
-              name={routes.GO_LIVE}
-              component={GoLiveScreen}
-              options={{
-                orientation: 'landscape',
-                gestureEnabled: false,
-                animation: 'fade',
-                statusBarHidden: true,
-                autoHideHomeIndicator: true,
-              }}
-            />
-            <Stack.Screen
-              name={routes.WATCH_LIVE}
-              component={WatchLiveScreen}
-            />
-            <Stack.Screen name={routes.TEAMS} component={TeamsScreen} />
-            <Stack.Screen name={routes.STANDINGS} component={StandingsScreen} />
-            <Stack.Screen
-              name={routes.SUPER_OVER}
-              component={SuperOverScreen}
-            />
-            <Stack.Screen
-              name={routes.MATCH_RESULT}
-              component={MatchResultScreen}
-            />
-            <Stack.Screen
-              name={routes.TOURNAMENT_COMPLETE}
-              component={TournamentCompleteScreen}
-            />
-            <Stack.Screen
-              name={routes.PLAYER_PROFILE}
-              component={PlayerProfileScreen}
-            />
-          </Stack.Navigator>
-        </>
-      )}
-    </NavigationContainer>
+    <>
+      <NavigationContainer onStateChange={handleNavStateChange}>
+        {!isAuthenticated ? (
+          <AuthNavigation />
+        ) : (
+          <>
+            <RoleSync />
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen
+                name={routes.TABS}
+                component={showCreator ? CreatorNavigation : ViewerNavigation}
+              />
+              <Stack.Screen
+                name={routes.CREATE_TOURNAMENT}
+                component={CreateTournamentScreen}
+              />
+              <Stack.Screen name={routes.ADD_TEAM} component={AddTeamScreen} />
+              <Stack.Screen
+                name={routes.PLAYOFF_FORMAT}
+                component={PlayoffFormatScreen}
+              />
+              <Stack.Screen
+                name={routes.SCHEDULE_MATCH}
+                component={ScheduleMatchScreen}
+              />
+              <Stack.Screen name={routes.TOSS} component={TossScreen} />
+              <Stack.Screen
+                name={routes.OPENING_PLAYERS}
+                component={OpeningPlayersScreen}
+              />
+              <Stack.Screen
+                name={routes.LIVE_SCORING}
+                component={LiveScoringScreen}
+              />
+              <Stack.Screen
+                name={routes.GO_LIVE}
+                component={GoLiveScreen}
+                options={{
+                  orientation: 'landscape',
+                  gestureEnabled: false,
+                  animation: 'fade',
+                  statusBarHidden: true,
+                  autoHideHomeIndicator: true,
+                }}
+              />
+              <Stack.Screen
+                name={routes.WATCH_LIVE}
+                component={WatchLiveScreen}
+              />
+              <Stack.Screen name={routes.TEAMS} component={TeamsScreen} />
+              <Stack.Screen name={routes.STANDINGS} component={StandingsScreen} />
+              <Stack.Screen
+                name={routes.SUPER_OVER}
+                component={SuperOverScreen}
+              />
+              <Stack.Screen
+                name={routes.MATCH_RESULT}
+                component={MatchResultScreen}
+              />
+              <Stack.Screen
+                name={routes.TOURNAMENT_COMPLETE}
+                component={TournamentCompleteScreen}
+              />
+              <Stack.Screen
+                name={routes.PLAYER_PROFILE}
+                component={PlayerProfileScreen}
+              />
+            </Stack.Navigator>
+          </>
+        )}
+      </NavigationContainer>
+
+      <UpdateAppModal
+        visible={checkUpdate && !isOtaForceUpdateActive && !isLiveBroadcasting}
+        onClose={onCloseUpdateModal}
+        updateInfo={updateInfo}
+      />
+
+      {isOtaForceUpdateActive && !isLiveBroadcasting ? (
+        <OtaForceUpdate updateInfo={updateInfo} />
+      ) : null}
+    </>
   );
 };
 

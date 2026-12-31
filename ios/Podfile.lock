@@ -18,6 +18,30 @@ PODS:
   - hermes-engine (260318099.0.9):
     - hermes-engine/Pre-built (= 260318099.0.9)
   - hermes-engine/Pre-built (260318099.0.9)
+  - HotUpdater (1.2.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-FabricImage
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - Logboard (2.5.0)
   - MMKVCore (2.4.0)
   - NitroFetch (1.11.0):
@@ -2850,6 +2874,7 @@ DEPENDENCIES:
   - glog (from `build/rndeps-facades/glog`)
   - HaishinKit (~> 2.0)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
+  - "HotUpdater (from `../node_modules/@hot-updater/react-native`)"
   - NitroFetch (from `../node_modules/react-native-nitro-fetch`)
   - NitroMmkv (from `../node_modules/react-native-mmkv`)
   - NitroModules (from `../node_modules/react-native-nitro-modules`)
@@ -2979,6 +3004,8 @@ EXTERNAL SOURCES:
   hermes-engine:
     :podspec: "../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec"
     :tag: hermes-v260318099.0.9
+  HotUpdater:
+    :path: "../node_modules/@hot-updater/react-native"
   NitroFetch:
     :path: "../node_modules/react-native-nitro-fetch"
   NitroMmkv:
@@ -3192,6 +3219,7 @@ SPEC CHECKSUMS:
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
   HaishinKit: add48c1321b98351e38498fe869efee230c92d05
   hermes-engine: 319297c29f3f1ae72ab9c015de2a23b212be4cc2
+  HotUpdater: fe245e8272aa53e3a59d68c26d4ee3ca3b66a5fa
   Logboard: 4674a3d86681539a0ad1fca528d888b90871e268
   MMKVCore: 3d16ce9f7d411e135020915fde98a056859a1efa
   NitroFetch: 68afba67e54970d35ba1b6de7a04ab2ce1a67bed

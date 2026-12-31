@@ -88,3 +88,7 @@ yarn-error.log
 # Native iOS local config (keep *.xcconfig.example committed)
 ios/Config/*.xcconfig
 !ios/Config/*.xcconfig.example
+# hot-updater
+.env.hotupdater
+.hot-updater/output
+.hot-updater/log
