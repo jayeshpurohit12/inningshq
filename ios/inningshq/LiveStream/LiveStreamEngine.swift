@@ -526,8 +526,10 @@ final class LiveStreamEngine {
     // 2 Hz snapshot cap avoids 60fps GPU/CPU redraws on mostly-static cricket scoreboards.
     snapshotTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
       guard let self, (self.overlayVisible || self.isPaused), let webView = self.overlayWrapper?.webView else { return }
+      guard webView.bounds.width > 0, webView.bounds.height > 0 else { return }
       let config = WKSnapshotConfiguration()
       config.afterScreenUpdates = false
+      config.rect = webView.bounds
       webView.takeSnapshot(with: config) { [weak self] image, _ in
         guard let cgImage = image?.cgImage else { return }
         self?.overlayEffect.updateSnapshot(CIImage(cgImage: cgImage))

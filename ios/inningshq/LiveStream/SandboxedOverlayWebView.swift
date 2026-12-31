@@ -21,9 +21,15 @@ final class SandboxedOverlayWebView: NSObject, WKNavigationDelegate {
     let view = WKWebView(frame: CGRect(origin: .zero, size: size), configuration: config)
     view.isOpaque = false
     view.backgroundColor = .clear
+    view.clipsToBounds = true
     view.scrollView.isOpaque = false
     view.scrollView.backgroundColor = .clear
     view.scrollView.isScrollEnabled = false
+    view.scrollView.bounces = false
+    view.scrollView.contentInsetAdjustmentBehavior = .never
+    view.scrollView.automaticallyAdjustsScrollIndicatorInsets = false
+    view.scrollView.contentInset = .zero
+    view.scrollView.scrollIndicatorInsets = .zero
     view.isUserInteractionEnabled = false
 
     self.webView = view
