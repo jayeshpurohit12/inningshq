@@ -4,7 +4,10 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { CreatorCupsApi } from '../../../apis/creator/cups';
 import type { EditTournamentPayload } from '../../../components/creator/edit-tournament-modal';
-import { hasTournamentStarted } from '../../../constants/Tournament';
+import {
+  hasTournamentStarted,
+  isTournamentFinished,
+} from '../../../constants/Tournament';
 import {
   useCupDetailsQuery,
   useMeQuery,
@@ -110,14 +113,14 @@ export function useCreatorTournamentScreen() {
     [cup, queryClient],
   );
 
-  const isChampionCrowned = Boolean(cup?.champion);
+  const isChampionCrowned = isTournamentFinished(cup);
   const statusLabel = isChampionCrowned
     ? 'Complete'
     : liveCount > 0
-    ? `${liveCount} Live`
-    : cup?.status === 'published'
-    ? 'Published'
-    : 'Draft';
+      ? `${liveCount} Live`
+      : cup?.status === 'published'
+        ? 'Published'
+        : 'Draft';
 
   const isLoadingInitial =
     meQuery.isLoading || (Boolean(selectedCupId) && !cup && cupQuery.isLoading);

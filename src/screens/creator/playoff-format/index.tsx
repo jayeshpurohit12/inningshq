@@ -25,7 +25,10 @@ import BracketPreview from '../../../components/common/bracket-preview';
 import PrimaryButton from '../../../components/common/primary-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
-import { hasTournamentStarted } from '../../../constants/Tournament';
+import {
+  hasTournamentStarted,
+  isTournamentFinished,
+} from '../../../constants/Tournament';
 import { useCupDetailsQuery } from '../../../hooks/useTournamentQueries';
 import type { PlayoffFormat } from '../../../types/api';
 import { getErrorMessage } from '../../../utils/error';
@@ -133,7 +136,8 @@ export const PlayoffFormatScreen: React.FC<Props> = ({ route, navigation }) => {
     if (cup?.format) setSelected(cup.format);
   }, [cup?.format]);
 
-  const locked = hasTournamentStarted(cup?.fixtures);
+  const isFinished = isTournamentFinished(cup);
+  const locked = hasTournamentStarted(cup?.fixtures) || isFinished;
   const activeOption = useMemo(
     () => OPTIONS.find(o => o.format === selected) ?? OPTIONS[0],
     [selected],
@@ -265,7 +269,14 @@ export const PlayoffFormatScreen: React.FC<Props> = ({ route, navigation }) => {
       {/* Pinned Bottom CTA */}
       <View style={[styles.bottomBar, footerPadding]}>
         <PrimaryButton
-          title={locked ? 'Continue to Schedule' : 'Save & Continue'}
+          title={
+            isFinished
+              ? 'Tournament Completed'
+              : locked
+                ? 'Continue to Schedule'
+                : 'Save & Continue'
+          }
+          disabled={isFinished}
           variant="lime"
           loading={saving}
           onPress={saveAndContinue}

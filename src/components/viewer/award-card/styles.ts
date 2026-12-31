@@ -4,16 +4,15 @@ import { scale, Shadows, verticalScale } from '../../../constants/Layout';
 
 export const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(11),
+    width: '100%',
     backgroundColor: Colors.surface,
-    borderRadius: scale(16),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(11),
+    borderRadius: scale(18),
+    paddingHorizontal: scale(14),
+    paddingTop: verticalScale(13),
+    paddingBottom: verticalScale(12),
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: verticalScale(10),
+    gap: verticalScale(10),
     ...Shadows.card,
   },
   cardPressed: {
@@ -24,37 +23,95 @@ export const styles = StyleSheet.create({
     borderColor: Colors.limeBorder,
     borderWidth: 1.5,
   },
-  iconBox: {
-    width: scale(36),
-    height: scale(36),
-    borderRadius: scale(11),
-    backgroundColor: Colors.indigoTint,
+  headerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    gap: scale(8),
   },
-  iconBoxHighlight: {
-    backgroundColor: Colors.lime,
+  titlePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(5),
+    paddingHorizontal: scale(9),
+    paddingVertical: verticalScale(3.5),
+    borderRadius: 999,
+    flexShrink: 1,
   },
-  info: {
-    flex: 1,
-    gap: verticalScale(1.5),
+  pillAmber: {
+    backgroundColor: Colors.warningSoft,
   },
-  title: {
-    fontSize: scale(10.5),
-    fontWeight: '800',
-    color: Colors.textMuted,
+  pillIndigo: {
+    backgroundColor: Colors.indigoTint,
+  },
+  pillEmerald: {
+    backgroundColor: Colors.successSoft,
+  },
+  pillLime: {
+    backgroundColor: Colors.limeSoft,
+  },
+  titleText: {
+    fontSize: scale(9.5),
+    fontWeight: '900',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
+  titleTextAmber: {
+    color: Colors.warning,
+  },
+  titleTextIndigo: {
+    color: Colors.indigo,
+  },
+  titleTextEmerald: {
+    color: Colors.success,
+  },
+  titleTextLime: {
+    color: Colors.limeText,
+  },
+  metricRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: scale(4),
+    flexShrink: 0,
+  },
+  metricValue: {
+    fontSize: scale(16),
+    fontWeight: '900',
+    color: Colors.indigo,
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -0.3,
+  },
+  metricSub: {
+    fontSize: scale(9.5),
+    fontWeight: '800',
+    color: Colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  playerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(12),
+  },
+  info: {
+    flex: 1,
+    minWidth: 0,
+    gap: verticalScale(2),
+  },
   name: {
-    fontSize: scale(14.5),
+    fontSize: scale(16),
     fontWeight: '900',
     color: Colors.textPrimary,
+    letterSpacing: -0.2,
   },
   subtitle: {
-    fontSize: scale(11.5),
-    fontWeight: '700',
-    color: Colors.indigo,
+    fontSize: scale(12),
+    fontWeight: '600',
+    color: Colors.textSecondary,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: Colors.divider,
   },
   reason: {
     fontSize: scale(11.5),

@@ -210,7 +210,7 @@ describe('MatchResultScreen', () => {
     expect(texts).toContain('Harbour Tigers won by 4 runs');
     expect(texts).toContain('Jayesh');
     expect(texts).toContain('Harbour Tigers');
-    expect(texts).toContain('96 MVP pts');
+    expect(texts).toContain('96 PTS');
     expect(texts).toContain('48 (26)');
     expect(texts).toContain('2/16');
     expect(texts).toContain('1');

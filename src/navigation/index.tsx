@@ -196,6 +196,7 @@ export const RootNavigation: React.FC = () => {
               <Stack.Screen
                 name={routes.TOURNAMENT_COMPLETE}
                 component={TournamentCompleteScreen}
+                options={{ statusBarStyle: 'light' }}
               />
               <Stack.Screen
                 name={routes.PLAYER_PROFILE}

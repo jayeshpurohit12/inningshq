@@ -19,7 +19,11 @@ import AwardsList from '../../../components/viewer/awards-list';
 import MvpCard from '../../../components/viewer/mvp-card';
 import Colors from '../../../constants/Colors';
 import { scale } from '../../../constants/Layout';
-import { formatMatchDate, formatOvers } from '../../../utils/cricket';
+import {
+  buildPlayerAvatarMap,
+  formatMatchDate,
+  formatOvers,
+} from '../../../utils/cricket';
 
 import { useMatchResultScreen } from './hooks';
 import MatchResultSkeleton from './skeleton/MatchResultSkeleton';
@@ -66,19 +70,27 @@ export const MatchResultScreen: React.FC<Props> = ({ route, navigation }) => {
     () =>
       match
         ? {
-            icon: (
-              <Share2
-                size={scale(16)}
-                color={Colors.indigo}
-                strokeWidth={2.2}
-              />
-            ),
-            accessibilityLabel: 'Share match result',
-            onPress: handleShare,
-          }
+          icon: (
+            <Share2
+              size={scale(16)}
+              color={Colors.indigo}
+              strokeWidth={2.2}
+            />
+          ),
+          accessibilityLabel: 'Share match result',
+          onPress: handleShare,
+        }
         : undefined,
     [match, handleShare],
   );
+
+  const playerAvatarMap = useMemo(
+    () => buildPlayerAvatarMap(cup?.players),
+    [cup?.players],
+  );
+  const mvpAvatarUri = mvp
+    ? mvp.avatar ?? playerAvatarMap.get(mvp.id)
+    : null;
 
   const renderTabBar = useCallback(
     (props: React.ComponentProps<typeof TabBar<ResultRoute>>) => (
@@ -136,7 +148,8 @@ export const MatchResultScreen: React.FC<Props> = ({ route, navigation }) => {
           <MvpCard
             badge="Player of the Match"
             award={mvp}
-            teamName={mvpTeam?.name}
+            team={mvpTeam}
+            avatarUri={mvpAvatarUri}
             onPress={handleOpenPlayer}
           />
 
@@ -144,6 +157,7 @@ export const MatchResultScreen: React.FC<Props> = ({ route, navigation }) => {
             title="Match Awards"
             awards={match?.awards}
             playerTeamMap={playerTeamMap}
+            playerAvatarMap={playerAvatarMap}
             onOpenPlayer={handleOpenPlayer}
           />
 
@@ -207,7 +221,9 @@ export const MatchResultScreen: React.FC<Props> = ({ route, navigation }) => {
       match,
       mvp,
       mvpTeam,
+      mvpAvatarUri,
       playerTeamMap,
+      playerAvatarMap,
       isRefetching,
       index,
       handleRefresh,

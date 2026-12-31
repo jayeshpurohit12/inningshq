@@ -57,7 +57,7 @@ describe('AddTeamScreen deleted-player editing', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    jest.spyOn(Alert, 'alert').mockImplementation(() => { });
     mockedCupQuery.mockReturnValue({
       data: {
         id: 10,
@@ -385,17 +385,10 @@ describe('AddTeamScreen deleted-player editing', () => {
     });
   });
 
-  it('omits phone when updating an unchanged deleted player on a locked roster', async () => {
+  it('hides player edit controls when roster is locked after a match starts', async () => {
     const mockedUpdatePlayer = CreatorCupsApi.updatePlayer as jest.MockedFunction<
       typeof CreatorCupsApi.updatePlayer
     >;
-    mockedUpdatePlayer.mockResolvedValue({
-      id: 102,
-      name: 'Former Locked',
-      phone: '',
-      gender: 'male',
-      role: 'vice',
-    });
 
     const { renderer } = await renderEditTeam(
       [
@@ -425,38 +418,13 @@ describe('AddTeamScreen deleted-player editing', () => {
       true,
     );
 
-    const editBtn = renderer.root.find(
+    const editButtons = renderer.root.findAll(
       node =>
         node.props.accessibilityLabel === 'Edit Former Player' &&
         typeof node.props.onPress === 'function',
     );
-    await ReactTestRenderer.act(async () => {
-      editBtn.props.onPress();
-    });
-
-    const nameInput = renderer.root.find(
-      node =>
-        node.type === TextInput && node.props.placeholder === 'Aarav Shah',
-    );
-    await ReactTestRenderer.act(async () => {
-      nameInput.props.onChangeText('Former Locked');
-    });
-
-    const updatePlayerBtn = renderer.root.find(
-      node =>
-        node.props.title === 'Update Player' &&
-        typeof node.props.onPress === 'function',
-    );
-    await ReactTestRenderer.act(async () => {
-      updatePlayerBtn.props.onPress();
-      await flushPromises();
-    });
-
-    expect(mockedUpdatePlayer).toHaveBeenCalledWith(10, 5, 102, {
-      name: 'Former Locked',
-      gender: 'male',
-      role: 'vice',
-    });
+    expect(editButtons).toHaveLength(0);
+    expect(mockedUpdatePlayer).not.toHaveBeenCalled();
 
     await ReactTestRenderer.act(async () => {
       renderer.unmount();

@@ -57,6 +57,7 @@ export interface UpdateTeamPayload
 
 export interface OwnerTeamDetail extends Team {
   locked: boolean;
+  isFinished?: boolean;
   players: OwnerPlayer[];
 }
 

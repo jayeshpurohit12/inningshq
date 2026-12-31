@@ -11,4 +11,5 @@ export interface QuickActionProps {
   Icon: LucideIcon;
   onPress: () => void;
   highlight?: boolean;
+  disabled?: boolean;
 }

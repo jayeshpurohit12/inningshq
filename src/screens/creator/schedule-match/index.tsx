@@ -31,6 +31,7 @@ import {
   CheckCircle2,
   Clock,
   Info,
+  Lock,
   MapPin,
   Radio,
 } from 'lucide-react-native';
@@ -44,6 +45,7 @@ import TeamCrest from '../../../components/common/team-crest';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 import { useCupDetailsQuery } from '../../../hooks/useTournamentQueries';
+import { isTournamentFinished } from '../../../constants/Tournament';
 import type { PlayoffFormat } from '../../../types/api';
 import { extractYouTubeId } from '../../../utils/cricket';
 import { getErrorMessage } from '../../../utils/error';
@@ -261,6 +263,7 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
       formik.setFieldValue('venue', cup.venue, false);
     }
   }, [cup?.venue]);
+  const isFinished = isTournamentFinished(cup);
   const minRequiredTeams = minTeamsForFormat(cup?.format);
   const needsMoreTeams = Boolean(cup && teams.length < minRequiredTeams);
 
@@ -344,7 +347,7 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
         }}
         validationSchema={fixtureSchema}
         onSubmit={async (values, { setSubmitting }) => {
-          if (submittingRef.current || needsMoreTeams) return;
+          if (submittingRef.current || needsMoreTeams || isFinished) return;
           submittingRef.current = true;
           const teamAName = teamMap.get(values.teamA!)?.name ?? 'Team A';
           const teamBName = teamMap.get(values.teamB!)?.name ?? 'Team B';
@@ -425,28 +428,28 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
           const duplicateFixture =
             values.teamA && values.teamB && values.teamA !== values.teamB
               ? fixtures.some(
-                  f =>
-                    f.stage === 'league' &&
-                    ((f.a === values.teamA && f.b === values.teamB) ||
-                      (f.a === values.teamB && f.b === values.teamA)),
-                )
+                f =>
+                  f.stage === 'league' &&
+                  ((f.a === values.teamA && f.b === values.teamB) ||
+                    (f.a === values.teamB && f.b === values.teamA)),
+              )
               : false;
 
           const timeCollision =
             values.teamA && values.teamB
               ? fixtures.some(f => {
-                  if (!f.time) return false;
-                  const diff = Math.abs(
-                    new Date(f.time).getTime() - values.scheduledAt.getTime(),
-                  );
-                  if (diff >= 60_000) return false;
-                  return (
-                    f.a === values.teamA ||
-                    f.b === values.teamA ||
-                    f.a === values.teamB ||
-                    f.b === values.teamB
-                  );
-                })
+                if (!f.time) return false;
+                const diff = Math.abs(
+                  new Date(f.time).getTime() - values.scheduledAt.getTime(),
+                );
+                if (diff >= 60_000) return false;
+                return (
+                  f.a === values.teamA ||
+                  f.b === values.teamA ||
+                  f.a === values.teamB ||
+                  f.b === values.teamB
+                );
+              })
               : false;
 
           const hasValidYouTube =
@@ -456,8 +459,8 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
           const conflictMessage = duplicateFixture
             ? 'These two teams are already scheduled to play each other.'
             : timeCollision
-            ? 'One of these teams already has a match at this time.'
-            : null;
+              ? 'One of these teams already has a match at this time.'
+              : null;
 
           const handleAndroidDateChange = (
             event: DateTimePickerEvent,
@@ -486,6 +489,7 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
           };
 
           const canPublish =
+            !isFinished &&
             !needsMoreTeams &&
             !duplicateFixture &&
             !timeCollision &&
@@ -501,8 +505,27 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
                 showsVerticalScrollIndicator={false}
                 bottomOffset={verticalScale(24)}
               >
+                {isFinished ? (
+                  <View style={styles.noticeCard}>
+                    <Lock
+                      size={scale(18)}
+                      color={Colors.warning}
+                      strokeWidth={2.2}
+                    />
+                    <View style={styles.noticeBody}>
+                      <Text style={styles.noticeTitle}>
+                        Tournament completed
+                      </Text>
+                      <Text style={styles.noticeText}>
+                        This tournament is finished and locked. New matches
+                        cannot be scheduled.
+                      </Text>
+                    </View>
+                  </View>
+                ) : null}
+
                 {/* Insufficient Teams Guard */}
-                {needsMoreTeams ? (
+                {!isFinished && needsMoreTeams ? (
                   <View style={styles.noticeCard}>
                     <AlertCircle
                       size={scale(18)}
@@ -733,7 +756,7 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
               {/* Pinned Bottom Publish Bar */}
               <View style={[styles.bottomBar, footerPadding]}>
                 <PrimaryButton
-                  title="Publish Fixture"
+                  title={isFinished ? 'Tournament Completed' : 'Publish Fixture'}
                   variant="lime"
                   loading={isSubmitting}
                   disabled={!canPublish}
@@ -793,7 +816,7 @@ export const ScheduleMatchScreen: React.FC<Props> = ({ route, navigation }) => {
                   >
                     <Pressable
                       style={[styles.modalSheet, modalPadding]}
-                      onPress={() => {}}
+                      onPress={() => { }}
                     >
                       <View style={styles.modalHeader}>
                         <Pressable

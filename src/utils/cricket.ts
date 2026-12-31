@@ -153,6 +153,16 @@ export function buildPlayerTeamMap(
   return map;
 }
 
+export function buildPlayerAvatarMap(
+  players: readonly Player[] = [],
+): Map<number, string> {
+  const map = new Map<number, string>();
+  for (const player of players) {
+    if (player.avatar) map.set(player.id, player.avatar);
+  }
+  return map;
+}
+
 export function computeResultSummary(
   innings: readonly InningsState[],
   winner: Team | undefined,
@@ -165,15 +175,13 @@ export function computeResultSummary(
   if (!first || !second) return `${winner.name} won`;
   if (second.team === winner.id && second.runs >= second.target) {
     const wktsLeft = Math.max(teamSize - 1 - second.wickets, 1);
-    return `${winner.name} won by ${wktsLeft} ${
-      wktsLeft === 1 ? 'wicket' : 'wickets'
-    }`;
+    return `${winner.name} won by ${wktsLeft} ${wktsLeft === 1 ? 'wicket' : 'wickets'
+      }`;
   }
   const runMargin = first.runs - second.runs;
   if (runMargin > 0) {
-    return `${winner.name} won by ${runMargin} ${
-      runMargin === 1 ? 'run' : 'runs'
-    }`;
+    return `${winner.name} won by ${runMargin} ${runMargin === 1 ? 'run' : 'runs'
+      }`;
   }
   return `${winner.name} won`;
 }

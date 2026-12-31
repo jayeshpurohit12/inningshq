@@ -78,7 +78,7 @@ export const styles = StyleSheet.create({
   list: {
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(16),
-    paddingBottom: verticalScale(28),
+    paddingBottom: verticalScale(70),
   },
   headerBlock: {
     marginBottom: verticalScale(4),
@@ -264,6 +264,9 @@ export const styles = StyleSheet.create({
   },
   statusDotPublished: {
     backgroundColor: Colors.success,
+  },
+  statusDotCompleted: {
+    backgroundColor: Colors.limeText,
   },
   statusDotDraft: {
     backgroundColor: Colors.warning,

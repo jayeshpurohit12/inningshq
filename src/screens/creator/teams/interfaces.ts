@@ -9,6 +9,7 @@ export interface TeamCardProps {
   players: Player[];
   expanded: boolean;
   locked: boolean;
+  isFinished: boolean;
   deleting: boolean;
   onToggleExpand: (teamId: number) => void;
   onViewPlayer: (playerId: number) => void;

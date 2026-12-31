@@ -43,6 +43,7 @@ import {
   QueryKeys,
   useCupDetailsQuery,
 } from '../../../hooks/useTournamentQueries';
+import { isTournamentFinished } from '../../../constants/Tournament';
 import type { PlayerGender, PlayerRole } from '../../../types/api';
 import { formatRoleShort } from '../../../utils/cricket';
 import { getErrorMessage } from '../../../utils/error';
@@ -92,12 +93,12 @@ function buildPlayerSchema(allowEmptyPhone: boolean) {
       .required('Player name is required'),
     digits: allowEmptyPhone
       ? Yup.string().matches(/^\d{10}$/, {
-          message: 'Enter a 10-digit mobile number',
-          excludeEmptyString: true,
-        })
+        message: 'Enter a 10-digit mobile number',
+        excludeEmptyString: true,
+      })
       : Yup.string()
-          .matches(/^\d{10}$/, 'Enter a 10-digit mobile number')
-          .required('Mobile number is required'),
+        .matches(/^\d{10}$/, 'Enter a 10-digit mobile number')
+        .required('Mobile number is required'),
     gender: Yup.mixed<PlayerGender>()
       .oneOf(['male', 'female', 'other'])
       .required(),
@@ -144,19 +145,21 @@ const RosterRow = memo(
             player.role === 'captain'
               ? 'lime'
               : player.role === 'vice'
-              ? 'indigo'
-              : 'muted'
+                ? 'indigo'
+                : 'muted'
           }
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Edit ${player.name}`}
-          hitSlop={6}
-          onPress={() => onEdit(index)}
-          style={styles.editPlayerBtn}
-        >
-          <Pencil size={scale(13)} color={Colors.indigo} strokeWidth={2.2} />
-        </Pressable>
+        {!locked ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Edit ${player.name}`}
+            hitSlop={6}
+            onPress={() => onEdit(index)}
+            style={styles.editPlayerBtn}
+          >
+            <Pencil size={scale(13)} color={Colors.indigo} strokeWidth={2.2} />
+          </Pressable>
+        ) : null}
         {!locked ? (
           <Pressable
             accessibilityRole="button"
@@ -182,6 +185,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const [loadingTeam, setLoadingTeam] = useState(isEditing);
   const [rosterLocked, setRosterLocked] = useState(false);
+  const [cupFinishedFromApi, setCupFinishedFromApi] = useState(false);
   const [teamName, setTeamName] = useState('');
   const [existingIcon, setExistingIcon] = useState<string | null>(null);
   const [iconFile, setIconFile] = useState<UploadImageFile | null>(null);
@@ -217,6 +221,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
         setTeamName(data.name);
         setExistingIcon(data.icon);
         setRosterLocked(data.locked);
+        setCupFinishedFromApi(Boolean(data.isFinished));
         setRoster(
           data.players.map(p => {
             const deleted = isDeletedPlayer(p);
@@ -245,6 +250,8 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
     };
   }, [cupId, teamId, navigation]);
 
+  const isFinished = isTournamentFinished(cup) || cupFinishedFromApi;
+  const effectiveRosterLocked = rosterLocked || isFinished;
   const hasCaptain = useMemo(
     () => roster.some(p => p.role === 'captain'),
     [roster],
@@ -252,11 +259,12 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
   const hasVice = useMemo(() => roster.some(p => p.role === 'vice'), [roster]);
   const isSquadFull = roster.length >= requiredSize;
   const formDisabled =
-    (rosterLocked && editingIndex === null) ||
-    (isSquadFull && editingIndex === null);
-  const canSave = rosterLocked
-    ? teamName.trim().length >= 2
-    : teamName.trim().length >= 2 &&
+    effectiveRosterLocked || (isSquadFull && editingIndex === null);
+  const canSave = isFinished
+    ? false
+    : effectiveRosterLocked
+      ? teamName.trim().length >= 2
+      : teamName.trim().length >= 2 &&
       roster.length === requiredSize &&
       hasCaptain &&
       hasVice;
@@ -355,6 +363,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
   );
 
   const saveTeam = useCallback(async () => {
+    if (isFinished) return;
     const cleanName = teamName.trim();
     if (!cleanName) {
       Alert.alert('Team name required', 'Enter your team name.');
@@ -387,14 +396,14 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
           ...(rosterLocked
             ? {}
             : {
-                players: roster.map(p => ({
-                  ...(typeof p.id === 'number' ? { id: p.id } : {}),
-                  name: p.name,
-                  phone: isDeletedPlayer(p) ? '' : p.phone,
-                  gender: p.gender,
-                  role: p.role,
-                })),
-              }),
+              players: roster.map(p => ({
+                ...(typeof p.id === 'number' ? { id: p.id } : {}),
+                name: p.name,
+                phone: isDeletedPlayer(p) ? '' : p.phone,
+                gender: p.gender,
+                role: p.role,
+              })),
+            }),
         });
         patchTeamInCaches(queryClient, cupId, savedTeam);
         // Refetch in background when roster is editable so server-reassigned player IDs stay fresh.
@@ -435,6 +444,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
       setSaving(false);
     }
   }, [
+    isFinished,
     teamName,
     rosterLocked,
     roster,
@@ -451,11 +461,13 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
   ]);
 
   const previewUri = iconFile?.uri ?? existingIcon;
-  const saveTitle = isEditing
-    ? 'Save Changes'
-    : roster.length === requiredSize
-    ? 'Save Team'
-    : `Save Team (${roster.length}/${requiredSize})`;
+  const saveTitle = isFinished
+    ? 'Tournament Completed'
+    : isEditing
+      ? 'Save Changes'
+      : roster.length === requiredSize
+        ? 'Save Team'
+        : `Save Team (${roster.length}/${requiredSize})`;
 
   return (
     <View style={styles.root}>
@@ -541,7 +553,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
             ) : null}
 
             {/* Roster Lock Notice */}
-            {rosterLocked ? (
+            {isFinished ? (
               <View style={styles.lockNotice}>
                 <Lock
                   size={scale(15)}
@@ -549,8 +561,20 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                   strokeWidth={2.4}
                 />
                 <Text style={styles.lockNoticeText}>
-                  A match has started. You can edit the team name, crest, or
-                  any player’s name/number below — squad size can’t change.
+                  This tournament is finished and locked. Teams and players are
+                  read-only.
+                </Text>
+              </View>
+            ) : effectiveRosterLocked ? (
+              <View style={styles.lockNotice}>
+                <Lock
+                  size={scale(15)}
+                  color={Colors.warning}
+                  strokeWidth={2.4}
+                />
+                <Text style={styles.lockNoticeText}>
+                  A match has started. Roster details are locked — only the team
+                  name and crest can be updated.
                 </Text>
               </View>
             ) : null}
@@ -559,6 +583,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
             <View style={styles.card}>
               <View style={styles.identityRow}>
                 <Pressable
+                  disabled={isFinished}
                   onPress={chooseCrest}
                   style={styles.crestWrap}
                   accessibilityLabel={
@@ -613,10 +638,11 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                   </Text>
                   <View style={styles.crestActions}>
                     <Pressable
+                      disabled={isFinished}
                       onPress={chooseCrest}
                       style={({ pressed }) => [
                         styles.smallBtn,
-                        pressed && styles.smallBtnPressed,
+                        pressed && !isFinished && styles.smallBtnPressed,
                       ]}
                     >
                       <Camera
@@ -650,6 +676,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
 
               <Text style={styles.label}>Team Name</Text>
               <TextInput
+                editable={!isFinished}
                 style={[
                   styles.input,
                   focusedField === 'team' && styles.inputFocused,
@@ -731,7 +758,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
             </View>
 
             {/* Add / Edit Player Formik Card */}
-            {!rosterLocked || editingIndex !== null ? (
+            {!effectiveRosterLocked ? (
               <Formik<PlayerFormValues>
                 innerRef={formikRef}
                 enableReinitialize
@@ -745,8 +772,8 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                     editingIndex !== null ? roster[editingIndex] : undefined;
                   const keepDeletedSlot = Boolean(
                     existingEntry &&
-                      isDeletedPlayer(existingEntry) &&
-                      values.digits.trim() === '',
+                    isDeletedPlayer(existingEntry) &&
+                    values.digits.trim() === '',
                   );
                   const fullPhone = keepDeletedSlot
                     ? ''
@@ -783,8 +810,7 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                   ) {
                     setFieldError(
                       'role',
-                      `Squad already has a ${
-                        values.role === 'captain' ? 'Captain' : 'Vice-captain'
+                      `Squad already has a ${values.role === 'captain' ? 'Captain' : 'Vice-captain'
                       }`,
                     );
                     setSubmitting(false);
@@ -1027,8 +1053,8 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                         editingIndex !== null
                           ? 'Update Player'
                           : isSquadFull
-                          ? 'Squad Full'
-                          : 'Add to Squad'
+                            ? 'Squad Full'
+                            : 'Add to Squad'
                       }
                       variant="outline"
                       loading={isSubmitting}
@@ -1064,13 +1090,13 @@ export const AddTeamScreen: React.FC<Props> = ({ route, navigation }) => {
                       p.id
                         ? `id-${p.id}`
                         : p.phone
-                        ? `phone-${p.phone}`
-                        : `idx-${idx}`
+                          ? `phone-${p.phone}`
+                          : `idx-${idx}`
                     }
                     player={p}
                     index={idx}
                     isLast={idx === roster.length - 1}
-                    locked={rosterLocked}
+                    locked={effectiveRosterLocked}
                     editing={editingIndex === idx}
                     onEdit={startEditPlayer}
                     onRemove={removePlayer}

@@ -51,6 +51,7 @@ export interface Player {
   team: number;
   name: string;
   role: PlayerRole;
+  avatar?: string | null;
 }
 
 export interface PlayerInput {
@@ -91,6 +92,7 @@ export interface StandingRow {
 export interface AwardEntry {
   id: number;
   name?: string;
+  avatar?: string | null;
   runs: number;
   balls: number;
   wickets: number;
@@ -124,6 +126,7 @@ export interface FixtureSummary {
 
 export interface CupDetails extends Cup {
   isOwner?: boolean;
+  isFinished?: boolean;
   teams: Team[];
   players: Player[];
   standings: StandingRow[];
@@ -280,6 +283,7 @@ export interface MeResponse {
     status: CupStatus;
     format: PlayoffFormat;
     logo: string | null;
+    isFinished?: boolean;
   }>;
   memberships: Array<{
     id: number;
@@ -376,6 +380,7 @@ export interface PlayerProfileResponse {
   name: string;
   gender?: string;
   role: PlayerRole;
+  avatar?: string | null;
   cupId: number;
   cupName: string;
   stats: DerivedPlayerStats;

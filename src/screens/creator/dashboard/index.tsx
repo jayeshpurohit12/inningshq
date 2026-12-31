@@ -55,13 +55,17 @@ const CupCard = memo(
     onOpenTeams,
     onOpenSchedule,
     onOpenManage,
+    onOpenComplete,
   }: CupCardProps) => {
+    const isFinished = Boolean(item.isFinished);
     const isPublished = item.status === 'published';
 
     return (
       <View style={styles.cupCard}>
         <Pressable
-          onPress={() => onOpenFormat(item.id)}
+          onPress={() =>
+            isFinished ? onOpenComplete(item.id) : onOpenFormat(item.id)
+          }
           style={({ pressed }) => [
             styles.cupTop,
             pressed && styles.cupTopPressed,
@@ -81,14 +85,20 @@ const CupCard = memo(
               <View
                 style={[
                   styles.statusDot,
-                  isPublished
-                    ? styles.statusDotPublished
-                    : styles.statusDotDraft,
+                  isFinished
+                    ? styles.statusDotCompleted
+                    : isPublished
+                      ? styles.statusDotPublished
+                      : styles.statusDotDraft,
                 ]}
               />
               <Text style={styles.metaText} numberOfLines={1}>
-                {isPublished ? 'Published' : 'Draft'} ·{' '}
-                {FORMAT_LABELS[item.format]}
+                {isFinished
+                  ? 'Completed'
+                  : isPublished
+                    ? 'Published'
+                    : 'Draft'}{' '}
+                · {FORMAT_LABELS[item.format]}
               </Text>
             </View>
           </View>
@@ -100,32 +110,58 @@ const CupCard = memo(
         </Pressable>
 
         <View style={styles.actionBar}>
-          <Pressable
-            onPress={() => onOpenTeams(item.id)}
-            style={({ pressed }) => [
-              styles.actionBtn,
-              pressed && styles.actionBtnPressed,
-            ]}
-          >
-            <Users size={scale(14)} color={Colors.indigo} strokeWidth={2.1} />
-            <Text style={styles.actionText}>Teams</Text>
-          </Pressable>
-          <View style={styles.actionDivider} />
-          <Pressable
-            onPress={() => onOpenSchedule(item.id)}
-            style={({ pressed }) => [
-              styles.actionBtn,
-              pressed && styles.actionBtnPressed,
-            ]}
-          >
-            <CalendarPlus
-              size={scale(14)}
-              color={Colors.indigo}
-              strokeWidth={2.1}
-            />
-            <Text style={styles.actionText}>Schedule</Text>
-          </Pressable>
-          <View style={styles.actionDivider} />
+          {!isFinished ? (
+            <>
+              <Pressable
+                onPress={() => onOpenTeams(item.id)}
+                style={({ pressed }) => [
+                  styles.actionBtn,
+                  pressed && styles.actionBtnPressed,
+                ]}
+              >
+                <Users
+                  size={scale(14)}
+                  color={Colors.indigo}
+                  strokeWidth={2.1}
+                />
+                <Text style={styles.actionText}>Teams</Text>
+              </Pressable>
+              <View style={styles.actionDivider} />
+              <Pressable
+                onPress={() => onOpenSchedule(item.id)}
+                style={({ pressed }) => [
+                  styles.actionBtn,
+                  pressed && styles.actionBtnPressed,
+                ]}
+              >
+                <CalendarPlus
+                  size={scale(14)}
+                  color={Colors.indigo}
+                  strokeWidth={2.1}
+                />
+                <Text style={styles.actionText}>Schedule</Text>
+              </Pressable>
+              <View style={styles.actionDivider} />
+            </>
+          ) : (
+            <>
+              <Pressable
+                onPress={() => onOpenComplete(item.id)}
+                style={({ pressed }) => [
+                  styles.actionBtn,
+                  pressed && styles.actionBtnPressed,
+                ]}
+              >
+                <Trophy
+                  size={scale(14)}
+                  color={Colors.indigo}
+                  strokeWidth={2.1}
+                />
+                <Text style={styles.actionText}>Awards</Text>
+              </Pressable>
+              <View style={styles.actionDivider} />
+            </>
+          )}
           <Pressable
             onPress={() => onOpenManage(item.id)}
             style={({ pressed }) => [
@@ -231,6 +267,11 @@ export const DashboardScreen: React.FC = () => {
     (cupId: number) => navigation.navigate(routes.STANDINGS, { cupId }),
     [navigation],
   );
+  const onOpenComplete = useCallback(
+    (cupId: number) =>
+      navigation.navigate(routes.TOURNAMENT_COMPLETE, { cupId }),
+    [navigation],
+  );
   const onScoreLive = useCallback(
     (matchId: number, cupId: number) =>
       navigation.navigate(routes.LIVE_SCORING, { matchId, cupId }),
@@ -245,9 +286,10 @@ export const DashboardScreen: React.FC = () => {
         onOpenTeams={onOpenTeams}
         onOpenSchedule={onOpenSchedule}
         onOpenManage={onOpenManage}
+        onOpenComplete={onOpenComplete}
       />
     ),
-    [onOpenFormat, onOpenTeams, onOpenSchedule, onOpenManage],
+    [onOpenFormat, onOpenTeams, onOpenSchedule, onOpenManage, onOpenComplete],
   );
 
   return (

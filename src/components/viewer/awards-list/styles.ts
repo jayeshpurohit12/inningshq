@@ -3,14 +3,27 @@ import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 
 export const styles = StyleSheet.create({
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: verticalScale(10),
+    paddingHorizontal: scale(2),
+  },
   sectionTitle: {
-    fontSize: scale(12),
+    fontSize: scale(11.5),
+    fontWeight: '900',
+    color: Colors.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.9,
+  },
+  countPill: {
+    fontSize: scale(11),
     fontWeight: '800',
     color: Colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: verticalScale(8),
-    paddingHorizontal: scale(2),
+  },
+  list: {
+    gap: verticalScale(10),
   },
 });
 

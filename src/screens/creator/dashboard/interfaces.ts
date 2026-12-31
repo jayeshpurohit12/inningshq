@@ -12,6 +12,7 @@ export interface CupCardProps {
   onOpenTeams: (cupId: number) => void;
   onOpenSchedule: (cupId: number) => void;
   onOpenManage: (cupId: number) => void;
+  onOpenComplete: (cupId: number) => void;
 }
 
 export interface LiveStripProps {

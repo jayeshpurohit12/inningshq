@@ -1,18 +1,12 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import Svg, { Path, Text as SvgText } from 'react-native-svg';
 import { Colors, TeamPalettes } from '../../../constants/Colors';
 import { teamInitials } from '../../../utils/cricket';
+import { resolveImageUri } from '../../../utils/media';
 
 import styles from './styles';
 import type { TeamCrestProps } from './interfaces';
-
-function resolveImageUri(uri: string | null | undefined): string | null {
-  if (!uri) return null;
-  if (/^(https?:\/\/|file:\/\/|content:\/\/|ph:\/\/)/i.test(uri)) return uri;
-  if (uri.startsWith('/')) return `file://${uri}`;
-  return null;
-}
 
 export const TeamCrest = memo(
   ({ name, size = 44, seed = 0, imageUri }: TeamCrestProps) => {
@@ -23,22 +17,44 @@ export const TeamCrest = memo(
     }, [name, seed]);
 
     const label = useMemo(() => teamInitials(name || 'CR'), [name]);
-    const resolvedUri = resolveImageUri(imageUri);
+    const resolvedUri = useMemo(() => resolveImageUri(imageUri), [imageUri]);
+    const [failedUri, setFailedUri] = useState<string | null>(null);
+    const roundedSize = Math.round(size);
 
-    if (resolvedUri) {
+    const imageContainerStyle = useMemo(
+      () => [
+        styles.wrap,
+        {
+          width: roundedSize,
+          height: roundedSize,
+          borderRadius: roundedSize / 2,
+        },
+      ],
+      [roundedSize],
+    );
+    const imageStyle = useMemo(
+      () => [
+        styles.image,
+        {
+          width: roundedSize,
+          height: roundedSize,
+          borderRadius: roundedSize / 2,
+        },
+      ],
+      [roundedSize],
+    );
+
+    const showImage = Boolean(resolvedUri && failedUri !== resolvedUri);
+
+    if (showImage && resolvedUri) {
       return (
-        <View
-          style={[
-            styles.wrap,
-            { width: size, height: size, borderRadius: size / 2 },
-          ]}
-        >
+        <View style={imageContainerStyle}>
           <Image
             source={{ uri: resolvedUri }}
-            style={[
-              styles.image,
-              { width: size, height: size, borderRadius: size / 2 },
-            ]}
+            onError={() => setFailedUri(resolvedUri)}
+            fadeDuration={0}
+            accessible={false}
+            style={imageStyle}
             resizeMode="cover"
           />
         </View>

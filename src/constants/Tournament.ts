@@ -48,3 +48,18 @@ export function hasTournamentStarted(
     fixtures?.some(f => f.status === 'live' || f.status === 'finished'),
   );
 }
+
+export function isTournamentFinished(
+  cup?: {
+    isFinished?: boolean;
+    champion?: number;
+    fixtures?: ReadonlyArray<{ stage: string; status: string }>;
+  } | null,
+): boolean {
+  if (!cup) return false;
+  if (cup.isFinished) return true;
+  if (cup.champion !== undefined && cup.champion !== null) return true;
+  return Boolean(
+    cup.fixtures?.some(f => f.stage === 'final' && f.status === 'finished'),
+  );
+}

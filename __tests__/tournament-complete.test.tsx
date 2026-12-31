@@ -1,9 +1,17 @@
 import React from 'react';
-import { Share } from 'react-native';
+import { Image, Share } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { useCupDetailsQuery } from '../src/hooks/useTournamentQueries';
 import routes from '../src/routes';
 import TournamentCompleteScreen from '../src/screens/viewer/tournament-complete';
+
+jest.mock('@react-navigation/native', () => {
+  const actual = jest.requireActual('@react-navigation/native');
+  return {
+    ...actual,
+    useFocusEffect: (cb: () => void) => cb(),
+  };
+});
 
 jest.mock('../src/hooks/useTournamentQueries', () => {
   const actual = jest.requireActual('../src/hooks/useTournamentQueries');
@@ -47,17 +55,48 @@ describe('TournamentCompleteScreen', () => {
         teams: [
           { id: 1, cup: 10, name: 'Harbour Tigers', icon: '' },
           { id: 2, cup: 10, name: 'Coast Kings', icon: '' },
+          { id: 3, cup: 10, name: 'Metro Stars', icon: '' },
         ],
         players: [
           { id: 7, team: 1, name: 'Jayesh', role: 'captain' },
           { id: 8, team: 2, name: 'Rohan', role: 'player' },
         ],
         standings: [],
-        fixtures: [],
+        fixtures: [
+          {
+            id: 1,
+            cup: 10,
+            stage: 'semi',
+            bracketLabel: 'Semifinal 1',
+            a: 2,
+            b: 3,
+            time: null,
+            venue: 'Mumbai',
+            video: null,
+            status: 'finished',
+            revision: 10,
+            winner: 2,
+          },
+          {
+            id: 2,
+            cup: 10,
+            stage: 'final',
+            bracketLabel: 'Final',
+            a: 1,
+            b: 2,
+            time: null,
+            venue: 'Mumbai',
+            video: null,
+            status: 'finished',
+            revision: 10,
+            winner: 1,
+          },
+        ],
         awards: {
           mvp: {
             id: 7,
             name: 'Jayesh',
+            avatar: 'https://cdn.example.com/jayesh.webp',
             runs: 120,
             balls: 72,
             wickets: 5,
@@ -104,12 +143,22 @@ describe('TournamentCompleteScreen', () => {
 
     const texts = getAllText(renderer);
     expect(texts).toContain('Harbour Tigers');
-    expect(texts).toContain('CHAMPIONS');
+    expect(texts).toContain('Champion');
+    expect(texts).toContain('Runner-Up');
+    expect(texts).toContain('3rd Place');
+    expect(texts).toContain('Metro Stars');
     expect(texts).toContain('Player of the Tournament');
-    expect(texts).toContain('236 MVP pts');
+    expect(texts).toContain('236 PTS');
     expect(texts).toContain('Tournament Awards');
     expect(texts).toContain('Best Batter');
     expect(texts).toContain('Coast Kings');
+
+    const avatarImages = renderer.root.findAllByType(Image);
+    expect(
+      avatarImages.some(
+        img => img.props.source?.uri === 'https://cdn.example.com/jayesh.webp',
+      ),
+    ).toBe(true);
 
     const mvpBtn = renderer.root.find(
       n =>
@@ -135,7 +184,7 @@ describe('TournamentCompleteScreen', () => {
     expect(shareSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         message:
-          'Harbour Tigers won Marina Cup!\nPlayer of the Tournament: Jayesh (MVP score 236)',
+          'Harbour Tigers won Marina Cup!\nRunner-Up: Coast Kings\n3rd Place: Metro Stars\nPlayer of the Tournament: Jayesh (MVP score 236)',
       }),
     );
 

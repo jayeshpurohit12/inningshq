@@ -284,6 +284,10 @@ export const styles = StyleSheet.create({
   actionTilePressed: {
     opacity: 0.8,
   },
+  actionTileDisabled: {
+    opacity: 0.48,
+    backgroundColor: Colors.surfaceMuted,
+  },
   actionIconWrap: {
     width: scale(34),
     height: scale(34),
@@ -295,10 +299,16 @@ export const styles = StyleSheet.create({
   actionIconHighlight: {
     backgroundColor: Colors.indigo,
   },
+  actionIconDisabled: {
+    backgroundColor: Colors.border,
+  },
   actionLabel: {
     fontSize: scale(11),
     fontWeight: '800',
     color: Colors.textPrimary,
+  },
+  actionLabelDisabled: {
+    color: Colors.textMuted,
   },
   segmentBar: {
     flexDirection: 'row',

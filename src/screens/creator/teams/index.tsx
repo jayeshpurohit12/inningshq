@@ -30,7 +30,10 @@ import StatusPill from '../../../components/common/status-pill';
 import TeamCrest from '../../../components/common/team-crest';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
-import { hasTournamentStarted } from '../../../constants/Tournament';
+import {
+  hasTournamentStarted,
+  isTournamentFinished,
+} from '../../../constants/Tournament';
 import {
   useCupDetailsQuery,
   useMeQuery,
@@ -52,6 +55,7 @@ const TeamCard = memo(
     players,
     expanded,
     locked,
+    isFinished,
     deleting,
     onToggleExpand,
     onViewPlayer,
@@ -138,8 +142,8 @@ const TeamCard = memo(
                       p.role === 'captain'
                         ? 'lime'
                         : p.role === 'vice'
-                        ? 'indigo'
-                        : 'muted'
+                          ? 'indigo'
+                          : 'muted'
                     }
                   />
                   <ChevronRight
@@ -156,17 +160,25 @@ const TeamCard = memo(
         ) : null}
 
         <View style={styles.actionBar}>
-          <Pressable
-            onPress={() => onEditTeam(team.id)}
-            style={({ pressed }) => [
-              styles.actionBtn,
-              pressed && styles.actionBtnPressed,
-            ]}
-          >
-            <Pencil size={scale(13)} color={Colors.indigo} strokeWidth={2.2} />
-            <Text style={styles.actionText}>Edit</Text>
-          </Pressable>
-          <View style={styles.actionDivider} />
+          {!isFinished ? (
+            <>
+              <Pressable
+                onPress={() => onEditTeam(team.id)}
+                style={({ pressed }) => [
+                  styles.actionBtn,
+                  pressed && styles.actionBtnPressed,
+                ]}
+              >
+                <Pencil
+                  size={scale(13)}
+                  color={Colors.indigo}
+                  strokeWidth={2.2}
+                />
+                <Text style={styles.actionText}>Edit</Text>
+              </Pressable>
+              <View style={styles.actionDivider} />
+            </>
+          ) : null}
           <Pressable
             onPress={onViewFullSquad}
             style={({ pressed }) => [
@@ -177,7 +189,7 @@ const TeamCard = memo(
             <Users size={scale(14)} color={Colors.indigo} strokeWidth={2.2} />
             <Text style={styles.actionText}>Squad</Text>
           </Pressable>
-          {!locked ? (
+          {!locked && !isFinished ? (
             <>
               <View style={styles.actionDivider} />
               <Pressable
@@ -247,7 +259,9 @@ export const CreatorTeamsScreen: React.FC = () => {
     return map;
   }, [cup?.players]);
 
-  const locked = hasTournamentStarted(cup?.fixtures);
+  const isFinished =
+    isTournamentFinished(cup) || Boolean(activeCupSummary?.isFinished);
+  const locked = hasTournamentStarted(cup?.fixtures) || isFinished;
 
   const headerPadding = useMemo(
     () => ({
@@ -325,6 +339,7 @@ export const CreatorTeamsScreen: React.FC = () => {
         players={playersByTeam.get(item.id) ?? []}
         expanded={expandedTeamId === item.id}
         locked={locked}
+        isFinished={isFinished}
         deleting={deletingId === item.id}
         onToggleExpand={onToggleExpand}
         onViewPlayer={onViewPlayer}
@@ -337,6 +352,7 @@ export const CreatorTeamsScreen: React.FC = () => {
       playersByTeam,
       expandedTeamId,
       locked,
+      isFinished,
       deletingId,
       onToggleExpand,
       onViewPlayer,
@@ -358,7 +374,7 @@ export const CreatorTeamsScreen: React.FC = () => {
           <Text style={styles.eyebrow}>INNINGS HQ</Text>
           <Text style={styles.screenTitle}>Teams</Text>
         </View>
-        {activeCupId ? (
+        {activeCupId && !isFinished ? (
           <Pressable
             accessibilityRole="button"
             onPress={() =>
@@ -480,7 +496,9 @@ export const CreatorTeamsScreen: React.FC = () => {
                     color={Colors.warning}
                     strokeWidth={2.4}
                   />
-                  <Text style={styles.lockText}>Locked</Text>
+                  <Text style={styles.lockText}>
+                    {isFinished ? 'Completed' : 'Locked'}
+                  </Text>
                 </View>
               ) : null}
             </View>
@@ -495,10 +513,19 @@ export const CreatorTeamsScreen: React.FC = () => {
                 />
               }
               title="No teams added yet"
-              subtitle="Register squads with captains, vice-captains, and player phone numbers."
-              actionLabel="Add First Team"
-              onAction={() =>
-                navigation.navigate(routes.ADD_TEAM, { cupId: activeCupId })
+              subtitle={
+                isFinished
+                  ? 'This tournament is completed and locked.'
+                  : 'Register squads with captains, vice-captains, and player phone numbers.'
+              }
+              actionLabel={isFinished ? undefined : 'Add First Team'}
+              onAction={
+                isFinished
+                  ? undefined
+                  : () =>
+                    navigation.navigate(routes.ADD_TEAM, {
+                      cupId: activeCupId,
+                    })
               }
             />
           }

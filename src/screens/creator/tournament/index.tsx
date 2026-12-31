@@ -53,27 +53,43 @@ const SECTIONS: ReadonlyArray<{ key: SectionKey; label: string }> = [
 ];
 
 const QuickActionTile = memo(
-  ({ label, Icon, onPress, highlight }: QuickActionProps) => (
+  ({ label, Icon, onPress, highlight, disabled }: QuickActionProps) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.actionTile,
-        highlight && styles.actionTileHighlight,
-        pressed && styles.actionTilePressed,
+        highlight && !disabled && styles.actionTileHighlight,
+        disabled && styles.actionTileDisabled,
+        pressed && !disabled && styles.actionTilePressed,
       ]}
     >
       <View
-        style={[styles.actionIconWrap, highlight && styles.actionIconHighlight]}
+        style={[
+          styles.actionIconWrap,
+          highlight && !disabled && styles.actionIconHighlight,
+          disabled && styles.actionIconDisabled,
+        ]}
       >
         <Icon
           size={scale(16)}
-          color={highlight ? Colors.lime : Colors.indigo}
+          color={
+            disabled
+              ? Colors.textMuted
+              : highlight
+                ? Colors.lime
+                : Colors.indigo
+          }
           strokeWidth={2.3}
         />
       </View>
-      <Text style={styles.actionLabel} numberOfLines={1}>
+      <Text
+        style={[styles.actionLabel, disabled && styles.actionLabelDisabled]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </Pressable>
@@ -227,8 +243,8 @@ export const CreatorTournamentScreen: React.FC = () => {
                     style={[
                       styles.statusBadge,
                       liveCount > 0 &&
-                        !isChampionCrowned &&
-                        styles.statusBadgeLive,
+                      !isChampionCrowned &&
+                      styles.statusBadgeLive,
                       isChampionCrowned && styles.statusBadgeChamp,
                     ]}
                   >
@@ -239,8 +255,8 @@ export const CreatorTournamentScreen: React.FC = () => {
                       style={[
                         styles.statusText,
                         liveCount > 0 &&
-                          !isChampionCrowned &&
-                          styles.statusTextLive,
+                        !isChampionCrowned &&
+                        styles.statusTextLive,
                         isChampionCrowned && styles.statusTextChamp,
                       ]}
                     >
@@ -381,6 +397,7 @@ export const CreatorTournamentScreen: React.FC = () => {
             <QuickActionTile
               label="Add Team"
               Icon={UserPlus}
+              disabled={isChampionCrowned}
               onPress={() =>
                 navigation.navigate(routes.ADD_TEAM, { cupId: cup.id })
               }
@@ -388,7 +405,12 @@ export const CreatorTournamentScreen: React.FC = () => {
             <QuickActionTile
               label="Schedule"
               Icon={CalendarPlus}
-              highlight={upcomingFixtures.length === 0 && cup.teams.length >= 2}
+              disabled={isChampionCrowned}
+              highlight={
+                !isChampionCrowned &&
+                upcomingFixtures.length === 0 &&
+                cup.teams.length >= 2
+              }
               onPress={() =>
                 navigation.navigate(routes.SCHEDULE_MATCH, { cupId: cup.id })
               }
@@ -396,6 +418,7 @@ export const CreatorTournamentScreen: React.FC = () => {
             <QuickActionTile
               label="Playoffs"
               Icon={GitBranch}
+              disabled={isChampionCrowned}
               onPress={() =>
                 navigation.navigate(routes.PLAYOFF_FORMAT, { cupId: cup.id })
               }
@@ -406,8 +429,8 @@ export const CreatorTournamentScreen: React.FC = () => {
               onPress={() =>
                 isChampionCrowned
                   ? navigation.navigate(routes.TOURNAMENT_COMPLETE, {
-                      cupId: cup.id,
-                    })
+                    cupId: cup.id,
+                  })
                   : navigation.navigate(routes.STANDINGS, { cupId: cup.id })
               }
             />
@@ -445,10 +468,17 @@ export const CreatorTournamentScreen: React.FC = () => {
               rows={cup.standings}
               teamMap={teamMap}
               emptyTitle="No teams yet"
-              emptySubtitle="Add teams to build the league table and track qualification."
-              emptyActionLabel="Add First Team"
-              onEmptyAction={() =>
-                navigation.navigate(routes.ADD_TEAM, { cupId: cup.id })
+              emptySubtitle={
+                isChampionCrowned
+                  ? 'This tournament is completed and locked.'
+                  : 'Add teams to build the league table and track qualification.'
+              }
+              emptyActionLabel={isChampionCrowned ? undefined : 'Add First Team'}
+              onEmptyAction={
+                isChampionCrowned
+                  ? undefined
+                  : () =>
+                    navigation.navigate(routes.ADD_TEAM, { cupId: cup.id })
               }
             />
           ) : null}
@@ -459,21 +489,27 @@ export const CreatorTournamentScreen: React.FC = () => {
               <View style={styles.card}>
                 <View style={styles.emptySection}>
                   <Text style={styles.emptySectionTitle}>
-                    No upcoming fixtures
+                    {isChampionCrowned
+                      ? 'Tournament completed'
+                      : 'No upcoming fixtures'}
                   </Text>
                   <Text style={styles.emptySectionText}>
-                    Schedule matches to kick off the tournament.
+                    {isChampionCrowned
+                      ? 'All matches are finished and this tournament is locked.'
+                      : 'Schedule matches to kick off the tournament.'}
                   </Text>
-                  <Pressable
-                    onPress={() =>
-                      navigation.navigate(routes.SCHEDULE_MATCH, {
-                        cupId: cup.id,
-                      })
-                    }
-                    style={styles.inlineBtn}
-                  >
-                    <Text style={styles.inlineBtnText}>Schedule Match</Text>
-                  </Pressable>
+                  {!isChampionCrowned ? (
+                    <Pressable
+                      onPress={() =>
+                        navigation.navigate(routes.SCHEDULE_MATCH, {
+                          cupId: cup.id,
+                        })
+                      }
+                      style={styles.inlineBtn}
+                    >
+                      <Text style={styles.inlineBtnText}>Schedule Match</Text>
+                    </Pressable>
+                  ) : null}
                 </View>
               </View>
             ) : (
@@ -542,29 +578,31 @@ export const CreatorTournamentScreen: React.FC = () => {
           {section === 'bracket' ? (
             <View>
               <BracketPreview format={cup.format} />
-              <View style={styles.bracketActions}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() =>
-                    navigation.navigate(routes.PLAYOFF_FORMAT, {
-                      cupId: cup.id,
-                    })
-                  }
-                  style={({ pressed }) => [
-                    styles.outlineBtn,
-                    pressed && styles.outlineBtnPressed,
-                  ]}
-                >
-                  <GitBranch
-                    size={scale(15)}
-                    color={Colors.indigo}
-                    strokeWidth={2.3}
-                  />
-                  <Text style={styles.outlineBtnText}>
-                    Configure Playoff Format
-                  </Text>
-                </Pressable>
-              </View>
+              {!isChampionCrowned ? (
+                <View style={styles.bracketActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      navigation.navigate(routes.PLAYOFF_FORMAT, {
+                        cupId: cup.id,
+                      })
+                    }
+                    style={({ pressed }) => [
+                      styles.outlineBtn,
+                      pressed && styles.outlineBtnPressed,
+                    ]}
+                  >
+                    <GitBranch
+                      size={scale(15)}
+                      color={Colors.indigo}
+                      strokeWidth={2.3}
+                    />
+                    <Text style={styles.outlineBtnText}>
+                      Configure Playoff Format
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
             </View>
           ) : null}
         </ScrollView>
