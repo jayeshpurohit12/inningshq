@@ -169,7 +169,9 @@ class LiveStreamModule(
     promise.resolve(true)
   }
 
-  override fun onHostResume() {}
+  override fun onHostResume() {
+    LiveStreamEngine.onHostResume()
+  }
   override fun onHostPause() {}
 
   override fun onHostDestroy() {

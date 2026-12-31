@@ -67,14 +67,14 @@ export const RootNavigation: React.FC = () => {
 
   const [checkUpdate, setCheckUpdate] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<OtaUpdateInfo | null>(null);
-  const [activeRouteName, setActiveRouteName] = useState<string | undefined>();
+  const [isLiveBroadcasting, setIsLiveBroadcasting] = useState(false);
   const checkingUpdateRef = useRef(false);
-  const activeUpdateRef = useRef(false);
+  const activeUpdateIdRef = useRef<string | null>(null);
   const dismissedBundleIdRef = useRef<string | null>(null);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
-    activeUpdateRef.current = Boolean(updateInfo);
+    activeUpdateIdRef.current = updateInfo?.id ?? null;
   }, [updateInfo]);
 
   useEffect(() => {
@@ -84,11 +84,10 @@ export const RootNavigation: React.FC = () => {
     };
   }, []);
 
-  const isLiveBroadcasting = activeRouteName === routes.GO_LIVE;
   const isOtaForceUpdateActive = isForceOtaUpdate(updateInfo);
 
   const runUpdateCheck = useCallback(async () => {
-    if (checkingUpdateRef.current || activeUpdateRef.current) {
+    if (checkingUpdateRef.current || activeUpdateIdRef.current !== null) {
       return;
     }
     checkingUpdateRef.current = true;
@@ -122,16 +121,17 @@ export const RootNavigation: React.FC = () => {
   }, [runUpdateCheck]);
 
   const handleNavStateChange = useCallback((state?: NavigationState) => {
-    setActiveRouteName(getActiveRouteName(state));
+    const isOnGoLive = getActiveRouteName(state) === routes.GO_LIVE;
+    setIsLiveBroadcasting(prev => (prev === isOnGoLive ? prev : isOnGoLive));
   }, []);
 
   const onCloseUpdateModal = useCallback(() => {
-    if (updateInfo?.id) {
-      dismissedBundleIdRef.current = updateInfo.id;
+    if (activeUpdateIdRef.current) {
+      dismissedBundleIdRef.current = activeUpdateIdRef.current;
     }
     setCheckUpdate(false);
     setUpdateInfo(null);
-  }, [updateInfo?.id]);
+  }, []);
 
   return (
     <>

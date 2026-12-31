@@ -25,6 +25,7 @@ import com.pedro.library.util.BitrateAdapter
 import com.pedro.library.view.OpenGlView
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Coordinates RootEncoder Camera2 + hardware MediaCodec (H.264/AAC) +
@@ -47,6 +48,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
 
   private val mainHandler = Handler(Looper.getMainLooper())
   private val releasing = AtomicBoolean(false)
+  private val sessionGeneration = AtomicInteger(0)
 
   private var appContext: Context? = null
   private var emitterRef: WeakReference<EventEmitter>? = null
@@ -134,6 +136,32 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     }
   }
 
+  private fun currentFacing(): CameraHelper.Facing =
+    if (cameraFacing == "front") CameraHelper.Facing.FRONT else CameraHelper.Facing.BACK
+
+  fun onHostResume() {
+    mainHandler.post {
+      val camera = rtmpCamera ?: return@post
+      val glView = openGlView ?: return@post
+      if (glView.holder.surface.isValid && !camera.isOnPreview) {
+        runWhenGlReady(glView, onReady = {
+          try {
+            if (!camera.isOnPreview) {
+              camera.startPreview(currentFacing(), currentWidth, currentHeight)
+            }
+          } catch (err: Exception) {
+            LogRedactor.e("Failed to restart camera preview on resume", err)
+          }
+        })
+      }
+      if (overlayVisible && !isPaused && viewFilter != null) {
+        camera.glInterface?.setFilter(viewFilter!!)
+        overlayWebView?.visibility = View.VISIBLE
+      }
+      previewContainerRef?.get()?.requestLayout()
+    }
+  }
+
   fun startPreview(
     context: Context,
     overlayUrl: String,
@@ -141,6 +169,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     width: Int,
     height: Int,
   ) {
+    val activeGen = sessionGeneration.incrementAndGet()
     appContext = context.applicationContext
     currentWidth = width
     currentHeight = height
@@ -148,6 +177,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     pendingAllowedOrigin = allowedOrigin
 
     mainHandler.post {
+      if (sessionGeneration.get() != activeGen) return@post
       ensureCameraAndView(context.applicationContext)
       setupOverlayWebView(context.applicationContext, overlayUrl, allowedOrigin, width, height)
       startThermalMonitor(context.applicationContext)
@@ -159,7 +189,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
           runWhenGlReady(glView, onReady = {
             try {
               if (!camera.isOnPreview) {
-                camera.startPreview(CameraHelper.Facing.BACK, width, height)
+                camera.startPreview(currentFacing(), width, height)
               }
             } catch (err: Exception) {
               LogRedactor.e("Failed to start camera preview", err)
@@ -508,11 +538,15 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
 
   /**
    * Deterministic, idempotent teardown executed in strict order (1 -> 6).
+   * Guarded by `sessionGeneration` so a queued teardown from a previous screen
+   * can never wipe out a newer GoLiveScreen session.
    */
   fun releaseAll(clearOverlayCache: Boolean = clearCacheOnStop) {
+    val targetGen = sessionGeneration.get()
     if (!releasing.compareAndSet(false, true)) return
     mainHandler.post {
       try {
+        if (sessionGeneration.get() != targetGen) return@post
         // 1. Stop RTMP socket & flush pending packets
         stopStreamInternal()
 
@@ -743,7 +777,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
       runWhenGlReady(glView, onReady = {
         try {
           if (!camera.isOnPreview) {
-            camera.startPreview(CameraHelper.Facing.BACK, currentWidth, currentHeight)
+            camera.startPreview(currentFacing(), currentWidth, currentHeight)
           }
         } catch (err: Exception) {
           LogRedactor.e("Failed to start camera preview on surfaceCreated", err)

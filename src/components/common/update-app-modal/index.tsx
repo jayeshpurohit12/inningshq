@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Modal, Text, View } from 'react-native';
 import { Download } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +30,26 @@ export interface UpdateAppModalProps {
 const DEFAULT_OTA_MESSAGE =
   'A new update is ready with improvements and fixes. Update now for the best experience.';
 
+const OtaDownloadProgressSection = memo(() => {
+  const percentage = useOtaDownloadProgress();
+  return (
+    <View style={styles.progressWrap}>
+      <ProgressBar
+        progress={percentage / 100}
+        height={scale(8)}
+        width={null}
+        color={Colors.indigo}
+        animated
+        animationType="timing"
+        borderRadius={scale(50)}
+        unfilledColor={Colors.surfaceMuted}
+        borderColor={Colors.transparent}
+      />
+      <Text style={styles.progressText}>{percentage}%</Text>
+    </View>
+  );
+});
+
 const UpdateAppModal: React.FC<UpdateAppModalProps> = ({
   visible,
   updateInfo,
@@ -32,9 +59,6 @@ const UpdateAppModal: React.FC<UpdateAppModalProps> = ({
   const [isUpdating, setIsUpdating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const isMountedRef = useRef(true);
-
-  const percentage = useOtaDownloadProgress();
-  const progress = percentage / 100;
 
   const isForceUpdate = isForceOtaUpdate(updateInfo);
   const isModalVisible = visible && Boolean(updateInfo) && !isForceUpdate;
@@ -89,10 +113,14 @@ const UpdateAppModal: React.FC<UpdateAppModalProps> = ({
     }
   }, [onClose, updateInfo]);
 
+  const sheetPaddingStyle = useMemo(
+    () => ({
+      paddingBottom: Math.max(bottomInset, verticalScale(16)),
+    }),
+    [bottomInset],
+  );
+
   const description = updateInfo?.message?.trim() || DEFAULT_OTA_MESSAGE;
-  const sheetPaddingStyle = {
-    paddingBottom: Math.max(bottomInset, verticalScale(16)),
-  };
 
   return (
     <Modal
@@ -122,22 +150,7 @@ const UpdateAppModal: React.FC<UpdateAppModalProps> = ({
           <Text style={styles.heading}>Update Available</Text>
           <Text style={styles.modalText}>{description}</Text>
 
-          {isUpdating ? (
-            <View style={styles.progressWrap}>
-              <ProgressBar
-                progress={progress}
-                height={scale(8)}
-                width={null}
-                color={Colors.indigo}
-                animated
-                animationType="timing"
-                borderRadius={scale(50)}
-                unfilledColor={Colors.surfaceMuted}
-                borderColor={Colors.transparent}
-              />
-              <Text style={styles.progressText}>{percentage}%</Text>
-            </View>
-          ) : null}
+          {isUpdating ? <OtaDownloadProgressSection /> : null}
 
           {errorMessage ? (
             <Text style={styles.errorText}>{errorMessage}</Text>

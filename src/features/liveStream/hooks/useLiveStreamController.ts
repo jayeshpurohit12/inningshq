@@ -62,7 +62,7 @@ export function hasTelemetryChanged(
 ): boolean {
   return (
     Math.round(prev.bitrateBps / 100_000) !==
-      Math.round(next.bitrateBps / 100_000) ||
+    Math.round(next.bitrateBps / 100_000) ||
     Math.round(prev.fps) !== Math.round(next.fps) ||
     prev.thermalState !== next.thermalState ||
     prev.networkHealth !== next.networkHealth ||
@@ -242,10 +242,11 @@ export function useLiveStreamController({
       if (!isMountedRef.current) return;
       setErrorMessage(sanitizeStreamError(event.message));
       if (event.fatal) {
-        setStreamState('error');
-        // Keep landscape locked while user is still reading the error on screen;
-        // orientation unlocks strictly when leaving the screen on unmount.
-        releaseMediaOnly();
+        setStreamState(prev => (prev === 'error' ? prev : 'error'));
+        // Stop only the RTMPS broadcast on fatal stream errors so the camera
+        // preview stays visible instead of flashing black; full releaseAll()
+        // still runs deterministically when leaving GoLiveScreen.
+        LiveStreamBridge.stopStream().catch(() => { });
       }
     });
 
@@ -293,7 +294,7 @@ export function useLiveStreamController({
           LiveStreamBridge.setScreenDimmed(
             true,
             BATTERY_SAVER_BRIGHTNESS,
-          ).catch(() => {});
+          ).catch(() => { });
         }
       },
     );

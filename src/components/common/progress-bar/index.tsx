@@ -1,4 +1,4 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo, useEffect, useMemo } from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import Animated, {
   Easing,
@@ -44,6 +44,7 @@ const ProgressBar: React.FC<IProgressBarProps> = ({
   const clamped = Number.isFinite(progress)
     ? Math.min(1, Math.max(0, progress))
     : 0;
+  const percent = Math.round(clamped * 100);
 
   const animatedProgress = useSharedValue(clamped);
 
@@ -57,9 +58,9 @@ const ProgressBar: React.FC<IProgressBarProps> = ({
       animationType === 'spring'
         ? withSpring(clamped, { damping: 20, stiffness: 180 })
         : withTiming(clamped, {
-            duration,
-            easing: Easing.out(Easing.cubic),
-          });
+          duration,
+          easing: Easing.out(Easing.cubic),
+        });
   }, [clamped, animated, animationType, duration, animatedProgress]);
 
   const fillStyle = useAnimatedStyle(() => ({
@@ -69,38 +70,39 @@ const ProgressBar: React.FC<IProgressBarProps> = ({
   const resolvedBorderWidth =
     borderWidth ?? (borderColor && borderColor !== Colors.transparent ? 1 : 0);
 
+  const accessibilityValue = useMemo(
+    () => ({ min: 0, max: 100, now: percent }),
+    [percent],
+  );
+
+  const trackDynamicStyle = useMemo<ViewStyle>(
+    () => ({
+      width: width ?? '100%',
+      height,
+      backgroundColor: unfilledColor,
+      borderRadius,
+      borderWidth: resolvedBorderWidth,
+      borderColor: resolvedBorderWidth > 0 ? borderColor : undefined,
+    }),
+    [width, height, unfilledColor, borderRadius, resolvedBorderWidth, borderColor],
+  );
+
+  const fillDynamicStyle = useMemo<ViewStyle>(
+    () => ({
+      backgroundColor: color,
+      borderRadius,
+    }),
+    [color, borderRadius],
+  );
+
   return (
     <View
       testID={testID}
       accessibilityRole="progressbar"
-      accessibilityValue={{
-        min: 0,
-        max: 100,
-        now: Math.round(clamped * 100),
-      }}
-      style={[
-        styles.track,
-        {
-          width: width ?? '100%',
-          height,
-          backgroundColor: unfilledColor,
-          borderRadius,
-          borderWidth: resolvedBorderWidth,
-          borderColor: resolvedBorderWidth > 0 ? borderColor : undefined,
-        },
-        style,
-      ]}
+      accessibilityValue={accessibilityValue}
+      style={[styles.track, trackDynamicStyle, style]}
     >
-      <Animated.View
-        style={[
-          styles.fill,
-          {
-            backgroundColor: color,
-            borderRadius,
-          },
-          fillStyle,
-        ]}
-      />
+      <Animated.View style={[styles.fill, fillDynamicStyle, fillStyle]} />
     </View>
   );
 };

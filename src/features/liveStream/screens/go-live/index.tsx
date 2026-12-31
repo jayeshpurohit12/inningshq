@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { BackHandler, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertCircle, X } from 'lucide-react-native';
 import Colors from '../../../../constants/Colors';
@@ -47,6 +47,17 @@ export const GoLiveScreen: React.FC<GoLiveScreenProps> = ({
     }
     navigation.goBack();
   }, [isLive, handleRequestStop, navigation]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (isLive) {
+        handleRequestStop();
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [isLive, handleRequestStop]);
 
   const leftRailStyle = React.useMemo(
     () => [

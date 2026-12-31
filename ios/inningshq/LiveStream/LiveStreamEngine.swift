@@ -32,7 +32,23 @@ final class LiveStreamEngine {
   private var telemetryTimer: Timer?
   private var snapshotTimer: Timer?
   private var orientationObserver: NSObjectProtocol?
+  private var lifecycleObservers: [NSObjectProtocol] = []
+  private let generationLock = NSLock()
+  private var sessionGeneration: Int = 0
   private var isStreaming = false
+
+  private func nextGeneration() -> Int {
+    generationLock.lock()
+    defer { generationLock.unlock() }
+    sessionGeneration += 1
+    return sessionGeneration
+  }
+
+  private func currentGeneration() -> Int {
+    generationLock.lock()
+    defer { generationLock.unlock() }
+    return sessionGeneration
+  }
   private var isPaused = false
   private var releasing = false
   private var isMuted = false
@@ -103,11 +119,13 @@ final class LiveStreamEngine {
   func startPreview(overlayUrl: String, allowedOrigin: String, width: Int, height: Int) {
     currentWidth = width
     currentHeight = height
+    let activeGen = nextGeneration()
 
     DispatchQueue.main.async { [weak self] in
-      guard let self else { return }
+      guard let self, self.currentGeneration() == activeGen else { return }
       self.setupOverlay(overlayUrl: overlayUrl, allowedOrigin: allowedOrigin, size: CGSize(width: width, height: height))
       self.startThermalMonitor()
+      self.startLifecycleObservers()
       self.startSnapshotLoop()
       self.startTelemetryLoop()
 
@@ -173,6 +191,7 @@ final class LiveStreamEngine {
         self.setupOverlay(overlayUrl: overlayUrl, allowedOrigin: allowedOrigin, size: CGSize(width: width, height: height))
       }
       self.startThermalMonitor()
+      self.startLifecycleObservers()
       self.startSnapshotLoop()
       self.startTelemetryLoop()
       self.emitState("connecting")
@@ -359,7 +378,10 @@ final class LiveStreamEngine {
   }
 
   /// Deterministic, idempotent teardown executed in strict order (1 -> 6).
+  /// Guarded by `sessionGeneration` so a queued teardown from a previous screen
+  /// can never destroy a newer GoLiveScreen session.
   func releaseAll(clearOverlayCache: Bool? = nil) {
+    let targetGen = currentGeneration()
     guard !releasing else { return }
     releasing = true
     let shouldClear = clearOverlayCache ?? clearCacheOnStop
@@ -367,6 +389,7 @@ final class LiveStreamEngine {
     DispatchQueue.main.async { [weak self] in
       guard let self else { return }
       defer { self.releasing = false }
+      guard self.currentGeneration() == targetGen else { return }
 
       // 1. Stop RTMP stream & socket
       self.stopStreamInternal()
@@ -402,9 +425,10 @@ final class LiveStreamEngine {
       self.overlayWrapper?.destroy(clearCache: shouldClear)
       self.overlayWrapper = nil
 
-      // 5. Stop thermal & orientation observers, restore screen brightness
+      // 5. Stop thermal, lifecycle & orientation observers, restore screen brightness
       self.thermalMonitor?.stop()
       self.thermalMonitor = nil
+      self.stopLifecycleObservers()
       if let obs = self.orientationObserver {
         NotificationCenter.default.removeObserver(obs)
         self.orientationObserver = nil
@@ -510,6 +534,34 @@ final class LiveStreamEngine {
     if let container = previewContainer {
       attachOverlayToPreview(container)
     }
+  }
+
+  private func startLifecycleObservers() {
+    guard lifecycleObservers.isEmpty else { return }
+    let resumeHandler: (Notification) -> Void = { [weak self] _ in
+      guard let self, !self.releasing else { return }
+      #if canImport(HaishinKit)
+      guard let activeMixer = self.mixer else { return }
+      let nextOrientation = self.currentVideoOrientation()
+      Task {
+        await activeMixer.setVideoOrientation(nextOrientation)
+        await activeMixer.startRunning()
+      }
+      #endif
+    }
+    let center = NotificationCenter.default
+    lifecycleObservers = [
+      center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main, using: resumeHandler),
+      center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: nil, queue: .main, using: resumeHandler),
+    ]
+  }
+
+  private func stopLifecycleObservers() {
+    let center = NotificationCenter.default
+    for obs in lifecycleObservers {
+      center.removeObserver(obs)
+    }
+    lifecycleObservers.removeAll()
   }
 
   private func startThermalMonitor() {
