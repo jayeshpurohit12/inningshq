@@ -172,7 +172,9 @@ class LiveStreamModule(
   override fun onHostResume() {
     LiveStreamEngine.onHostResume()
   }
-  override fun onHostPause() {}
+  override fun onHostPause() {
+    LiveStreamEngine.onHostPause()
+  }
 
   override fun onHostDestroy() {
     LiveStreamEngine.releaseAll(clearOverlayCache = true)

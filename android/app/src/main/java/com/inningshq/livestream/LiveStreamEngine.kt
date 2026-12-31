@@ -80,6 +80,8 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   private var pendingAllowedOrigin: String? = null
   private var clearCacheOnStop = true
   private var glStartRequestedFor: OpenGlView? = null
+  private var needsFilterReset = false
+  private var isStreamingInBackground = false
   private var pendingGlAction: Runnable? = null
   private var pendingStartStreamOnSurface: (() -> Unit)? = null
 
@@ -139,24 +141,102 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   private fun currentFacing(): CameraHelper.Facing =
     if (cameraFacing == "front") CameraHelper.Facing.FRONT else CameraHelper.Facing.BACK
 
+  private fun createViewFilter(webView: WebView): ViewFilterRender =
+    ViewFilterRender().apply {
+      view = webView
+      isHardwareMode = true
+      // Cap overlay texture updates to avoid 60fps GPU redraws on static scores.
+      targetFps = 4
+      setScale(100f, 100f)
+      setPosition(TranslateTo.CENTER)
+    }
+
+  private fun recreateViewFilterIfNeeded() {
+    if (!needsFilterReset) return
+    val webView = overlayWebView ?: return
+    val gl = rtmpCamera?.glInterface ?: return
+    needsFilterReset = false
+    val previous = viewFilter
+    gl.setFilter(NoFilterRender())
+    previous?.view = null
+    val fresh = createViewFilter(webView)
+    viewFilter = fresh
+    if (overlayVisible || isPaused) {
+      gl.setFilter(fresh)
+      overlayWebView?.visibility = View.VISIBLE
+    }
+  }
+
+  private fun restoreViewFromBackground(camera: RtmpCamera2, glView: OpenGlView) {
+    if (!isStreamingInBackground) return
+    isStreamingInBackground = false
+    try {
+      camera.glInterface?.setFilter(NoFilterRender())
+      viewFilter?.view = null
+      viewFilter = null
+      camera.replaceView(glView)
+      glStartRequestedFor = glView
+      needsFilterReset = true
+      runWhenGlReady(glView, onReady = {
+        recreateViewFilterIfNeeded()
+      })
+      LogRedactor.d("Restored live stream from background GL to OpenGlView")
+    } catch (err: Exception) {
+      LogRedactor.e("Failed to restore live stream preview from background", err)
+    }
+  }
+
+  fun onHostPause() {
+    val action = Runnable {
+      val camera = rtmpCamera ?: return@Runnable
+      val ctx = appContext ?: return@Runnable
+      if (camera.isStreaming && !isStreamingInBackground) {
+        try {
+          camera.glInterface?.setFilter(NoFilterRender())
+          viewFilter?.view = null
+          viewFilter = null
+          isStreamingInBackground = true
+          camera.replaceView(ctx)
+          if (overlayVisible || isPaused) {
+            overlayWebView?.let { wv ->
+              val filter = createViewFilter(wv)
+              viewFilter = filter
+              camera.glInterface?.setFilter(filter)
+            }
+          }
+          LogRedactor.d("Switched active live stream to headless background GL")
+        } catch (err: Exception) {
+          LogRedactor.e("Failed to switch stream to background GL", err)
+          isStreamingInBackground = false
+        }
+      }
+    }
+    if (Looper.myLooper() == Looper.getMainLooper()) action.run() else mainHandler.post(action)
+  }
+
   fun onHostResume() {
     mainHandler.post {
       val camera = rtmpCamera ?: return@post
       val glView = openGlView ?: return@post
-      if (glView.holder.surface.isValid && !camera.isOnPreview) {
-        runWhenGlReady(glView, onReady = {
-          try {
-            if (!camera.isOnPreview) {
-              camera.startPreview(currentFacing(), currentWidth, currentHeight)
+      if (glView.holder.surface.isValid) {
+        if (isStreamingInBackground) {
+          restoreViewFromBackground(camera, glView)
+        } else if (!camera.isOnPreview) {
+          runWhenGlReady(glView, onReady = {
+            try {
+              if (!camera.isOnPreview) {
+                camera.startPreview(currentFacing(), currentWidth, currentHeight)
+              }
+            } catch (err: Exception) {
+              LogRedactor.e("Failed to restart camera preview on resume", err)
             }
-          } catch (err: Exception) {
-            LogRedactor.e("Failed to restart camera preview on resume", err)
-          }
-        })
-      }
-      if (overlayVisible && !isPaused && viewFilter != null) {
-        camera.glInterface?.setFilter(viewFilter!!)
-        overlayWebView?.visibility = View.VISIBLE
+            recreateViewFilterIfNeeded()
+          })
+        } else if (needsFilterReset) {
+          runWhenGlReady(glView, onReady = {
+            recreateViewFilterIfNeeded()
+          })
+        }
       }
       previewContainerRef?.get()?.requestLayout()
     }
@@ -251,6 +331,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     // Destroy previous WebView if re-initializing
     if (overlayWebView != null) {
       rtmpCamera?.glInterface?.setFilter(NoFilterRender())
+      viewFilter?.view = null
       viewFilter = null
       SandboxedOverlayWebView.destroySafely(overlayWebView, clearCacheAndStorage = false)
       overlayWebView = null
@@ -260,15 +341,9 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
     overlayWebView = webView
     previewContainerRef?.get()?.let { attachOverlayToPreview(it) }
 
-    val filter = ViewFilterRender().apply {
-      view = webView
-      isHardwareMode = true
-      // Cap overlay texture updates to avoid 60fps GPU redraws on static scores.
-      targetFps = 4
-      setScale(100f, 100f)
-      setPosition(TranslateTo.CENTER)
-    }
+    val filter = createViewFilter(webView)
     viewFilter = filter
+    needsFilterReset = false
     if (overlayVisible) {
       rtmpCamera?.glInterface?.setFilter(filter)
     }
@@ -554,7 +629,9 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
         try {
           rtmpCamera?.glInterface?.setFilter(NoFilterRender())
         } catch (_: Exception) {}
+        viewFilter?.view = null
         viewFilter = null
+        needsFilterReset = false
 
         // 3. Stop & release Camera2 and audio recorder
         try {
@@ -580,6 +657,7 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
         clearPendingGlCallbacks()
         glStartRequestedFor = null
         isPaused = false
+        isStreamingInBackground = false
         mainHandler.removeCallbacks(telemetryRunnable)
         bitrateAdapter = null
         LogRedactor.setActiveSecret(null)
@@ -773,6 +851,10 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
       return
     }
     val camera = rtmpCamera ?: return
+    if (isStreamingInBackground) {
+      restoreViewFromBackground(camera, glView)
+      return
+    }
     if (!camera.isOnPreview) {
       runWhenGlReady(glView, onReady = {
         try {
@@ -782,6 +864,11 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
         } catch (err: Exception) {
           LogRedactor.e("Failed to start camera preview on surfaceCreated", err)
         }
+        recreateViewFilterIfNeeded()
+      })
+    } else {
+      runWhenGlReady(glView, onReady = {
+        recreateViewFilterIfNeeded()
       })
     }
   }
@@ -793,6 +880,13 @@ object LiveStreamEngine : ConnectChecker, SurfaceHolder.Callback {
   override fun surfaceDestroyed(holder: SurfaceHolder) {
     clearPendingGlCallbacks()
     glStartRequestedFor = null
+    if (isStreamingInBackground) {
+      // Camera2 and encoder already moved to headless GlStreamInterface.
+      return
+    }
+    // SurfaceView teardown invalidates the EGLContext; mark ViewFilterRender
+    // for recreation so its internal SurfaceTexture is rebuilt on resume.
+    needsFilterReset = true
     val camera = rtmpCamera ?: return
     if (camera.isOnPreview && !camera.isStreaming) {
       camera.stopPreview()

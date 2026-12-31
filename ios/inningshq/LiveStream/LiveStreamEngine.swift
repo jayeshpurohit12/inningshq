@@ -538,9 +538,19 @@ final class LiveStreamEngine {
 
   private func startLifecycleObservers() {
     guard lifecycleObservers.isEmpty else { return }
+    let bgHandler: (Notification) -> Void = { [weak self] _ in
+      guard let self else { return }
+      self.snapshotTimer?.invalidate()
+      self.snapshotTimer = nil
+    }
     let resumeHandler: (Notification) -> Void = { [weak self] _ in
       guard let self, !self.releasing else { return }
+      self.startSnapshotLoop()
       #if canImport(HaishinKit)
+      let session = AVAudioSession.sharedInstance()
+      try? session.setActive(true)
+      self.previewContainer?.setNeedsLayout()
+      self.hkView?.setNeedsLayout()
       guard let activeMixer = self.mixer else { return }
       let nextOrientation = self.currentVideoOrientation()
       Task {
@@ -551,6 +561,7 @@ final class LiveStreamEngine {
     }
     let center = NotificationCenter.default
     lifecycleObservers = [
+      center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main, using: bgHandler),
       center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main, using: resumeHandler),
       center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: nil, queue: .main, using: resumeHandler),
     ]

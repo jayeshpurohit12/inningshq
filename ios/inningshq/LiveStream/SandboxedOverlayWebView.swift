@@ -73,6 +73,11 @@ final class SandboxedOverlayWebView: NSObject, WKNavigationDelegate {
     }
   }
 
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    LogRedactor.warning("WKWebView content process terminated; reloading overlay")
+    webView.reload()
+  }
+
   func destroy(clearCache: Bool) {
     webView.stopLoading()
     webView.navigationDelegate = nil
