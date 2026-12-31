@@ -44,6 +44,7 @@
 		D06D391A02EAD310850A6A3A /* LogRedactor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LogRedactor.swift; sourceTree = "<group>"; };
 		D799C77765609785BB90091E /* Pods-inningshq.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.debug.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.debug.xcconfig"; sourceTree = "<group>"; };
 		D8198620179B291FEDD70B0D /* Pods-inningshq.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-inningshq.release.xcconfig"; path = "Target Support Files/Pods-inningshq/Pods-inningshq.release.xcconfig"; sourceTree = "<group>"; };
+		DE85A9B830E5FC5C00215B0C /* inningshq.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = inningshq.entitlements; path = inningshq/inningshq.entitlements; sourceTree = "<group>"; };
 		E6A050093E7C163599569CE0 /* ScoreboardOverlayEffect.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScoreboardOverlayEffect.swift; sourceTree = "<group>"; };
 		E8476EEDC278BBFFDDA0D4A0 /* LiveStreamEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveStreamEngine.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
@@ -64,6 +65,7 @@
 		13B07FAE1A68108700A75B9A /* inningshq */ = {
 			isa = PBXGroup;
 			children = (
+				DE85A9B830E5FC5C00215B0C /* inningshq.entitlements */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
@@ -312,21 +314,25 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = inningshq/inningshq.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 393PK2BG46;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = inningshq/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Innings HQ";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.inningshq;
 				PRODUCT_NAME = inningshq;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -342,20 +348,24 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = inningshq/inningshq.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 393PK2BG46;
 				INFOPLIST_FILE = inningshq/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Innings HQ";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.inningshq;
 				PRODUCT_NAME = inningshq;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
