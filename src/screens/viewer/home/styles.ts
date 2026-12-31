@@ -303,7 +303,7 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderRadius: scale(18),
     borderWidth: 1.5,
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
     overflow: 'hidden',
     ...Shadows.card,
   },

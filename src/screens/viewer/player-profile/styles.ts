@@ -307,7 +307,7 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.indigo,
   },
   segLime: {
-    backgroundColor: Colors.limeDark,
+    backgroundColor: Colors.limeText,
   },
   segSuccess: {
     backgroundColor: Colors.success,

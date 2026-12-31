@@ -152,7 +152,7 @@ export const styles = StyleSheet.create({
     gap: scale(8),
     backgroundColor: Colors.limeSoft,
     borderWidth: 1.5,
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
     borderRadius: scale(12),
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(8),
@@ -252,7 +252,7 @@ export const styles = StyleSheet.create({
     width: scale(6),
     height: scale(6),
     borderRadius: scale(3),
-    backgroundColor: Colors.limeDark,
+    backgroundColor: Colors.limeText,
   },
   bowlerDot: {
     width: scale(6),

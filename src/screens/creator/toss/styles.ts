@@ -385,7 +385,7 @@ export const styles = StyleSheet.create({
   },
   teamCardSelected: {
     backgroundColor: Colors.limeSoft,
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
   },
   teamCardPressed: {
     opacity: 0.86,

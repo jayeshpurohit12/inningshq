@@ -205,7 +205,7 @@ export const styles = StyleSheet.create({
     gap: scale(8),
     backgroundColor: Colors.limeSoft,
     borderWidth: 1.5,
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
     borderRadius: scale(12),
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(8),
@@ -271,7 +271,7 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.borderStrong,
   },
   dotStriker: {
-    backgroundColor: Colors.limeDark,
+    backgroundColor: Colors.limeText,
   },
   playerMain: {
     flex: 1,

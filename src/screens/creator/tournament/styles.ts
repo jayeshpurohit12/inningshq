@@ -278,7 +278,7 @@ export const styles = StyleSheet.create({
     ...Shadows.card,
   },
   actionTileHighlight: {
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
     backgroundColor: Colors.limeQualRow,
   },
   actionTilePressed: {

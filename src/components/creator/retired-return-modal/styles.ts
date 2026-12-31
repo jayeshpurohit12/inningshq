@@ -64,7 +64,7 @@ export const styles = StyleSheet.create({
   },
   playerCardPressed: {
     backgroundColor: Colors.limeQualRow,
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
   },
   playerInfo: {
     flex: 1,

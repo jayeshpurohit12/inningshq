@@ -130,7 +130,7 @@ export const styles = StyleSheet.create({
     ...Shadows.card,
   },
   cardLive: {
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
     borderWidth: 1.5,
   },
   cardPressed: {

@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 3,
     borderBottomColor: Colors.transparent,
   },
-  crestTabOn: { borderBottomColor: Colors.limeDark },
+  crestTabOn: { borderBottomColor: Colors.limeText },
   crestName: {
     fontSize: scale(11),
     fontWeight: '700',

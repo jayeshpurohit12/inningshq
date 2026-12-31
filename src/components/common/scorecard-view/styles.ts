@@ -201,7 +201,7 @@ export const styles = StyleSheet.create({
     width: scale(6),
     height: scale(6),
     borderRadius: scale(3),
-    backgroundColor: Colors.limeDark,
+    backgroundColor: Colors.limeText,
   },
   bowlerDot: {
     width: scale(6),

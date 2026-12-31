@@ -194,7 +194,7 @@ export const styles = StyleSheet.create({
   },
   cbBtnActive: {
     backgroundColor: Colors.limeSoft,
-    borderColor: Colors.limeDark,
+    borderColor: Colors.limeText,
   },
   cbBtnLeft: {
     flexDirection: 'row',
