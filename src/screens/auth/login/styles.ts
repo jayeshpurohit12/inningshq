@@ -45,27 +45,6 @@ export const styles = StyleSheet.create({
     color: Colors.indigo,
     letterSpacing: 1.6,
   },
-  stepPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(5),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(6),
-    borderRadius: 999,
-    backgroundColor: Colors.surfaceMuted,
-  },
-  stepDot: {
-    width: scale(6),
-    height: scale(6),
-    borderRadius: scale(3),
-    backgroundColor: Colors.borderStrong,
-  },
-  stepDotActive: {
-    width: scale(18),
-    height: scale(6),
-    borderRadius: scale(3),
-    backgroundColor: Colors.indigo,
-  },
   headerBlock: {
     marginBottom: verticalScale(24),
   },

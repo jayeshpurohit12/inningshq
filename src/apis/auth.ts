@@ -1,4 +1,5 @@
 import { apiRequest } from './common/client';
+import { ApiError } from '../utils/error';
 import { buildFormData, type UploadImageFile } from '../utils/formData';
 import type {
   AppMode,
@@ -24,11 +25,41 @@ export interface RequestOtpResponse {
   cooldownSeconds?: number;
 }
 
+export interface RequestOtpOptions {
+  idempotencyKey?: string;
+}
+
+export function createOtpIdempotencyKey(): string {
+  const bytes = new Uint8Array(16);
+  const cryptoObj = (
+    globalThis as {
+      crypto?: { getRandomValues?: (arr: Uint8Array) => Uint8Array };
+    }
+  ).crypto;
+  if (typeof cryptoObj?.getRandomValues === 'function') {
+    cryptoObj.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function shouldReuseOtpIdempotencyKey(err: unknown): boolean {
+  if (!(err instanceof ApiError)) return true;
+  if (err.status === 0 || err.status === 408 || err.status >= 500) return true;
+  return err.status === 409 && /already being sent/i.test(err.message);
+}
+
 export const AuthApi = {
-  requestOtp: (phone: string) =>
+  requestOtp: (phone: string, options?: RequestOtpOptions) =>
     apiRequest<RequestOtpResponse>('/v1/auth/code', {
       method: 'POST',
       body: { phone },
+      ...(options?.idempotencyKey
+        ? { headers: { 'X-Idempotency-Key': options.idempotencyKey } }
+        : {}),
       auth: false,
     }),
 

@@ -9,18 +9,19 @@ import PhoneInput, {
 } from 'rn-international-phone-number';
 import { Formik } from 'formik';
 import { AlertCircle, Lock } from 'lucide-react-native';
-import { AuthApi } from '../../../apis/auth';
 import PrimaryButton from '../../../components/common/primary-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
+import { useOtpRequest } from '../../../hooks/useOtpRequest';
 import { getErrorMessage } from '../../../utils/error';
 import {
   INDIAN_PHONE_DIGITS,
   indianPhoneSchema,
-  stripPhoneDigits,
+  normalizeIndianPhoneDigits,
   toIndianE164,
 } from '../../../utils/phone';
 
+import AuthStepIndicator from '../components/auth-step-indicator';
 import CreatorRoleSwitch from './creator-role-switch';
 import styles from './styles';
 import type { Props } from './interfaces';
@@ -33,7 +34,7 @@ const renderEmptyCaret = () => <View style={styles.hiddenCaret} />;
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const phoneInputRef = useRef<IPhoneInputRef>(null);
-  const requestingRef = useRef(false);
+  const { requestOtp, resetForPhoneChange, isMounted } = useOtpRequest();
   const [selectedCountry, setSelectedCountry] = useState<ICountry | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [becomeCreator, setBecomeCreator] = useState(false);
@@ -84,10 +85,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             </View>
             <Text style={styles.brandName}>INNINGS HQ</Text>
           </View>
-          <View style={styles.stepPill}>
-            <View style={styles.stepDotActive} />
-            <View style={styles.stepDot} />
-          </View>
+          <AuthStepIndicator activeStep={0} />
         </Animated.View>
 
         {/* Minimal Editorial Headline */}
@@ -106,21 +104,22 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           initialValues={{ phoneNumber: '' }}
           validationSchema={indianPhoneSchema}
           onSubmit={async (values, { setSubmitting }) => {
-            if (requestingRef.current) return;
-            requestingRef.current = true;
             setServerError(null);
             const fullPhone = toIndianE164(values.phoneNumber);
             try {
-              await AuthApi.requestOtp(fullPhone);
+              const result = await requestOtp(fullPhone);
+              if (!result || !isMounted()) return;
               navigation.navigate(routes.OTP, {
                 phone: fullPhone,
                 becomeCreator,
+                ...(result.cooldownSeconds !== undefined
+                  ? { cooldownSeconds: result.cooldownSeconds }
+                  : {}),
               });
             } catch (err) {
-              setServerError(getErrorMessage(err));
+              if (isMounted()) setServerError(getErrorMessage(err));
             } finally {
-              requestingRef.current = false;
-              setSubmitting(false);
+              if (isMounted()) setSubmitting(false);
             }
           }}
         >
@@ -133,13 +132,16 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             handleSubmit,
             isSubmitting,
           }) => {
-            const digits = stripPhoneDigits(values.phoneNumber);
+            const digits = normalizeIndianPhoneDigits(values.phoneNumber);
+            const isComplete = indianPhoneSchema.isValidSync({
+              phoneNumber: values.phoneNumber,
+            });
             const errorText =
               serverError ||
-              (touched.phoneNumber && errors.phoneNumber
+              ((touched.phoneNumber || digits.length >= INDIAN_PHONE_DIGITS) &&
+              errors.phoneNumber
                 ? errors.phoneNumber
                 : null);
-            const isComplete = digits.length === INDIAN_PHONE_DIGITS;
 
             return (
               <Animated.View
@@ -178,6 +180,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                     onChangePhoneNumber={text => {
                       setFieldValue('phoneNumber', text);
                       if (serverError) setServerError(null);
+                      resetForPhoneChange(toIndianE164(text));
                     }}
                     accessibilityLabelPhoneInput="Indian mobile number"
                     accessibilityHintPhoneInput="Enter your 10-digit mobile number"
@@ -214,7 +217,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                       strokeWidth={2}
                     />
                     <Text style={styles.hintText}>
-                      India (+91) only · We’ll send a 6-digit OTP on WhatsApp
+                      India (+91) only · We’ll send a 6-digit OTP via SMS
                     </Text>
                   </View>
                 )}
@@ -234,7 +237,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                     onPress={() => handleSubmit()}
                   />
                   <Text style={styles.disclaimer}>
-                    By continuing, you agree to receive a one-time WhatsApp
+                    By continuing, you agree to receive a one-time SMS
                     verification code.
                   </Text>
                 </View>

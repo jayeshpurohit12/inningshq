@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, StatusBar, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -17,6 +17,7 @@ import PrimaryButton from '../../../components/common/primary-button';
 import Colors from '../../../constants/Colors';
 import { scale, verticalScale } from '../../../constants/Layout';
 import { useAuthActions } from '../../../context/AuthContext';
+import { useOtpRequest } from '../../../hooks/useOtpRequest';
 import { getErrorMessage } from '../../../utils/error';
 import {
   formatIndianPhone,
@@ -25,42 +26,47 @@ import {
   otpCodeSchema,
 } from '../../../utils/phone';
 
+import AuthStepIndicator from '../components/auth-step-indicator';
+import OtpResendRow from './resend-row';
 import styles from './styles';
 import type { Props } from './interfaces';
 
+const OTP_TEXT_INPUT_PROPS = {
+  textContentType: 'oneTimeCode' as const,
+  autoComplete: 'sms-otp' as const,
+};
+
+const OTP_THEME_DEFAULT = {
+  containerStyle: styles.otpContainer,
+  pinCodeContainerStyle: styles.box,
+  focusedPinCodeContainerStyle: styles.boxFocused,
+  filledPinCodeContainerStyle: styles.boxFilled,
+  pinCodeTextStyle: styles.pinText,
+};
+
+const OTP_THEME_ERROR = {
+  containerStyle: styles.otpContainer,
+  pinCodeContainerStyle: styles.boxError,
+  focusedPinCodeContainerStyle: styles.boxFocused,
+  filledPinCodeContainerStyle: styles.boxFilled,
+  pinCodeTextStyle: styles.pinText,
+};
+
 export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
-  const { phone, becomeCreator } = route.params;
+  const { phone, becomeCreator, cooldownSeconds } = route.params;
   const insets = useSafeAreaInsets();
   const { signIn } = useAuthActions();
+  const { requestOtp, isRequesting, isMounted } = useOtpRequest();
   const [serverError, setServerError] = useState<string | null>(null);
   const [resentNotice, setResentNotice] = useState(false);
-  const [isResending, setIsResending] = useState(false);
-  const [cooldown, setCooldown] = useState(OTP_RESEND_COOLDOWN_SECONDS);
-  const mountedRef = useRef(true);
+  const [resendCooldown, setResendCooldown] = useState(() => ({
+    seconds:
+      typeof cooldownSeconds === 'number' && cooldownSeconds > 0
+        ? Math.ceil(cooldownSeconds)
+        : OTP_RESEND_COOLDOWN_SECONDS,
+    nonce: 0,
+  }));
   const submittingRef = useRef(false);
-  const resendingRef = useRef(false);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  const isCoolingDown = cooldown > 0;
-  useEffect(() => {
-    if (!isCoolingDown) return;
-    const t = setInterval(() => {
-      setCooldown(c => {
-        if (c <= 1) {
-          clearInterval(t);
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [isCoolingDown]);
 
   const formattedPhone = useMemo(() => formatIndianPhone(phone), [phone]);
   const contentInsets = useMemo(
@@ -74,59 +80,54 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
     [insets.top, insets.bottom],
   );
 
-  const submitCode = async (
-    otpCode: string,
-    setSubmitting: (isSubmitting: boolean) => void,
-  ) => {
-    if (submittingRef.current) return;
-    submittingRef.current = true;
-    setSubmitting(true);
-    setServerError(null);
-    setResentNotice(false);
-    try {
-      const res = becomeCreator
-        ? await AuthApi.verifyOtp(phone, otpCode, true)
-        : await AuthApi.verifyOtp(phone, otpCode);
-      if (mountedRef.current) {
-        if (becomeCreator) {
-          signIn(res, phone, 'creator');
-        } else {
-          signIn(res, phone);
-        }
-      }
-    } catch (err) {
-      if (mountedRef.current) setServerError(getErrorMessage(err));
-    } finally {
-      submittingRef.current = false;
-      if (mountedRef.current) setSubmitting(false);
-    }
-  };
+  const handleGoBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
 
-  const resend = async () => {
-    if (cooldown > 0 || resendingRef.current) return;
-    resendingRef.current = true;
-    setIsResending(true);
+  const submitCode = useCallback(
+    async (otpCode: string, setSubmitting: (isSubmitting: boolean) => void) => {
+      if (submittingRef.current) return;
+      submittingRef.current = true;
+      setSubmitting(true);
+      setServerError(null);
+      setResentNotice(false);
+      try {
+        const res = becomeCreator
+          ? await AuthApi.verifyOtp(phone, otpCode, true)
+          : await AuthApi.verifyOtp(phone, otpCode);
+        if (isMounted()) {
+          if (becomeCreator) {
+            signIn(res, phone, 'creator');
+          } else {
+            signIn(res, phone);
+          }
+        }
+      } catch (err) {
+        if (isMounted()) setServerError(getErrorMessage(err));
+      } finally {
+        submittingRef.current = false;
+        if (isMounted()) setSubmitting(false);
+      }
+    },
+    [becomeCreator, isMounted, phone, signIn],
+  );
+
+  const resend = useCallback(async () => {
     setServerError(null);
     setResentNotice(false);
     try {
-      const res = await AuthApi.requestOtp(phone);
-      if (mountedRef.current) {
-        const nextCooldown =
-          typeof res?.cooldownSeconds === 'number' && res.cooldownSeconds > 0
-            ? Math.ceil(res.cooldownSeconds)
-            : OTP_RESEND_COOLDOWN_SECONDS;
-        setCooldown(nextCooldown);
+      const result = await requestOtp(phone);
+      if (result && isMounted()) {
+        setResendCooldown(prev => ({
+          seconds: result.cooldownSeconds ?? OTP_RESEND_COOLDOWN_SECONDS,
+          nonce: prev.nonce + 1,
+        }));
         setResentNotice(true);
       }
     } catch (err) {
-      if (mountedRef.current) setServerError(getErrorMessage(err));
-    } finally {
-      resendingRef.current = false;
-      if (mountedRef.current) setIsResending(false);
+      if (isMounted()) setServerError(getErrorMessage(err));
     }
-  };
-
-  const formattedTimer = `0:${String(cooldown).padStart(2, '0')}`;
+  }, [isMounted, phone, requestOtp]);
 
   return (
     <View style={styles.root}>
@@ -147,7 +148,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
             accessibilityRole="button"
             accessibilityLabel="Go back"
             hitSlop={10}
-            onPress={() => navigation.goBack()}
+            onPress={handleGoBack}
             style={({ pressed }) => [
               styles.backBtn,
               pressed && styles.backBtnPressed,
@@ -160,10 +161,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
             />
           </Pressable>
 
-          <View style={styles.stepPill}>
-            <View style={styles.stepDot} />
-            <View style={styles.stepDotActive} />
-          </View>
+          <AuthStepIndicator activeStep={1} />
         </Animated.View>
 
         {/* Minimal Editorial Headline + Editable Phone Row */}
@@ -173,24 +171,20 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
         >
           {becomeCreator ? (
             <View style={styles.creatorBadge}>
-              <Trophy
-                size={scale(13)}
-                color={Colors.lime}
-                strokeWidth={2.3}
-              />
+              <Trophy size={scale(13)} color={Colors.lime} strokeWidth={2.3} />
               <Text style={styles.creatorBadgeText}>Creator account</Text>
             </View>
           ) : null}
           <Text style={styles.title}>Verify your{'\n'}number</Text>
           <View style={styles.phoneRow}>
             <Text style={styles.subtitle}>
-              Code sent on WhatsApp to {formattedPhone}
+              Code sent via SMS to {formattedPhone}
             </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Edit mobile number"
               hitSlop={8}
-              onPress={() => navigation.goBack()}
+              onPress={handleGoBack}
               style={styles.editChip}
             >
               <Pencil
@@ -237,8 +231,10 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
                 <View style={styles.otpWrap}>
                   <OtpInput
                     numberOfDigits={OTP_LENGTH}
+                    type="numeric"
                     focusColor={Colors.indigo}
                     autoFocus
+                    textInputProps={OTP_TEXT_INPUT_PROPS}
                     onTextChange={val => {
                       setFieldValue('code', val, false);
                       if (errors.code) setFieldError('code', undefined);
@@ -255,15 +251,7 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
                         submitCode(val, setSubmitting);
                       }
                     }}
-                    theme={{
-                      containerStyle: styles.otpContainer,
-                      pinCodeContainerStyle: errorText
-                        ? styles.boxError
-                        : styles.box,
-                      focusedPinCodeContainerStyle: styles.boxFocused,
-                      filledPinCodeContainerStyle: styles.boxFilled,
-                      pinCodeTextStyle: styles.pinText,
-                    }}
+                    theme={errorText ? OTP_THEME_ERROR : OTP_THEME_DEFAULT}
                   />
                 </View>
 
@@ -284,34 +272,17 @@ export const OtpScreen: React.FC<Props> = ({ route, navigation }) => {
                       strokeWidth={2.2}
                     />
                     <Text style={styles.successText}>
-                      A new verification code has been sent on WhatsApp.
+                      A new verification code has been sent via SMS.
                     </Text>
                   </View>
                 ) : null}
 
-                <View style={styles.resendRow}>
-                  <Text style={styles.resendHint}>Didn’t receive it?</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: cooldown > 0 || isResending }}
-                    disabled={cooldown > 0 || isResending}
-                    hitSlop={8}
-                    onPress={resend}
-                  >
-                    <Text
-                      style={[
-                        styles.resendAction,
-                        (cooldown > 0 || isResending) && styles.resendTimer,
-                      ]}
-                    >
-                      {isResending
-                        ? 'Sending…'
-                        : cooldown > 0
-                          ? `Resend in ${formattedTimer}`
-                          : 'Resend code'}
-                    </Text>
-                  </Pressable>
-                </View>
+                <OtpResendRow
+                  cooldownSeconds={resendCooldown.seconds}
+                  resetNonce={resendCooldown.nonce}
+                  isResending={isRequesting}
+                  onResend={resend}
+                />
 
                 <View style={styles.footer}>
                   <PrimaryButton

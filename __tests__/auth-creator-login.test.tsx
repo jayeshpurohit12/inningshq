@@ -62,6 +62,8 @@ describe('LoginScreen & OtpScreen Become a Creator flow', () => {
 
     const renderedText = JSON.stringify(renderer.toJSON());
     expect(renderedText).toContain('Become a Creator');
+    expect(renderedText).toContain('SMS');
+    expect(renderedText).not.toContain('WhatsApp');
 
     const creatorSwitch = renderer.root.find(
       node => node.props.accessibilityRole === 'switch',
@@ -90,7 +92,9 @@ describe('LoginScreen & OtpScreen Become a Creator flow', () => {
       await flushAsync();
     });
 
-    expect(requestOtpSpy).toHaveBeenCalledWith('+919876543210');
+    expect(requestOtpSpy).toHaveBeenCalledWith('+919876543210', {
+      idempotencyKey: expect.stringMatching(/^[a-f0-9]{32}$/),
+    });
     expect(navigation.navigate).toHaveBeenCalledWith(routes.OTP, {
       phone: '+919876543210',
       becomeCreator: false,
@@ -151,7 +155,9 @@ describe('LoginScreen & OtpScreen Become a Creator flow', () => {
       await flushAsync();
     });
 
-    expect(requestOtpSpy).toHaveBeenCalledWith('+919876543210');
+    expect(requestOtpSpy).toHaveBeenCalledWith('+919876543210', {
+      idempotencyKey: expect.stringMatching(/^[a-f0-9]{32}$/),
+    });
     expect(navigation.navigate).toHaveBeenCalledWith(routes.OTP, {
       phone: '+919876543210',
       becomeCreator: true,
@@ -278,6 +284,85 @@ describe('LoginScreen & OtpScreen Become a Creator flow', () => {
     expect(apiRequestMock).toHaveBeenNthCalledWith(2, '/v1/me', {
       method: 'DELETE',
     });
+
+    apiRequestMock.mockResolvedValueOnce({
+      expiresIn: 300,
+      cooldownSeconds: 60,
+    });
+    await AuthApi.requestOtp('+919876543210', {
+      idempotencyKey: 'a'.repeat(32),
+    });
+    expect(apiRequestMock).toHaveBeenNthCalledWith(3, '/v1/auth/code', {
+      method: 'POST',
+      body: { phone: '+919876543210' },
+      headers: { 'X-Idempotency-Key': 'a'.repeat(32) },
+      auth: false,
+    });
+  });
+
+  it('LoginScreen disables Send OTP for invalid Indian prefixes and rotates/reuses idempotency keys', async () => {
+    const requestOtpSpy = jest
+      .spyOn(AuthApi, 'requestOtp')
+      .mockRejectedValueOnce(new Error('network blip'))
+      .mockResolvedValueOnce({ expiresIn: 300, cooldownSeconds: 45 });
+    const navigation = { navigate: jest.fn() } as any;
+    const route = {} as any;
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <LoginScreen navigation={navigation} route={route} />,
+      );
+    });
+
+    const phoneInput = renderer.root.findByType(TextInput);
+    const getSendBtn = () =>
+      renderer.root.find(
+        node =>
+          node.props.accessibilityRole === 'button' &&
+          node.findAll(
+            child =>
+              typeof child.props?.children === 'string' &&
+              child.props.children === 'Send OTP',
+          ).length > 0,
+      );
+
+    // Invalid starting digit 5 must keep Send OTP disabled
+    await ReactTestRenderer.act(async () => {
+      phoneInput.props.onChangeText('5123456789');
+    });
+    expect(getSendBtn().props.accessibilityState?.disabled).toBe(true);
+
+    // Valid starting digit 9 enables Send OTP
+    await ReactTestRenderer.act(async () => {
+      phoneInput.props.onChangeText('9876543210');
+    });
+    expect(getSendBtn().props.accessibilityState?.disabled).toBe(false);
+
+    // First attempt fails -> keeps key
+    await ReactTestRenderer.act(async () => {
+      getSendBtn().props.onPress();
+      await flushAsync();
+    });
+    const firstKey = requestOtpSpy.mock.calls[0][1]?.idempotencyKey;
+    expect(firstKey).toMatch(/^[a-f0-9]{32}$/);
+
+    // Retry for same phone reuses exact same key and forwards cooldownSeconds
+    await ReactTestRenderer.act(async () => {
+      getSendBtn().props.onPress();
+      await flushAsync();
+    });
+    expect(requestOtpSpy.mock.calls[1][1]?.idempotencyKey).toBe(firstKey);
+    expect(navigation.navigate).toHaveBeenCalledWith(routes.OTP, {
+      phone: '+919876543210',
+      becomeCreator: false,
+      cooldownSeconds: 45,
+    });
+
+    await ReactTestRenderer.act(async () => {
+      renderer.unmount();
+    });
+    requestOtpSpy.mockRestore();
   });
 
   it('AuthContext.signIn honors preferredMode only when granted by session roles', async () => {

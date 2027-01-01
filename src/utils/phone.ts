@@ -9,8 +9,22 @@ export function stripPhoneDigits(value: string): string {
   return value.replace(/\D/g, '');
 }
 
+export function normalizeIndianPhoneDigits(value: string): string {
+  const digits = stripPhoneDigits(value);
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
 export function toIndianE164(value: string): string {
-  const digits = stripPhoneDigits(value).slice(0, INDIAN_PHONE_DIGITS);
+  const digits = normalizeIndianPhoneDigits(value).slice(
+    0,
+    INDIAN_PHONE_DIGITS,
+  );
   return `${INDIA_CALLING_CODE}${digits}`;
 }
 
@@ -24,9 +38,11 @@ export function formatIndianPhone(phone: string): string {
 
 export const indianPhoneSchema = Yup.object({
   phoneNumber: Yup.string()
-    .transform(val => (typeof val === 'string' ? stripPhoneDigits(val) : ''))
+    .transform(val =>
+      typeof val === 'string' ? normalizeIndianPhoneDigits(val) : '',
+    )
     .matches(
-      new RegExp(`^\\d{${INDIAN_PHONE_DIGITS}}$`),
+      new RegExp(`^[6-9]\\d{${INDIAN_PHONE_DIGITS - 1}}$`),
       'Enter a valid 10-digit Indian mobile number',
     )
     .required('Mobile number is required'),

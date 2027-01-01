@@ -30,27 +30,6 @@ export const styles = StyleSheet.create({
   backBtnPressed: {
     backgroundColor: Colors.surfaceMuted,
   },
-  stepPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(5),
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(6),
-    borderRadius: 999,
-    backgroundColor: Colors.surfaceMuted,
-  },
-  stepDot: {
-    width: scale(6),
-    height: scale(6),
-    borderRadius: scale(3),
-    backgroundColor: Colors.borderStrong,
-  },
-  stepDotActive: {
-    width: scale(18),
-    height: scale(6),
-    borderRadius: scale(3),
-    backgroundColor: Colors.indigo,
-  },
   headerBlock: {
     marginBottom: verticalScale(24),
   },
@@ -171,26 +150,6 @@ export const styles = StyleSheet.create({
     fontSize: scale(12),
     fontWeight: '600',
     color: Colors.success,
-  },
-  resendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(6),
-    marginTop: verticalScale(20),
-  },
-  resendHint: {
-    fontSize: scale(13),
-    fontWeight: '500',
-    color: Colors.textSecondary,
-  },
-  resendAction: {
-    fontSize: scale(13),
-    fontWeight: '800',
-    color: Colors.indigo,
-  },
-  resendTimer: {
-    fontWeight: '600',
-    color: Colors.textMuted,
   },
   footer: {
     marginTop: 'auto',

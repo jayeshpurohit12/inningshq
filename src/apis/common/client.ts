@@ -12,6 +12,7 @@ interface RequestOptions {
   signal?: AbortSignal;
   retries?: number;
   timeoutMs?: number;
+  headers?: Record<string, string>;
   _retry?: boolean;
 }
 
@@ -21,7 +22,11 @@ const REFRESH_ID_PATTERN = /^[a-f0-9]{32}$/;
 
 function createRefreshId(): string {
   const bytes = new Uint8Array(16);
-  const cryptoObj = (globalThis as { crypto?: { getRandomValues?: (arr: Uint8Array) => Uint8Array } }).crypto;
+  const cryptoObj = (
+    globalThis as {
+      crypto?: { getRandomValues?: (arr: Uint8Array) => Uint8Array };
+    }
+  ).crypto;
   if (typeof cryptoObj?.getRandomValues === 'function') {
     cryptoObj.getRandomValues(bytes);
   } else {
@@ -172,6 +177,7 @@ export async function apiRequest<T>(
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    ...options.headers,
   };
   if (body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
@@ -201,8 +207,8 @@ export async function apiRequest<T>(
     body === undefined
       ? undefined
       : isFormData
-        ? (body as any)
-        : JSON.stringify(body);
+      ? (body as any)
+      : JSON.stringify(body);
 
   let attempt = 0;
 
