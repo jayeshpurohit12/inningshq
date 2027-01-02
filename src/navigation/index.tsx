@@ -141,7 +141,9 @@ export const RootNavigation: React.FC = () => {
         ) : (
           <>
             <RoleSync />
-            <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Navigator
+              screenOptions={{ headerShown: false, statusBarStyle: 'dark' }}
+            >
               <Stack.Screen
                 name={routes.TABS}
                 component={showCreator ? CreatorNavigation : ViewerNavigation}
@@ -167,6 +169,7 @@ export const RootNavigation: React.FC = () => {
               <Stack.Screen
                 name={routes.LIVE_SCORING}
                 component={LiveScoringScreen}
+                options={{ statusBarStyle: 'light' }}
               />
               <Stack.Screen
                 name={routes.GO_LIVE}
@@ -182,9 +185,13 @@ export const RootNavigation: React.FC = () => {
               <Stack.Screen
                 name={routes.WATCH_LIVE}
                 component={WatchLiveScreen}
+                options={{ statusBarStyle: 'light' }}
               />
               <Stack.Screen name={routes.TEAMS} component={TeamsScreen} />
-              <Stack.Screen name={routes.STANDINGS} component={StandingsScreen} />
+              <Stack.Screen
+                name={routes.STANDINGS}
+                component={StandingsScreen}
+              />
               <Stack.Screen
                 name={routes.SUPER_OVER}
                 component={SuperOverScreen}

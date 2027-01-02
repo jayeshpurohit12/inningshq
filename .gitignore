@@ -92,3 +92,4 @@ ios/Config/*.xcconfig
 .env.hotupdater
 .hot-updater/output
 .hot-updater/log
+dist

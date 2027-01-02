@@ -28,7 +28,7 @@ export default function App() {
         <KeyboardProvider>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>
-              <StatusBar barStyle="light-content" />
+              <StatusBar barStyle="dark-content" animated />
               <RootNavigation />
             </AuthProvider>
           </QueryClientProvider>
