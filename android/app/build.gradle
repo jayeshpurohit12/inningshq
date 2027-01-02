@@ -94,8 +94,8 @@ android {
         applicationId "com.inningshq"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "1.0.1"
+        versionCode 4
+        versionName "1.0.2"
 
         // Let react-native-config's .env value stand unless overridden by CI env or local.properties.
         def overlayOriginOverride = System.getenv("OVERLAY_BASE_URL") ?: localProperties.getProperty("OVERLAY_BASE_URL")
