@@ -621,7 +621,7 @@ final class LiveStreamEngine {
         profileLevel: kVTProfileLevel_H264_Main_AutoLevel as String,
         scalingMode: .trim,
         bitRateMode: .average,
-        maxKeyFrameIntervalDuration: 2,
+        maxKeyFrameIntervalDuration: 1,
         allowFrameReordering: false,
         isHardwareEncoderEnabled: true
       )
